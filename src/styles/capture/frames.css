@@ -1,0 +1,210 @@
+/* Capture flow */
+.capture-flow,
+.studio-screen {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--bg);
+  animation: fadeIn var(--reduced-motion-duration, 0.28s) ease;
+}
+.capture-flow {
+  left: 0;
+  scroll-padding-block: 20px calc(120px + env(safe-area-inset-bottom));
+}
+.flow-step {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  color: var(--text-secondary);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 9px;
+  font-weight: 700;
+}
+.frame-intro {
+  padding: 22px 22px 18px;
+}
+.frame-intro h1 {
+  margin: 10px 0 9px;
+  font-size: 29px;
+  line-height: 1.17;
+  letter-spacing: -0.055em;
+  font-weight: 830;
+}
+.frame-intro > p:last-child {
+  color: var(--muted);
+  font-size: 10px;
+}
+.frame-gallery {
+  display: flex;
+  gap: 12px;
+  padding: 0 22px 188px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+.frame-option {
+  width: 238px;
+  flex: none;
+  color: var(--text);
+  text-align: left;
+  scroll-snap-align: center;
+}
+.frame-vertical {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 14.1;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 27px;
+  background: var(--card);
+  transition: var(--reduced-motion-duration, 0.25s) ease;
+}
+.frame-option.selected .frame-vertical {
+  border-color: #a77dff;
+  box-shadow:
+    0 0 0 4px rgba(139, 92, 246, 0.12),
+    0 18px 40px rgba(0, 0, 0, 0.38);
+  transform: translateY(-3px);
+}
+.frame-vertical > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.frame-gradient {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(7, 7, 11, 0.32), transparent 38%, rgba(7, 7, 11, 0.85)),
+    linear-gradient(125deg, rgba(139, 92, 246, 0.19), transparent 55%, rgba(255, 77, 166, 0.17));
+}
+.frame-mode,
+.premium-label {
+  position: absolute;
+  z-index: 2;
+  top: 13px;
+  left: 13px;
+  padding: 6px 8px;
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 8px;
+  background: rgba(10, 10, 16, 0.52);
+  backdrop-filter: blur(8px);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.premium-label {
+  right: 11px;
+  left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #f7d994;
+  background: rgba(66, 42, 13, 0.62);
+}
+.frame-user-slot {
+  position: absolute;
+  z-index: 2;
+  right: 17px;
+  bottom: 45px;
+  width: 88px;
+  height: 145px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.75);
+  border: 1px dashed rgba(255, 255, 255, 0.54);
+  border-radius: 48px 48px 16px 16px;
+  background: rgba(139, 92, 246, 0.11);
+}
+.frame-user-slot small {
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.frame-brand {
+  position: absolute;
+  z-index: 2;
+  left: 15px;
+  bottom: 16px;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+}
+.frame-selected {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: white;
+  border: 3px solid rgba(11, 11, 18, 0.8);
+  border-radius: 50%;
+  background: var(--primary);
+}
+.frame-option > strong {
+  display: block;
+  margin-left: 4px;
+  font-size: 13px;
+}
+.frame-option > small {
+  display: block;
+  margin: 5px 4px 0;
+  color: var(--muted);
+  font-size: 8px;
+}
+.frame-summary {
+  position: fixed;
+  z-index: 5;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--floating-bg);
+  backdrop-filter: blur(18px);
+}
+.frame-summary > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.frame-summary img {
+  width: 38px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.frame-summary span {
+  display: grid;
+  gap: 3px;
+}
+.frame-summary small {
+  color: var(--muted);
+  font-size: 8px;
+}
+.frame-summary b {
+  font-size: 11px;
+}
+.frame-summary .primary-cta {
+  width: 100%;
+}

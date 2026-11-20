@@ -1,0 +1,8 @@
+/* Account, ranking and creator surfaces */
+.sub-page,
+.creator-page,
+.creator-wizard {
+  min-height: 100dvh;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  background: var(--bg);
+}

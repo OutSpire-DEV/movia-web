@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "unicorn", "oxc"],
+  "jsPlugins": [{ "name": "movia", "specifier": "./scripts/lint-rules.mjs" }],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "react/button-has-type": "error",
+    "react/no-array-index-key": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "sort-imports": ["error", { "ignoreCase": true, "ignoreDeclarationSort": true }],
+    "movia/sort-exports": "error"
+  },
+  "ignorePatterns": [
+    "node_modules/**",
+    "dist/**",
+    "build/**",
+    "coverage/**",
+    "test-results/**",
+    "playwright-report/**",
+    ".plugins/**",
+    ".opencode-skills/**"
+  ]
+}

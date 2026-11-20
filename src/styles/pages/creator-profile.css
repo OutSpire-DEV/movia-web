@@ -1,0 +1,242 @@
+/* Creator profile */
+.profile-page {
+  background:
+    radial-gradient(circle at 50% 8%, rgba(139, 92, 246, 0.16), transparent 25%), var(--bg);
+}
+.profile-hero {
+  padding: 4px 20px 21px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.profile-orbit {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed rgba(139, 92, 246, 0.35);
+  border-radius: 50%;
+}
+.profile-avatar {
+  width: 82px;
+  height: 82px;
+  padding: 3px;
+  border-radius: 27px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  transform: rotate(4deg);
+}
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 3px solid var(--bg);
+  border-radius: 24px;
+  transform: rotate(-4deg);
+}
+.orbit-badge {
+  position: absolute;
+  right: 1px;
+  bottom: 7px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: #1b1025;
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  background: #dbb8ff;
+}
+.profile-hero h1 {
+  margin-top: 12px;
+  font-size: 23px;
+}
+.profile-hero > p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.profile-hero .profile-bio {
+  margin-top: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  font-size: 10px;
+}
+.profile-stats {
+  width: 100%;
+  margin: 18px 0 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.profile-stats span {
+  display: grid;
+  gap: 4px;
+  border-right: 1px solid var(--line);
+}
+.profile-stats span:last-child {
+  border: 0;
+}
+.profile-stats b {
+  font-size: 14px;
+}
+.profile-stats small {
+  color: var(--muted);
+  font-size: 8px;
+}
+.profile-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 48px;
+  gap: 9px;
+}
+.profile-actions > button:first-child {
+  height: 46px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  color: var(--on-primary);
+  border-radius: 14px;
+  background: var(--primary);
+  font-size: 11px;
+  font-weight: 750;
+}
+.profile-actions > button.following {
+  color: var(--primary-text);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  background: rgba(139, 92, 246, 0.13);
+}
+.profile-actions .icon-button {
+  width: 48px;
+  height: 46px;
+  border-radius: 14px;
+}
+.profile-tabs {
+  height: 50px;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.profile-tabs button {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.profile-tabs button.active {
+  color: var(--primary-text);
+}
+.profile-tabs button.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 25%;
+  right: 25%;
+  height: 2px;
+  background: var(--primary);
+  box-shadow: 0 0 8px var(--primary);
+}
+.official-feature {
+  position: relative;
+  height: 250px;
+  margin: 17px 20px 12px;
+  border-radius: 21px;
+  overflow: hidden;
+}
+.official-feature > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.official-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.05), rgba(7, 7, 12, 0.88));
+}
+.official-badge {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  padding: 6px 8px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: #e0d4ff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 7px;
+  background: rgba(52, 31, 87, 0.7);
+  font-size: 7px;
+  font-weight: 800;
+}
+.official-description {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 49px;
+}
+.official-feature h2 {
+  font-size: 17px;
+}
+.official-feature p {
+  margin: 5px 0 10px;
+  color: #aba7b4;
+  font-size: 9px;
+}
+.official-action {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 16px 15px;
+  border-radius: inherit;
+}
+.official-action:focus-visible {
+  outline-offset: -3px;
+}
+.official-action > span {
+  height: 34px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: white;
+  border-radius: 10px;
+  background: var(--primary);
+  font-size: 9px;
+  font-weight: 700;
+}
+.mini-grid {
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.mini-grid button {
+  position: relative;
+  height: 206px;
+  overflow: hidden;
+  border-radius: 15px;
+}
+.mini-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mini-grid span {
+  position: absolute;
+  left: 9px;
+  bottom: 8px;
+  padding: 5px 7px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: white;
+  border-radius: 7px;
+  background: rgba(8, 8, 12, 0.6);
+  font-size: 8px;
+}

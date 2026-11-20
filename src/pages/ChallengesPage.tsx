@@ -1,0 +1,88 @@
+import { useEffect, useState } from "react";
+
+import { ChallengeBoardCard } from "../components/challenges/ChallengeBoardCard";
+import { CreatorRow } from "../components/CreatorRow";
+import { Header } from "../components/Header";
+import { RequestState } from "../components/RequestState";
+import { useChallenges, useCreators } from "../hooks/useCatalogQueries";
+import type { Challenge, Creator } from "../types";
+
+const boardLimit = 3;
+
+function useBoardRefresh({ loading, reload }: { loading: boolean; reload: () => Promise<void> }) {
+  useEffect(() => {
+    if (loading) return;
+    const refresh = () => {
+      if (document.visibilityState === "visible") void reload();
+    };
+    const timer = window.setInterval(refresh, 60_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [loading, reload]);
+}
+
+export function ChallengesPage({
+  onOpenProfile,
+  onJoin,
+}: {
+  onOpenProfile: (creator: Creator) => void;
+  onJoin: (challenge: Challenge) => void;
+}) {
+  const board = useChallenges({ sort: "popular", limit: boardLimit });
+  const creators = useCreators();
+  const [watchingId, setWatchingId] = useState<string | null>(null);
+  useBoardRefresh(board);
+  useBoardRefresh(creators);
+  return (
+    <main className="app-page challenge-board-page">
+      <Header title="챌린지" />
+      <section aria-labelledby="trending-challenges">
+        <div className="board-heading">
+          <h2 id="trending-challenges">트렌딩 챌린지</h2>
+          <span>조회수 기준</span>
+        </div>
+        <RequestState
+          loading={board.loading && !board.data}
+          error={board.error}
+          onRetry={board.reload}
+        />
+        <div className="board-cards">
+          {board.items.map((challenge) => (
+            <ChallengeBoardCard
+              key={challenge.id}
+              challenge={challenge}
+              watching={watchingId === challenge.id}
+              onToggleWatch={() => setWatchingId(watchingId === challenge.id ? null : challenge.id)}
+              onJoin={() => onJoin(challenge)}
+            />
+          ))}
+        </div>
+        {!board.loading && !board.error && !board.items.length && (
+          <p className="request-state">아직 등록된 챌린지가 없어요.</p>
+        )}
+      </section>
+      <section aria-labelledby="featured-creators">
+        <div className="board-heading">
+          <h2 id="featured-creators">주목받는 크리에이터</h2>
+          <span>팔로워 수 기준</span>
+        </div>
+        <RequestState
+          loading={creators.loading && !creators.data}
+          error={creators.error}
+          onRetry={creators.reload}
+        />
+        <div className="creator-list">
+          {creators.creators.slice(0, boardLimit).map((creator) => (
+            <CreatorRow key={creator.handle} creator={creator} onOpenProfile={onOpenProfile} />
+          ))}
+        </div>
+        {!creators.loading && !creators.error && !creators.creators.length && (
+          <p className="request-state">아직 등록된 크리에이터가 없어요.</p>
+        )}
+      </section>
+    </main>
+  );
+}

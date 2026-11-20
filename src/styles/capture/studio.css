@@ -1,0 +1,332 @@
+/* Dance studio */
+.studio-screen {
+  left: 0;
+  overflow: hidden;
+  background: #08080c;
+}
+.camera-feed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: linear-gradient(145deg, #221830, #0d0d14 60%, #291222);
+}
+.studio-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 6, 10, 0.72),
+    transparent 25%,
+    transparent 66%,
+    rgba(6, 6, 10, 0.92)
+  );
+}
+.studio-top {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  right: 0;
+  left: 0;
+  padding: calc(14px + env(safe-area-inset-top)) 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.studio-top .icon-button {
+  background: rgba(10, 10, 15, 0.43);
+  backdrop-filter: blur(8px);
+}
+.record-status {
+  height: 30px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #bab6c4;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 10px;
+  background: rgba(10, 10, 15, 0.4);
+  backdrop-filter: blur(8px);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.record-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7c7888;
+}
+.record-status.active {
+  color: #ff9acb;
+  border-color: rgba(255, 77, 166, 0.38);
+  background: rgba(92, 14, 54, 0.45);
+}
+.record-status.active i {
+  background: var(--accent);
+  box-shadow: 0 0 9px var(--accent);
+  animation: pulse var(--reduced-motion-duration, 1s) var(--reduced-motion-iterations, infinite);
+}
+.virtual-dancer {
+  position: absolute;
+  z-index: 2;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #1a1225;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  transition: var(--reduced-motion-duration, 0.3s) ease;
+}
+.virtual-dancer.duo {
+  top: 13%;
+  right: 11px;
+  bottom: 23%;
+  width: calc(50% - 16px);
+  border-radius: 18px;
+}
+.virtual-dancer.overlay {
+  right: 6%;
+  bottom: 17%;
+  width: 47%;
+  height: 65%;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0.68;
+  mix-blend-mode: screen;
+}
+.virtual-dancer.paused::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 15, 0.38);
+}
+.virtual-dancer > span {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  padding: 6px 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: white;
+  border-radius: 7px;
+  background: rgba(9, 9, 14, 0.48);
+  backdrop-filter: blur(7px);
+  font-size: 6px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.studio-guide {
+  position: absolute;
+  z-index: 5;
+  right: 17px;
+  bottom: calc(196px + env(safe-area-inset-bottom));
+  left: 17px;
+  height: 42px;
+  padding: 0 13px;
+  display: grid;
+  grid-template-columns: 19px 1fr auto;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 13px;
+  background: rgba(11, 11, 17, 0.55);
+  backdrop-filter: blur(12px);
+}
+.studio-guide > svg {
+  color: #b99cff;
+}
+.studio-guide > div {
+  display: grid;
+  gap: 5px;
+}
+.studio-guide span,
+.studio-guide small {
+  color: #d7d3dd;
+  font-size: 7px;
+}
+.mode-switcher {
+  position: absolute;
+  z-index: 5;
+  right: 17px;
+  bottom: calc(143px + env(safe-area-inset-bottom));
+  left: 17px;
+  height: 39px;
+  padding: 3px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-radius: 13px;
+  background: rgba(14, 14, 21, 0.68);
+  backdrop-filter: blur(12px);
+}
+.mode-switcher button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #7f7b8a;
+  border-radius: 10px;
+  font-size: 7px;
+  font-weight: 800;
+}
+.mode-switcher button.active {
+  color: white;
+  background: rgba(139, 92, 246, 0.75);
+  box-shadow: 0 5px 15px rgba(70, 36, 130, 0.35);
+}
+.studio-controls {
+  position: absolute;
+  z-index: 5;
+  right: 56px;
+  bottom: calc(51px + env(safe-area-inset-bottom));
+  left: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.studio-side {
+  width: 49px;
+  display: grid;
+  place-items: center;
+  gap: 5px;
+  color: white;
+}
+.studio-side > svg {
+  width: 43px;
+  height: 43px;
+  padding: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 50%;
+  background: rgba(12, 12, 18, 0.53);
+  backdrop-filter: blur(8px);
+}
+.studio-side small {
+  color: #b4b0be;
+  font-size: 7px;
+}
+.studio-side:disabled {
+  opacity: 0.35;
+}
+.record-button {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.17);
+}
+.record-button span {
+  width: 59px;
+  height: 59px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ff5fad, #e92878);
+  transition: var(--reduced-motion-duration, 0.2s) ease;
+}
+.record-button.recording span {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.record-button:disabled {
+  opacity: 0.6;
+}
+.studio-hint {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: calc(17px + env(safe-area-inset-bottom));
+  left: 0;
+  color: rgba(255, 255, 255, 0.58);
+  text-align: center;
+  font-size: 7px;
+}
+.countdown-overlay {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: rgba(5, 5, 8, 0.34);
+  backdrop-filter: blur(2px);
+}
+.countdown-overlay div {
+  width: 126px;
+  height: 126px;
+  display: grid;
+  place-items: center;
+  color: white;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: rgba(139, 92, 246, 0.35);
+  box-shadow: 0 0 60px rgba(139, 92, 246, 0.45);
+  font-size: 52px;
+  font-weight: 800;
+  animation: countPop var(--reduced-motion-duration, 0.8s) ease;
+}
+.countdown-overlay p {
+  margin-top: 18px;
+  color: white;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.camera-feed {
+  object-fit: contain;
+}
+.camera-feed.camera-duo {
+  width: 50%;
+  object-fit: cover;
+}
+.virtual-dancer.duo {
+  inset: 0 0 0 50%;
+  width: 50%;
+  border-radius: 0;
+}
+.virtual-dancer.overlay {
+  opacity: 0.5;
+  mix-blend-mode: normal;
+}
+.virtual-dancer > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.virtual-dancer[hidden],
+.studio-media-panel[hidden] {
+  display: none;
+}
+.studio-media-panel {
+  position: absolute;
+  z-index: 6;
+  inset: 82px 18px auto;
+  max-height: calc(100dvh - 370px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--floating-bg);
+  backdrop-filter: blur(12px);
+}
+.studio-feedback {
+  position: absolute;
+  z-index: 22;
+  inset: auto 18px 240px;
+  padding: 12px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.mode-switcher button:disabled,
+.studio-top button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

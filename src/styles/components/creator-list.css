@@ -1,0 +1,47 @@
+.creator-list {
+  margin: 0 20px;
+  display: grid;
+}
+.creator-row {
+  min-height: 69px;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.creator-row img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+.creator-row > span {
+  display: grid;
+  gap: 4px;
+}
+.creator-row strong {
+  font-size: 12px;
+}
+.creator-row small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.creator-row > svg {
+  color: var(--muted);
+}
+.verified {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 3px;
+  border-radius: 50%;
+  color: var(--on-primary);
+  background: var(--primary);
+  font-size: 8px;
+  font-style: normal;
+  vertical-align: 2px;
+}

@@ -1,0 +1,21 @@
+node_modules/
+dist/
+build/
+.cache/
+.env*
+.vite/
+vite.config.*.timestamp-*
+*.tsbuildinfo
+*-debug.log*
+logs/
+*.log
+.vitest/
+coverage/
+test-results/
+playwright-report/
+.claude-replay.*
+.tmp-*
+
+# Local workspace tooling
+/.plugins/
+/.opencode-skills/

@@ -1,0 +1,25 @@
+@media (min-width: 431px) {
+  .app-shell {
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+  }
+}
+
+@media (max-height: 720px) {
+  .onboarding {
+    grid-template-rows: 50dvh 1fr;
+  }
+  .login-screen {
+    grid-template-rows: 31dvh 1fr;
+  }
+  .social-stack {
+    margin-top: 13px;
+    gap: 7px;
+  }
+  .social {
+    height: 45px;
+  }
+  .login-panel h1 {
+    font-size: 25px;
+  }
+}

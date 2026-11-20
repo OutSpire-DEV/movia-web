@@ -1,0 +1,99 @@
+.video-card {
+  position: relative;
+  width: 145px;
+  height: 235px;
+  flex: none;
+  border-radius: 19px;
+  overflow: hidden;
+  background: var(--card);
+  scroll-snap-align: start;
+}
+.video-card > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.video-card-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.video-card-open:focus-visible {
+  outline-offset: -3px;
+}
+.video-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.05), transparent 42%, rgba(5, 5, 9, 0.91));
+}
+.video-top {
+  position: absolute;
+  top: 10px;
+  left: 9px;
+  right: 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.country-chip {
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: rgba(8, 8, 13, 0.55);
+  backdrop-filter: blur(7px);
+  font-size: 8px;
+  font-weight: 700;
+}
+.video-top button {
+  position: relative;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: rgba(8, 8, 13, 0.35);
+  border-radius: 50%;
+}
+.video-top button.liked {
+  color: var(--accent);
+}
+.video-play {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  padding-left: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  background: rgba(11, 11, 18, 0.25);
+  backdrop-filter: blur(5px);
+}
+.video-meta {
+  position: absolute;
+  left: 11px;
+  right: 8px;
+  bottom: 12px;
+}
+.video-meta > span {
+  color: #c4adff;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.video-meta h3 {
+  margin: 4px 0 4px;
+  font-size: 13px;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.video-meta p {
+  color: #a5a1ae;
+  font-size: 8px;
+}

@@ -1,0 +1,110 @@
+:root {
+  font-family: "Inter", "Noto Sans KR", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: light;
+  font-synthesis: none;
+  --bg: #f8f7fc;
+  --page-bg: #eeedf4;
+  --card: #ffffff;
+  --card-2: #f0edf6;
+  --card-rgb: 255, 255, 255;
+  --text: #211b30;
+  --text-secondary: #5e566e;
+  --primary: #7c3aed;
+  --primary-text: #6d28d9;
+  --accent: #e4358b;
+  --accent-text: #bd216b;
+  --muted: #736b82;
+  --success: #15804d;
+  --warning-text: #946200;
+  --line: rgba(47, 33, 72, 0.12);
+  --line-strong: rgba(47, 33, 72, 0.22);
+  --nav-bg: rgba(255, 255, 255, 0.96);
+  --floating-bg: rgba(248, 247, 252, 0.95);
+  --feature-start: #ede4ff;
+  --feature-end: #f8f5ff;
+  --shell-shadow: 0 0 80px rgba(45, 29, 76, 0.08);
+  --on-media: #ffffff;
+  --on-primary: #ffffff;
+}
+
+/* Photo/video overlays and the camera studio keep their own dark palette. */
+:root[data-theme="dark"],
+.hero-card,
+.video-card,
+.official-feature,
+.frame-vertical,
+.result-preview,
+.studio-screen,
+.balance-card,
+.creator-welcome {
+  color-scheme: dark;
+  --bg: #0b0b12;
+  --page-bg: #050507;
+  --card: #171722;
+  --card-2: #1d1d2a;
+  --card-rgb: 23, 23, 34;
+  --text: #f7f6fb;
+  --text-secondary: #c1bacd;
+  --primary: #8b5cf6;
+  --primary-text: #b99cff;
+  --accent: #ff4da6;
+  --accent-text: #ff91c5;
+  --muted: #a19aad;
+  --success: #7de1a6;
+  --warning-text: #ffd889;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.2);
+  --nav-bg: rgba(15, 15, 22, 0.94);
+  --floating-bg: rgba(11, 11, 18, 0.95);
+  --feature-start: #3b236b;
+  --feature-end: #1c1829;
+  --shell-shadow: 0 0 80px rgba(0, 0, 0, 0.7);
+}
+
+.hero-card,
+.video-card,
+.official-feature,
+.frame-vertical,
+.result-preview,
+.studio-screen,
+.balance-card,
+.creator-welcome {
+  color: var(--on-media);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+  }
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    background: var(--page-bg);
+    color: var(--text);
+    overscroll-behavior-y: none;
+  }
+  button,
+  input,
+  select {
+    font-family: inherit;
+  }
+  button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  img {
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+}
+
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}

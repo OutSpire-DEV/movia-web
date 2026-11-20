@@ -1,0 +1,154 @@
+.balance-card {
+  position: relative;
+  min-height: 201px;
+  margin: 10px 20px 13px;
+  padding: 23px 20px 50px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #6e44c1, #8c4fc3 60%, #c3418a);
+}
+.balance-card::after {
+  content: "";
+  position: absolute;
+  top: -65px;
+  right: -55px;
+  width: 180px;
+  height: 180px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+}
+.balance-card h1 {
+  margin: 8px 0 6px;
+  font-size: 34px;
+  letter-spacing: -0.05em;
+}
+.balance-card :where(h1) small {
+  font-size: 15px;
+}
+.balance-card :where(div) > span {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 8px;
+}
+.balance-mark {
+  position: absolute;
+  z-index: 2;
+  top: 27px;
+  right: 23px;
+  width: 49px;
+  height: 49px;
+  display: grid;
+  place-items: center;
+  color: #5c2b89;
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.76);
+}
+.balance-card > button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 43px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+  background: rgba(20, 9, 31, 0.2);
+  font-size: 8px;
+}
+.mileage-info {
+  margin: 0 20px 22px;
+  padding: 14px 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+.mileage-info span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  border-right: 1px solid var(--line);
+}
+.mileage-info span:last-child {
+  border: 0;
+}
+.mileage-info b {
+  font-size: 9px;
+}
+.mileage-info small {
+  color: var(--muted);
+  font-size: 6px;
+}
+.transaction-head {
+  padding: 0 20px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.transaction-head h2 {
+  font-size: 15px;
+}
+.transaction-head > div {
+  display: flex;
+  gap: 4px;
+}
+.transaction-head button {
+  padding: 6px 8px;
+  color: var(--muted);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 7px;
+}
+.transaction-head button.active {
+  color: var(--primary-text);
+  background: rgba(139, 92, 246, 0.14);
+}
+.transaction-list {
+  padding: 0 20px;
+}
+.transaction-list > div {
+  min-height: 67px;
+  display: grid;
+  grid-template-columns: 37px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.transaction-list > div > span {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+.transaction-list .earned {
+  color: var(--primary-text);
+  background: rgba(139, 92, 246, 0.12);
+}
+.transaction-list .spent {
+  color: var(--accent-text);
+  background: rgba(255, 77, 166, 0.1);
+}
+.transaction-list > div > div {
+  display: grid;
+  gap: 5px;
+}
+.transaction-list b {
+  font-size: 9px;
+}
+.transaction-list small {
+  color: var(--muted);
+  font-size: 7px;
+}
+.transaction-list strong {
+  font-size: 9px;
+}
+.transaction-list strong.plus {
+  color: var(--primary-text);
+}
+.spin {
+  animation: slowSpin var(--reduced-motion-duration, 0.8s) linear
+    var(--reduced-motion-iterations, infinite);
+}

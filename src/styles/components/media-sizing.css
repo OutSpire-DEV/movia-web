@@ -1,0 +1,17 @@
+.frame-vertical {
+  aspect-ratio: 9 / 16;
+}
+.result-preview {
+  width: min(212px, 54vw);
+  height: auto;
+  aspect-ratio: 9 / 16;
+}
+.video-card {
+  width: 145px;
+  height: auto;
+  aspect-ratio: 9 / 16;
+}
+.explore-grid .video-card {
+  height: auto;
+  aspect-ratio: 9 / 16;
+}

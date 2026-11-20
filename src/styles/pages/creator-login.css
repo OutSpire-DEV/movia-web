@@ -1,0 +1,15 @@
+.creator-login {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--primary-text);
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  border-radius: 12px;
+  background: rgba(139, 92, 246, 0.06);
+  font-size: 8px;
+  font-weight: 700;
+}

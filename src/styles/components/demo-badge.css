@@ -1,0 +1,22 @@
+/* Release-readiness refinements */
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  color: var(--primary-text);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  border-radius: 7px;
+  background: rgba(139, 92, 246, 0.1);
+  font-size: 5px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  vertical-align: middle;
+}
+.creator-header p .demo-badge {
+  height: 17px;
+  margin-left: 5px;
+  color: var(--accent-text);
+  border-color: rgba(255, 77, 166, 0.24);
+  background: rgba(255, 77, 166, 0.08);
+}

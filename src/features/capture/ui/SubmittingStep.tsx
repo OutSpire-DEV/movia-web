@@ -1,0 +1,29 @@
+import { Upload } from "lucide-react";
+
+export function SubmittingStep({ onCancel }: { onCancel: () => void }) {
+  return (
+    <div className="capture-flow submitting-screen">
+      <div className="upload-orbit">
+        <div>
+          <Upload size={29} />
+        </div>
+        <i />
+        <span />
+      </div>
+      <p className="eyebrow">UPLOADING YOUR MOVE</p>
+      <h1>영상을 제출하고 있어요</h1>
+      <p>제출 접수가 완료되면 심사 상태를 안내할게요.</p>
+      <div className="upload-progress">
+        <i />
+      </div>
+      <small>앱을 닫지 말고 잠시만 기다려 주세요.</small>
+      <button
+        type="button"
+        onClick={onCancel}
+        className="mt-5 rounded-xl border border-violet-400/50 px-5 py-3 text-sm"
+      >
+        제출 취소하고 편집으로
+      </button>
+    </div>
+  );
+}

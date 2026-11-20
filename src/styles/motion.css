@@ -1,0 +1,13 @@
+@keyframes screenEnter {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+    --reduced-motion-duration: 0.01ms;
+    --reduced-motion-iterations: 1;
+  }
+}

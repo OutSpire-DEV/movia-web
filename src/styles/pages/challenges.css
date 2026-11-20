@@ -1,0 +1,119 @@
+/* Public challenge board */
+.challenge-board-page > section {
+  margin-block: 16px 28px;
+}
+.board-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 20px 12px;
+}
+.board-heading h2 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.board-heading > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.board-cards {
+  display: grid;
+  gap: 10px;
+  padding: 0 20px;
+}
+.board-card {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+.board-card-summary {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+.board-card-summary > img {
+  width: 80px;
+  height: 76px;
+  border-radius: 12px;
+  background: var(--card-2);
+  object-fit: cover;
+}
+.board-card-summary p {
+  color: var(--primary-text);
+  font-size: 12px;
+  font-weight: 650;
+}
+.board-card-summary h3 {
+  margin-top: 2px;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.board-stats,
+.board-stats > * {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.board-stats {
+  flex-wrap: wrap;
+  column-gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.board-stats button {
+  min-height: 28px;
+}
+.board-stats button[aria-pressed="true"] {
+  color: var(--accent-text);
+}
+.board-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.board-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  border-radius: 10px;
+  background: var(--card-2);
+  font-weight: 700;
+  font-size: 12px;
+}
+.board-actions .board-join {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+.board-actions button:disabled {
+  color: var(--muted);
+}
+.board-preview {
+  margin-top: 12px;
+}
+.board-preview figcaption {
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.board-preview video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  background: #171326;
+}
+.board-preview p {
+  font-size: 12px;
+}
+.board-preview p button {
+  color: var(--primary-text);
+  text-decoration: underline;
+}

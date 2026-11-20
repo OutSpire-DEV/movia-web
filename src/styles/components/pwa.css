@@ -1,0 +1,86 @@
+.pwa-install-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+.pwa-install-card img {
+  flex: none;
+  border-radius: 12px;
+}
+.pwa-install-card b {
+  color: var(--text);
+  font-size: 12px;
+}
+.pwa-install-card p {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.pwa-install-button,
+.pwa-update button {
+  min-height: 42px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  color: var(--primary-text);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pwa-install-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.pwa-installed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--success);
+  font-size: 11px;
+  line-height: 1.7;
+}
+.pwa-install-guide,
+.pwa-update {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.8;
+}
+.pwa-install-guide p + p {
+  margin-top: 8px;
+}
+.pwa-install-guide svg {
+  display: inline;
+  vertical-align: -3px;
+}
+.pwa-update button {
+  margin-top: 10px;
+}
+.pwa-offline {
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.7;
+}
+.pwa-offline svg {
+  flex: none;
+  color: var(--primary-text);
+}

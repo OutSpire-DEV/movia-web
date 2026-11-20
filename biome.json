@@ -1,0 +1,8 @@
+{
+  "files": {
+    "includes": ["**", "!!dist", "!!build", "!!coverage", "!!test-results", "!!playwright-report"]
+  },
+  "formatter": {
+    "enabled": false
+  }
+}

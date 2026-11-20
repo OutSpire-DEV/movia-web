@@ -1,0 +1,371 @@
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
+
+import { useCatalogActions } from "../../../hooks/useCatalogQueries";
+import { useObjectUrl } from "../../../hooks/useObjectUrl";
+import type { Challenge, StudioFrame, StudioMode } from "../../../types";
+import { downloadVideo, shareVideoFile } from "../media/videoFiles";
+import { frameMode } from "../model/frames";
+import { captureReducer, initialCaptureState } from "../model/state";
+import type { DraftContent, RecordedVideo, VideoDraft, VideoPrivacy } from "../model/types";
+import { useCameraStream } from "./useCameraStream";
+import { useCaptureFeedback } from "./useCaptureFeedback";
+import { useRecorder } from "./useRecorder";
+import { useReferenceMedia } from "./useReferenceMedia";
+import { useVideoDraft } from "./useVideoDraft";
+import { useVideoExport } from "./useVideoExport";
+import { useVideoPreview } from "./useVideoPreview";
+import { useVideoSubmission } from "./useVideoSubmission";
+
+export function useCaptureFlow(
+  challenge: Challenge,
+  initialFrame: StudioFrame,
+  draft?: VideoDraft,
+) {
+  const [state, dispatch] = useReducer(captureReducer, draft, initialCaptureState);
+  const [selectedFrame, setSelectedFrame] = useState(initialFrame);
+  const [requestedMode, setMode] = useState<StudioMode>(draft?.mode ?? frameMode(initialFrame));
+  const [title, setTitle] = useState(draft?.title ?? `${challenge.title} with ${challenge.artist}`);
+  const [privacy, setPrivacy] = useState<VideoPrivacy>(draft?.privacy ?? "public");
+  const operation = useRef<object | null>(null);
+  const feedback = useCaptureFeedback();
+  const { notify } = feedback;
+  const drafts = useVideoDraft(draft);
+  const { save: persistDraft } = drafts;
+  const reference = useReferenceMedia(draft, notify);
+  const { pause: pauseReference, play: playReference } = reference;
+  const mode = reference.video ? requestedMode : "solo";
+  const submission = useVideoSubmission();
+  const { invalidateSubmissions } = useCatalogActions();
+  const metadata = useMemo(
+    () => ({
+      challengeId: challenge.id,
+      frameId: selectedFrame.id,
+      mode,
+      title,
+      privacy,
+      referenceVideo: reference.video ?? undefined,
+      referenceAudio: reference.audio ?? undefined,
+      referenceMuted: reference.muted,
+      referenceVolume: reference.volume,
+    }),
+    [
+      challenge.id,
+      selectedFrame.id,
+      mode,
+      title,
+      privacy,
+      reference.video,
+      reference.audio,
+      reference.muted,
+      reference.volume,
+    ],
+  );
+  const metadataRef = useRef(metadata);
+  useLayoutEffect(() => {
+    metadataRef.current = metadata;
+  }, [metadata]);
+
+  const cameraFailed = useCallback(
+    (message: string) => dispatch({ type: "cameraFailed", message }),
+    [],
+  );
+  const camera = useCameraStream(cameraFailed);
+  const {
+    stop: stopCamera,
+    start: startCamera,
+    streamRef: cameraStreamRef,
+    attachPreview: attachCameraPreview,
+  } = camera;
+  const recorded = useCallback(
+    (recording: RecordedVideo, notice?: string) => {
+      pauseReference();
+      stopCamera();
+      dispatch({ type: "recorded", recording });
+      // Start the write immediately, including when the visibility change stopped recording.
+      void persistDraft({ ...recording, ...metadataRef.current }).then((result) => {
+        notify(result.ok ? notice || "촬영 원본을 보관함에 자동 저장했어요." : result.message);
+      });
+    },
+    [pauseReference, stopCamera, persistDraft, notify],
+  );
+  const recordingFailed = useCallback(
+    (message: string) => {
+      pauseReference();
+      stopCamera();
+      dispatch({ type: "cameraFailed", message });
+    },
+    [pauseReference, stopCamera],
+  );
+  const onRecordingStarted = useCallback(() => {
+    void playReference(true);
+  }, [playReference]);
+  const recorder = useRecorder(camera.streamRef, recorded, recordingFailed, {
+    onStarted: onRecordingStarted,
+  });
+  const recording = "recording" in state ? state.recording : null;
+  const exportInput = useMemo(
+    () =>
+      recording
+        ? {
+            ...recording,
+            referenceVideo: reference.video,
+            referenceAudio: reference.audio,
+            referenceMuted: reference.muted,
+            referenceVolume: reference.volume,
+            mode,
+            artist: challenge.artist,
+            title: challenge.title,
+            frameName: selectedFrame.name,
+          }
+        : null,
+    [
+      recording,
+      reference.video,
+      reference.audio,
+      reference.muted,
+      reference.volume,
+      mode,
+      challenge.artist,
+      challenge.title,
+      selectedFrame.name,
+    ],
+  );
+  const rendered = useVideoExport(exportInput, draft?.outputVideo);
+  const output = rendered.output ?? recording?.video ?? null;
+  const preview = useVideoPreview(output, notify);
+  const originalUrl = useObjectUrl(rendered.output ? (recording?.video ?? null) : null);
+  const content = useMemo<DraftContent | null>(
+    () =>
+      recording
+        ? {
+            ...recording,
+            ...metadata,
+            outputVideo: rendered.output,
+          }
+        : null,
+    [recording, metadata, rendered.output],
+  );
+  const lastSaved = useRef<DraftContent | null>(null);
+
+  useEffect(() => {
+    if (state.step !== "edit" || !content) return;
+    const timer = window.setTimeout(() => {
+      if (operation.current) return;
+      void persistDraft(content).then((result) => {
+        if (result.ok) lastSaved.current = content;
+      });
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [content, state.step, persistDraft]);
+  useEffect(() => {
+    const protect = (event: BeforeUnloadEvent) => {
+      if (content && state.step === "edit" && lastSaved.current !== content) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", protect);
+    return () => window.removeEventListener("beforeunload", protect);
+  }, [content, state.step]);
+  useEffect(() => {
+    if (state.step === "studio") attachCameraPreview();
+  }, [state.step, attachCameraPreview]);
+  useEffect(() => {
+    if (state.step !== "studio") return;
+    const hidden = () => {
+      if (document.visibilityState === "hidden" && !recorder.recording) {
+        stopCamera();
+        pauseReference();
+      } else if (
+        document.visibilityState === "visible" &&
+        !cameraStreamRef.current &&
+        !recorder.recording
+      ) {
+        void startCamera();
+      }
+    };
+    document.addEventListener("visibilitychange", hidden);
+    return () => document.removeEventListener("visibilitychange", hidden);
+  }, [state.step, recorder.recording, stopCamera, pauseReference, cameraStreamRef, startCamera]);
+  useEffect(
+    () => () => {
+      operation.current = null;
+    },
+    [],
+  );
+
+  const saveCurrentDraft = async () => {
+    if (operation.current || state.step !== "edit" || !content) return false;
+    const current = {};
+    operation.current = current;
+    try {
+      const result = await persistDraft(content);
+      if (result.ok) lastSaved.current = content;
+      notify(result.ok ? "이 브라우저의 보관함에 초안을 저장했어요." : result.message);
+      return result.ok;
+    } finally {
+      if (operation.current === current) operation.current = null;
+    }
+  };
+  const cancelCapture = () => {
+    if (recorder.recording) {
+      recorder.stop("촬영을 마치고 원본을 자동 보관했어요.");
+      return;
+    }
+    recorder.discard();
+    pauseReference();
+    camera.stop();
+    dispatch({ type: "cancelCapture" });
+  };
+  const requestPermission = async () => {
+    if (camera.connecting || (state.step !== "permission" && state.step !== "denied")) return;
+    if (await camera.start()) dispatch({ type: "cameraReady" });
+  };
+  const retake = async () => {
+    if (rendered.busy || operation.current || state.step !== "edit") return;
+    const saved = await saveCurrentDraft();
+    if (
+      !saved &&
+      !window.confirm(
+        "자동 보관에 실패했어요. 원본을 파일로 저장하지 않았다면 잃을 수 있습니다. 그래도 재촬영할까요?",
+      )
+    )
+      return;
+    drafts.startNew();
+    recorder.discard();
+    notify("");
+    dispatch({ type: "retake" });
+    void camera.start();
+  };
+  const submit = async () => {
+    if (
+      operation.current ||
+      rendered.busy ||
+      preview.failed ||
+      state.step !== "edit" ||
+      !content ||
+      !output
+    )
+      return;
+    if (!output.size || !title.trim()) {
+      dispatch({ type: "submissionFailed", message: "촬영한 영상과 제목을 확인해 주세요." });
+      return;
+    }
+    const current = {};
+    operation.current = current;
+    notify("");
+    try {
+      // A mock or a failed backend must never consume the only copy of a recording.
+      const saved = await persistDraft(content);
+      if (operation.current !== current) return;
+      if (!saved.ok) {
+        notify(saved.message);
+        return;
+      }
+      lastSaved.current = content;
+      dispatch({ type: "submit" });
+      const result = await submission.submit({
+        challengeId: challenge.id,
+        title: title.trim(),
+        privacy,
+        video: output,
+        idempotencyKey: drafts.idempotencyKey(),
+      });
+      if (operation.current !== current || result.status === "cancelled") return;
+      if (result.status === "error") {
+        dispatch({ type: "submissionFailed", message: result.message });
+        return;
+      }
+      dispatch({ type: "submitted", submission: result.submission });
+      invalidateSubmissions();
+      const retained = await persistDraft({ ...content, submissionId: result.submission.id });
+      notify(
+        retained.ok
+          ? "제출 원본은 이 기기의 보관함에 계속 보관됩니다."
+          : "접수는 완료됐으며 원본은 초안으로 보관되어 있어요. 제출 정보 연결을 저장하지 못했어요.",
+      );
+    } finally {
+      if (operation.current === current) operation.current = null;
+    }
+  };
+  return {
+    state,
+    selectedFrame,
+    mode,
+    title,
+    privacy,
+    camera,
+    recorder,
+    preview,
+    reference,
+    rendered,
+    savingDraft: drafts.saving,
+    draftError: drafts.error,
+    feedback: feedback.message,
+    actions: {
+      previewError: preview.reportError,
+      prepare: () => dispatch({ type: "prepare" }),
+      selectFrame: (frame: StudioFrame) => {
+        setSelectedFrame(frame);
+        setMode(frameMode(frame));
+      },
+      changeMode: (value: StudioMode) => {
+        if (reference.video || value === "solo") setMode(value);
+      },
+      changeTitle: setTitle,
+      changePrivacy: setPrivacy,
+      requestPermission,
+      cancelCapture,
+      retake,
+      submit,
+      saveCurrentDraft,
+      leaveEdit: async (onClose: () => void) => {
+        if (rendered.busy || operation.current) return;
+        const saved = await saveCurrentDraft();
+        if (
+          saved ||
+          window.confirm(
+            "초안을 보관하지 못했어요. 원본을 파일로 저장하지 않았다면 잃을 수 있습니다. 편집 화면을 닫을까요?",
+          )
+        )
+          onClose();
+      },
+      cancelSubmission: () => {
+        submission.cancel();
+        operation.current = null;
+        dispatch({ type: "cancelSubmission" });
+      },
+      startRecording: () => {
+        if (state.step === "studio" && !camera.connecting) {
+          reference.prime();
+          recorder.startCountdown();
+        }
+      },
+      switchCamera: () => {
+        if (!recorder.recording && recorder.countdown === null) void camera.switchCamera();
+      },
+      saveVideo: () => {
+        if (output && preview.url) {
+          downloadVideo(challenge.id, output, preview.url);
+          notify("영상 저장을 시작했어요.", 1800);
+        }
+      },
+      saveOriginal: () => {
+        if (recording) downloadVideo(challenge.id, recording.video, originalUrl || preview.url);
+      },
+      shareVideo: async () => {
+        if (!output) return;
+        const message = await shareVideoFile(challenge.id, title, output);
+        if (message) notify(message, 1800);
+      },
+    },
+  };
+}
