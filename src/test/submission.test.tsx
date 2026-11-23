@@ -10,6 +10,7 @@ import { challenges, studioFrames } from "../data/mockData";
 import type { VideoDraft } from "../features/capture";
 import { CaptureFlow } from "../features/capture";
 import { useCaptureFlow } from "../features/capture/hooks/useCaptureFlow";
+import * as videoExport from "../features/capture/media/exportVideo";
 import { useChallenges } from "../hooks/useCatalogQueries";
 import { api } from "../services/api";
 import { configureMock } from "../services/mock";
@@ -66,6 +67,35 @@ beforeEach(async () => {
 });
 
 describe("영상 초안과 제출", () => {
+  it.each([
+    { mode: "solo", failed: true },
+    { mode: "solo", failed: false },
+    { mode: "duo", failed: false },
+    { mode: "overlay", failed: false },
+  ] as const)(
+    "$mode 합성 입력에서 실패한 SOLO 참조만 제외한다 (실패: $failed)",
+    async ({ mode, failed }) => {
+      const referenceVideo = new NodeBlob(["guide"], { type: "video/webm" }) as unknown as Blob;
+      const referenceAudio = new NodeBlob(["music"], { type: "audio/wav" }) as unknown as Blob;
+      const outputVideo = new NodeBlob(["composed"], { type: "video/webm" }) as unknown as Blob;
+      const compose = vi.spyOn(videoExport, "exportVideo").mockResolvedValue(outputVideo);
+      const draft = { ...makeDraft(), mode, referenceVideo, referenceAudio };
+      const { result } = renderHook(() => useCaptureFlow(challenges[0], studioFrames[0], draft), {
+        wrapper: CatalogProvider,
+      });
+      if (failed) act(() => result.current.reference.reportVideoError());
+      expect(result.current.reference.video).toBe(referenceVideo);
+      await act(async () => {
+        await result.current.rendered.generate();
+      });
+      const [input] = compose.mock.calls[0];
+      expect(input.mode).toBe(mode);
+      expect(input.referenceVideo).toBe(failed ? null : referenceVideo);
+      expect(input.referenceAudio).toBe(referenceAudio);
+      expect(result.current.rendered.output).toBe(outputVideo);
+    },
+  );
+
   it.each([
     {
       change: "프레임 변경",

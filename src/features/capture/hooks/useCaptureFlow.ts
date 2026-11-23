@@ -140,7 +140,7 @@ export function useCaptureFlow(
       recording
         ? {
             ...recording,
-            referenceVideo: reference.video,
+            referenceVideo: includeReferenceVideo ? reference.video : null,
             referenceAudio: reference.audio,
             referenceMuted: reference.muted,
             referenceVolume: reference.volume,
@@ -152,6 +152,7 @@ export function useCaptureFlow(
         : null,
     [
       recording,
+      includeReferenceVideo,
       reference.video,
       reference.audio,
       reference.muted,

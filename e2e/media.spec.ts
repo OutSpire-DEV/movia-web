@@ -278,7 +278,7 @@ test("합성을 취소해도 원본을 유지하고 다시 합성할 수 있다"
   await expect(page.getByText(/합성본 미리보기입니다/)).toBeVisible();
 });
 
-test("지원하지 않는 프레임도 SOLO를 선택하면 촬영할 수 있다", async ({ page }) => {
+test("지원하지 않는 프레임도 SOLO를 선택하면 촬영하고 합성할 수 있다", async ({ page }) => {
   await page.route("**/step-previews/magnetic.webm", (route) =>
     route.fulfill({ status: 200, contentType: "video/webm", body: "unsupported frame video" }),
   );
@@ -290,6 +290,8 @@ test("지원하지 않는 프레임도 SOLO를 선택하면 촬영할 수 있다
   await expect(page.getByText("REC 00:01", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "녹화 종료", exact: true }).click();
   await expect(page.getByRole("heading", { name: "영상 편집" })).toBeVisible();
+  await page.getByRole("button", { name: "합성본 만들기" }).click();
+  await expect(page.getByText(/합성본 미리보기입니다/)).toBeVisible();
 });
 
 test("가이드와 음악을 실제 재생하고 촬영 시작에 맞춰 다시 시작한다", async ({ page }) => {
