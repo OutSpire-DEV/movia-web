@@ -23,6 +23,7 @@ export function useReferenceMedia(
   draft: VideoDraft | undefined,
   onError: (message: string) => void,
   frameMedia: FrameMedia,
+  onCompositionChange?: () => void,
 ) {
   const [selectedVideo, setSelectedVideo] = useState<SelectedVideo | null>(
     draft?.referenceVideo
@@ -85,8 +86,8 @@ export function useReferenceMedia(
   }, []);
   useEffect(() => pause, [pause]);
   const play = useCallback(
-    async (restart = false) => {
-      const elements = [videoElement.current, audioElement.current].filter(
+    async (restart = false, includeVideo = true) => {
+      const elements = [includeVideo ? videoElement.current : null, audioElement.current].filter(
         (element): element is HTMLMediaElement => element !== null,
       );
       if (!elements.length) return;
@@ -111,34 +112,37 @@ export function useReferenceMedia(
     },
     [onError],
   );
-  const prime = useCallback(async () => {
-    const elements = [videoElement.current, audioElement.current].filter(
-      (element): element is HTMLMediaElement => element !== null,
-    );
-    const request = ++playbackRequest.current;
-    setPriming(true);
-    try {
-      // Unlock playback in the record-button gesture, then restart after the countdown.
-      await Promise.all(elements.map((element) => element.play()));
-      if (playbackRequest.current !== request) return false;
-      elements.forEach((element) => {
-        element.pause();
-        element.currentTime = 0;
-      });
-      setPlaying(false);
-      return true;
-    } catch {
-      if (playbackRequest.current !== request) return false;
-      elements.forEach((element) => {
-        element.pause();
-      });
-      setPlaying(false);
-      onError("가이드나 음악을 재생하지 못했어요. 파일을 확인하고 다시 시도해 주세요.");
-      return false;
-    } finally {
-      if (playbackRequest.current === request) setPriming(false);
-    }
-  }, [onError]);
+  const prime = useCallback(
+    async (includeVideo = true) => {
+      const elements = [includeVideo ? videoElement.current : null, audioElement.current].filter(
+        (element): element is HTMLMediaElement => element !== null,
+      );
+      const request = ++playbackRequest.current;
+      setPriming(true);
+      try {
+        // Unlock playback in the record-button gesture, then restart after the countdown.
+        await Promise.all(elements.map((element) => element.play()));
+        if (playbackRequest.current !== request) return false;
+        elements.forEach((element) => {
+          element.pause();
+          element.currentTime = 0;
+        });
+        setPlaying(false);
+        return true;
+      } catch {
+        if (playbackRequest.current !== request) return false;
+        elements.forEach((element) => {
+          element.pause();
+        });
+        setPlaying(false);
+        onError("가이드나 음악을 재생하지 못했어요. 파일을 확인하고 다시 시도해 주세요.");
+        return false;
+      } finally {
+        if (playbackRequest.current === request) setPriming(false);
+      }
+    },
+    [onError],
+  );
   const select = (kind: "video" | "audio", file: File) => {
     const limit = (kind === "video" ? 100 : 20) * 1024 * 1024;
     if (!file.type.startsWith(`${kind}/`) || !file.size || file.size > limit) {
@@ -150,6 +154,7 @@ export function useReferenceMedia(
       return;
     }
     pause();
+    onCompositionChange?.();
     if (kind === "video")
       setSelectedVideo({ frameId: frameMedia.frameId, video: file, source: "local", demo: false });
     else setAudio(file);
@@ -170,6 +175,7 @@ export function useReferenceMedia(
     },
     retryVideo: () => {
       pause();
+      onCompositionChange?.();
       setSelectedVideo(null);
       setFailedVideo(null);
       void frame.reload();
@@ -179,7 +185,11 @@ export function useReferenceMedia(
     muted,
     playing,
     volume,
-    setVolume: (value: number) => setVolume(Math.max(0, Math.min(1, value))),
+    setVolume: (value: number) => {
+      const nextVolume = Math.max(0, Math.min(1, value));
+      if (nextVolume !== volume) onCompositionChange?.();
+      setVolume(nextVolume);
+    },
     pause,
     play,
     prime,
@@ -187,16 +197,21 @@ export function useReferenceMedia(
       if (playing) pause();
       else void play();
     },
-    toggleMuted: () => setMuted((value) => !value),
+    toggleMuted: () => {
+      onCompositionChange?.();
+      setMuted((value) => !value);
+    },
     selectVideo: (file: File) => select("video", file),
     selectAudio: (file: File) => select("audio", file),
     clearVideo: () => {
       pause();
+      onCompositionChange?.();
       setSelectedVideo(null);
       setFailedVideo(null);
     },
     clearAudio: () => {
       pause();
+      if (audio) onCompositionChange?.();
       setAudio(null);
     },
   };

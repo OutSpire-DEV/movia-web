@@ -141,16 +141,74 @@ describe("촬영 권한과 녹화 생명주기", () => {
     expect(screen.getByRole("button", { name: "OVERLAY" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("프레임 재생을 시작할 수 없으면 카운트다운과 녹화를 시작하지 않는다", async () => {
+  it.each(["DUO", "OVERLAY"])(
+    "%s 프레임 재생을 시작할 수 없으면 카운트다운과 녹화를 시작하지 않는다",
+    async (mode) => {
+      const user = userEvent.setup();
+      await openStudio(user);
+      await user.click(screen.getByRole("button", { name: mode }));
+      vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new Error("decode failed"));
+      await user.click(screen.getByRole("button", { name: "녹화 시작" }));
+      expect(
+        screen.getByText("가이드나 음악을 재생하지 못했어요. 파일을 확인하고 다시 시도해 주세요."),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "녹화 시작" })).toBeEnabled();
+      expect(screen.queryByRole("button", { name: "녹화 종료" })).not.toBeInTheDocument();
+    },
+  );
+
+  it.each([false, true])(
+    "[회귀] SOLO는 실패한 프레임을 제외하고 촬영한다 (별도 음원: %s)",
+    async (withMusic) => {
+      const user = userEvent.setup();
+      const view = await openStudio(user);
+      if (withMusic) {
+        await user.upload(
+          screen.getByLabelText("음악 파일 선택"),
+          new File(["music"], "music.wav", { type: "audio/wav" }),
+        );
+      }
+      await user.click(screen.getByRole("button", { name: "SOLO" }));
+      const guide = view.container.querySelector<HTMLVideoElement>(".virtual-dancer video");
+      expect(guide).not.toBeNull();
+      fireEvent.error(guide!);
+      expect(screen.getByRole("alert")).toHaveTextContent("프레임 영상을 재생할 수 없어요");
+      const play = vi.mocked(HTMLMediaElement.prototype.play);
+      play.mockClear();
+      play.mockImplementation(function (this: HTMLMediaElement) {
+        return this === guide
+          ? Promise.reject(new DOMException("Unsupported frame", "NotSupportedError"))
+          : Promise.resolve();
+      });
+      await beginRecording();
+      expect(play.mock.contexts).not.toContain(guide);
+      if (withMusic)
+        expect(play.mock.contexts).toContain(view.container.querySelector(".studio-screen audio"));
+      await user.click(screen.getByRole("button", { name: "녹화 종료" }));
+      expect(await screen.findByRole("heading", { name: "영상 편집" })).toBeInTheDocument();
+    },
+  );
+
+  it("SOLO에서도 선택한 음원을 재생하지 못하면 카운트다운을 시작하지 않는다", async () => {
     const user = userEvent.setup();
-    await openStudio(user);
-    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new Error("decode failed"));
+    const view = await openStudio(user);
+    await user.upload(
+      screen.getByLabelText("음악 파일 선택"),
+      new File(["music"], "music.wav", { type: "audio/wav" }),
+    );
+    await user.click(screen.getByRole("button", { name: "SOLO" }));
+    const audio = view.container.querySelector(".studio-screen audio");
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      return this === audio ? Promise.reject(new Error("audio failed")) : Promise.resolve();
+    });
     await user.click(screen.getByRole("button", { name: "녹화 시작" }));
     expect(
       screen.getByText("가이드나 음악을 재생하지 못했어요. 파일을 확인하고 다시 시도해 주세요."),
     ).toBeInTheDocument();
+    expect(view.container.querySelector(".countdown-overlay")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "녹화 시작" })).toBeEnabled();
-    expect(screen.queryByRole("button", { name: "녹화 종료" })).not.toBeInTheDocument();
   });
 
   it("정상 녹화 종료 시 편집 화면을 표시하고 카메라를 끈다", async () => {
