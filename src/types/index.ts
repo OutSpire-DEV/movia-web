@@ -54,5 +54,6 @@ export type StudioFrame = {
   mode: "DUO" | "OVERLAY" | "SOLO";
   premium: boolean;
   image: string;
+  videoUrl?: string;
   note: string;
 };

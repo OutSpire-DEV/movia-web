@@ -39,9 +39,21 @@ export function useCaptureFlow(
   const { notify } = feedback;
   const drafts = useVideoDraft(draft);
   const { save: persistDraft } = drafts;
-  const reference = useReferenceMedia(draft, notify);
+  const reference = useReferenceMedia(draft, notify, {
+    frameId: selectedFrame.id,
+    videoUrl:
+      selectedFrame.mode === "SOLO"
+        ? undefined
+        : (selectedFrame.videoUrl ?? challenge.demoVideoUrl),
+    demo: !selectedFrame.videoUrl && Boolean(challenge.demoVideoUrl),
+    enabled: !["frames", "permission", "denied"].includes(state.step),
+    required: selectedFrame.mode !== "SOLO",
+  });
   const { pause: pauseReference, play: playReference } = reference;
-  const mode = reference.video ? requestedMode : "solo";
+  const mode = requestedMode;
+  const frameReady =
+    mode === "solo" ||
+    (Boolean(reference.video) && !reference.videoLoading && !reference.videoError);
   const submission = useVideoSubmission();
   const { invalidateSubmissions } = useCatalogActions();
   const metadata = useMemo(
@@ -52,6 +64,8 @@ export function useCaptureFlow(
       title,
       privacy,
       referenceVideo: reference.video ?? undefined,
+      referenceSource: reference.videoSource ?? undefined,
+      referenceIsDemo: reference.videoIsDemo,
       referenceAudio: reference.audio ?? undefined,
       referenceMuted: reference.muted,
       referenceVolume: reference.volume,
@@ -63,6 +77,8 @@ export function useCaptureFlow(
       title,
       privacy,
       reference.video,
+      reference.videoSource,
+      reference.videoIsDemo,
       reference.audio,
       reference.muted,
       reference.volume,
@@ -314,6 +330,7 @@ export function useCaptureFlow(
       previewError: preview.reportError,
       prepare: () => dispatch({ type: "prepare" }),
       selectFrame: (frame: StudioFrame) => {
+        if (frame.id !== selectedFrame.id) reference.clearVideo();
         setSelectedFrame(frame);
         setMode(frameMode(frame));
       },
@@ -343,10 +360,9 @@ export function useCaptureFlow(
         operation.current = null;
         dispatch({ type: "cancelSubmission" });
       },
-      startRecording: () => {
-        if (state.step === "studio" && !camera.connecting) {
-          reference.prime();
-          recorder.startCountdown();
+      startRecording: async () => {
+        if (state.step === "studio" && !camera.connecting && !reference.priming && frameReady) {
+          if (await reference.prime()) recorder.startCountdown();
         }
       },
       switchCamera: () => {

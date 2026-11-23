@@ -35,7 +35,10 @@ export function StudioStep({
   switchCamera,
   feedback,
 }: StudioStepProps) {
-  const busy = recording || countdown !== null || cameraConnecting;
+  const busy = recording || countdown !== null || cameraConnecting || reference.priming;
+  const frameReady =
+    mode === "solo" ||
+    (Boolean(reference.videoUrl) && !reference.videoLoading && !reference.videoError);
   return (
     <div className="studio-screen">
       <video
@@ -56,9 +59,13 @@ export function StudioStep({
             src={reference.videoUrl}
             muted={reference.muted || Boolean(reference.audioUrl)}
             playsInline
+            loop
             preload="auto"
+            onError={reference.reportVideoError}
           />
-          <span>{challenge.artist} · GUIDE</span>
+          <span>
+            {challenge.artist} · {reference.videoIsDemo ? "STEP DEMO" : "FRAME"}
+          </span>
         </div>
       )}
       <div className="studio-top">
@@ -91,9 +98,11 @@ export function StudioStep({
         <Music2 size={14} />
         <div>
           <span>
-            {reference.videoUrl || reference.audioUrl
-              ? "선택한 가이드·음악과 함께 촬영"
-              : "마이크 소리와 카메라 원본을 녹화해요"}
+            {reference.videoSource === "frame"
+              ? `${reference.videoIsDemo ? "스텝 데모" : "선택한"} 프레임 · 촬영 시작에 맞춰 재생`
+              : reference.videoUrl || reference.audioUrl
+                ? "선택한 가이드·음악과 함께 촬영"
+                : "마이크 소리와 카메라 원본을 녹화해요"}
           </span>
         </div>
         <small>{MAX_RECORDING_SECONDS}초 제한</small>
@@ -105,7 +114,11 @@ export function StudioStep({
             key={item}
             aria-pressed={mode === item}
             className={mode === item ? "active" : ""}
-            disabled={busy || (item !== "solo" && !reference.videoUrl)}
+            disabled={
+              busy ||
+              (item !== "solo" &&
+                (!reference.videoUrl || reference.videoLoading || Boolean(reference.videoError)))
+            }
             onClick={() => onModeChange(item)}
           >
             {item === "duo" ? <Users size={15} /> : <UserRound size={15} />}
@@ -129,7 +142,10 @@ export function StudioStep({
           className={`record-button ${recording ? "recording" : ""}`}
           aria-label={recording ? "녹화 종료" : "녹화 시작"}
           onClick={() => (recording ? stopRecording() : onStartRecording())}
-          disabled={countdown !== null || cameraConnecting}
+          disabled={
+            !recording &&
+            (countdown !== null || cameraConnecting || reference.priming || !frameReady)
+          }
         >
           <span />
         </button>

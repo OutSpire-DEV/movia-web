@@ -94,10 +94,8 @@
   border: 0;
   background: transparent;
   box-shadow: none;
-  opacity: 0.68;
-  mix-blend-mode: screen;
 }
-.virtual-dancer.paused::after {
+.virtual-dancer.duo.paused::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -289,7 +287,7 @@
   border-radius: 0;
 }
 .virtual-dancer.overlay {
-  opacity: 0.5;
+  opacity: 1;
   mix-blend-mode: normal;
 }
 .virtual-dancer > video {

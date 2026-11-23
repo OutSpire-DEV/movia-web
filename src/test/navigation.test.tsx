@@ -107,7 +107,9 @@ describe("화면 이동", () => {
 
     expect(screen.getByRole("heading", { name: "프레임 선택" })).toBeInTheDocument();
     expect(screen.getByText("TOKYO DRIFT STEP · OFFICIAL")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Tokyo Drift Step DUO 프레임" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Tokyo Drift Step Magnetic Duo 프레임" }),
+    ).toBeInTheDocument();
   });
 
   it("마일리지에서 연 멤버십의 뒤로가기는 마일리지로 돌아온다", async () => {

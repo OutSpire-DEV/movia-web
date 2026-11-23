@@ -7,6 +7,8 @@ import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "../App";
+import { studioFrames } from "../data/mockData";
+import { api } from "../services/api";
 import { clearDrafts, listDrafts } from "../storage/drafts";
 import { deferred, TestMediaRecorder, TestMediaStream } from "./media";
 
@@ -20,6 +22,10 @@ describe("촬영 권한과 녹화 생명주기", () => {
   beforeEach(async () => {
     await clearDrafts();
     vi.stubGlobal("Blob", NodeBlob);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("frame video", { headers: { "Content-Type": "video/webm" } })),
+    );
     streams = [];
     getUserMedia = vi.fn(async () => {
       const stream = new TestMediaStream();
@@ -73,7 +79,7 @@ describe("촬영 권한과 녹화 생명주기", () => {
   async function openStudio(user: User, strict = false) {
     const view = await openPermission(user, strict);
     await user.click(screen.getByRole("button", { name: "카메라 접근 허용" }));
-    expect(screen.getByRole("button", { name: "녹화 시작" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: "녹화 시작" })).toBeEnabled());
     expect(streams.some((stream) => stream.active)).toBe(true);
     return view;
   }
@@ -81,7 +87,9 @@ describe("촬영 권한과 녹화 생명주기", () => {
   async function beginRecording() {
     // Only fake the countdown, keeping user-event's async scheduling on real timers.
     vi.useFakeTimers();
-    fireEvent.click(screen.getByRole("button", { name: "녹화 시작" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "녹화 시작" }));
+    });
     for (let tick = 0; tick < 3; tick += 1) {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(1000);
@@ -113,6 +121,36 @@ describe("촬영 권한과 녹화 생명주기", () => {
     for (const stream of streams) {
       for (const track of stream.tracks) expect(track.stop).toHaveBeenCalled();
     }
+  });
+
+  it("선택한 프레임의 영상 URL을 데모보다 먼저 불러와 카메라 위에 표시한다", async () => {
+    vi.spyOn(api, "listFrames").mockResolvedValue(
+      studioFrames.map((frame) => ({ ...frame, videoUrl: `/frames/${frame.id}.webm` })),
+    );
+    const user = userEvent.setup();
+    const view = await openStudio(user);
+    expect(fetch).toHaveBeenCalledWith(
+      "/frames/magnetic.webm",
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+    expect(view.container.querySelector(".virtual-dancer.overlay video")).toHaveAttribute(
+      "src",
+      "blob:movia-test-recording",
+    );
+    expect(screen.getByText("선택한 프레임 영상이 자동으로 적용됐어요.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "OVERLAY" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("프레임 재생을 시작할 수 없으면 카운트다운과 녹화를 시작하지 않는다", async () => {
+    const user = userEvent.setup();
+    await openStudio(user);
+    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new Error("decode failed"));
+    await user.click(screen.getByRole("button", { name: "녹화 시작" }));
+    expect(
+      screen.getByText("가이드나 음악을 재생하지 못했어요. 파일을 확인하고 다시 시도해 주세요."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "녹화 시작" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "녹화 종료" })).not.toBeInTheDocument();
   });
 
   it("정상 녹화 종료 시 편집 화면을 표시하고 카메라를 끈다", async () => {
@@ -201,7 +239,9 @@ describe("촬영 권한과 녹화 생명주기", () => {
     const user = userEvent.setup();
     await openStudio(user);
     vi.useFakeTimers();
-    fireEvent.click(screen.getByRole("button", { name: "녹화 시작" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "녹화 시작" }));
+    });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);
     });
@@ -211,14 +251,15 @@ describe("촬영 권한과 녹화 생명주기", () => {
     });
     expect(screen.getByRole("heading", { name: "프레임 선택" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "권한 설정" })).not.toBeInTheDocument();
-    expect(URL.createObjectURL).not.toHaveBeenCalled();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:movia-test-recording");
     expect(streams.every((stream) => !stream.active)).toBe(true);
+    vi.useRealTimers();
 
     fireEvent.click(screen.getByRole("button", { name: /선택하고 촬영 시작/ }));
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "카메라 접근 허용" }));
     });
-    expect(screen.getByRole("button", { name: "녹화 시작" })).toBeEnabled();
+    await waitFor(() => expect(screen.getByRole("button", { name: "녹화 시작" })).toBeEnabled());
   });
 
   it("재촬영하면 이전 영상 URL을 해제하면서 새 카메라 스트림은 유지한다", async () => {

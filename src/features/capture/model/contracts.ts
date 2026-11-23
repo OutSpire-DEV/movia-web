@@ -37,6 +37,13 @@ export type PermissionStepProps = {
 export type ReferenceControls = {
   videoUrl: string;
   audioUrl: string;
+  videoLoading: boolean;
+  videoError: string;
+  videoSource: "frame" | "local" | null;
+  videoIsDemo: boolean;
+  priming: boolean;
+  reportVideoError: () => void;
+  retryVideo: () => void;
   playing: boolean;
   muted: boolean;
   volume: number;

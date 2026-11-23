@@ -18,7 +18,7 @@ export function framesForChallenge(
           ...frame,
           creator: frame.creator === "MOVIA" ? "MOVIA" : challenge.artist,
           image: challenge.image,
-          name: `${challenge.title} ${frame.mode}`,
+          name: `${challenge.title} ${frame.name}`,
         },
   );
 }

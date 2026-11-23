@@ -48,6 +48,10 @@ function CaptureHarness({ draft }: { draft: VideoDraft }) {
 beforeEach(async () => {
   await clearDrafts();
   vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("frame video", { headers: { "Content-Type": "video/webm" } })),
+  );
+  vi.stubGlobal(
     "URL",
     class extends URL {
       static createObjectURL = vi.fn(() => "blob:draft-preview");
@@ -62,7 +66,11 @@ describe("영상 초안과 제출", () => {
     { button: "닫기", role: "heading", destination: "보관함" },
     { button: "홈으로 돌아가기", role: "heading", destination: "추천 챌린지" },
     { button: "MY에서 제출 확인", role: "article", destination: "보관한 영상" },
-    { button: /Tokyo Drift Step/, role: "img", destination: "Tokyo Drift Step DUO 프레임" },
+    {
+      button: /Tokyo Drift Step/,
+      role: "img",
+      destination: "Tokyo Drift Step Magnetic Duo 프레임",
+    },
   ])(
     "보관함에서 제출 후 $button 선택 시 $destination 표시",
     async ({ button, role, destination }) => {

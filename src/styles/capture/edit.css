@@ -220,6 +220,13 @@
   min-width: 0;
   gap: 7px;
 }
+.reference-picker details[open] {
+  display: grid;
+  gap: 10px;
+}
+.reference-picker summary {
+  cursor: pointer;
+}
 .reference-picker input[type="file"] {
   width: 100%;
   min-width: 0;
@@ -239,13 +246,13 @@
   background: var(--card-2);
   font: inherit;
 }
-.reference-picker > video {
+.reference-picker video {
   width: 100%;
   max-height: 200px;
   background: #0b0b12;
   border-radius: 12px;
 }
-.reference-picker > audio {
+.reference-picker audio {
   width: 100%;
 }
 .reference-picker button,

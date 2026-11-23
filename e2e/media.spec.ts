@@ -10,8 +10,9 @@ async function openStudio(page: Page) {
   await page.getByRole("button", { name: "카메라 접근 허용" }).click();
 }
 
-async function record(page: Page) {
+async function record(page: Page, mode?: "DUO") {
   await openStudio(page);
+  if (mode) await page.getByRole("button", { name: mode, exact: true }).click();
   await page.getByRole("button", { name: "녹화 시작", exact: true }).click();
   await expect(page.getByText("REC 00:01", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "녹화 종료", exact: true }).click();
@@ -153,7 +154,7 @@ test("원본을 자동 저장하고 제출 후에도 보관함에서 재생한�
 });
 
 test("가이드와 음악을 실제 합성하고 원본과 완성본을 함께 보관한다", async ({ page }) => {
-  await record(page);
+  await record(page, "DUO");
   await page
     .getByLabel("가이드 영상 선택", { exact: true })
     .setInputFiles({ name: "guide.webm", mimeType: "video/webm", buffer: await guideFile(page) });
@@ -219,6 +220,51 @@ test("가이드와 음악을 실제 합성하고 원본과 완성본을 함께 �
   await page.getByRole("button", { name: "저장", exact: true }).click();
   const download = await downloading;
   expect(download.suggestedFilename()).toMatch(/\.mp4$|\.webm$/);
+});
+
+test("프레임 영상을 자동으로 겹쳐 표시하고 촬영 시작에 맞춰 재생한다", async ({ page }) => {
+  await openStudio(page);
+  await expect(page.getByText("스텝 데모 프레임이 자동으로 적용됐어요.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "OVERLAY", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const dancer = page.locator(".virtual-dancer.overlay");
+  await expect(dancer).toBeVisible();
+  await expect(dancer).toHaveCSS("opacity", "1");
+  const video = dancer.locator("video");
+  await expect
+    .poll(() => video.evaluate((node: HTMLVideoElement) => node.readyState))
+    .toBeGreaterThanOrEqual(2);
+  await page.getByRole("button", { name: "녹화 시작", exact: true }).click();
+  await expect(page.getByText("REC 00:01", { exact: true })).toBeVisible();
+  await expect(video).toHaveJSProperty("paused", false);
+  await expect
+    .poll(() => video.evaluate((node: HTMLVideoElement) => node.currentTime))
+    .toBeGreaterThan(0.5);
+  await page.getByRole("button", { name: "녹화 종료", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "영상 편집" })).toBeVisible();
+  await expect.poll(async () => (await drafts(page))[0]?.guideBytes).toBeGreaterThan(0);
+  await expect(page.getByText(/합성 모드: OVERLAY/)).toBeVisible();
+});
+
+test("프레임 불러오기에 실패하면 촬영을 막고 재시도로 복구한다", async ({ page }) => {
+  let failed = false;
+  await page.route("**/step-previews/magnetic.webm", (route) => {
+    if (failed) return route.continue();
+    failed = true;
+    return route.fulfill({ status: 503, body: "unavailable" });
+  });
+  await openStudio(page);
+  await expect(page.getByRole("alert")).toContainText("프레임 영상을 불러오지 못했어요");
+  await expect(page.getByRole("button", { name: "녹화 시작", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "OVERLAY", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "프레임 영상 다시 불러오기" }).click();
+  await expect(page.locator(".virtual-dancer.overlay video")).toBeVisible();
+  await expect(page.getByRole("button", { name: "녹화 시작", exact: true })).toBeEnabled();
 });
 
 test("합성을 취소해도 원본을 유지하고 다시 합성할 수 있다", async ({ page }) => {

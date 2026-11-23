@@ -92,10 +92,10 @@ export const studioFrames: StudioFrame[] = [
     id: "magnetic",
     name: "Magnetic Duo",
     creator: "MISO",
-    mode: "DUO",
+    mode: "OVERLAY",
     premium: false,
     image: photos.group,
-    note: "나란히 춤추는 시그니처 프레임",
+    note: "내 촬영 화면에서 함께 춤추는 시그니처 프레임",
   },
   {
     id: "neon",
@@ -104,7 +104,7 @@ export const studioFrames: StudioFrame[] = [
     mode: "OVERLAY",
     premium: true,
     image: photos.hero,
-    note: "빛처럼 겹쳐지는 홀로그램 프레임",
+    note: "내 촬영 화면 위에 댄서가 등장하는 프레임",
   },
   {
     id: "clean",

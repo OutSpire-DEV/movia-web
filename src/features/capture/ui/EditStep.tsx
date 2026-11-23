@@ -134,7 +134,12 @@ export function EditStep({
             <button
               type="button"
               onClick={generateOutput}
-              disabled={savingDraft || (previewFailed && !hasOutput)}
+              disabled={
+                savingDraft ||
+                (previewFailed && !hasOutput) ||
+                (mode !== "solo" &&
+                  (!reference.videoUrl || reference.videoLoading || Boolean(reference.videoError)))
+              }
             >
               합성본 만들기
             </button>
