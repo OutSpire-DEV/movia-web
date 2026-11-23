@@ -17,6 +17,25 @@ pnpm test:pwa
 ```
 
 특정 영역은 `pnpm exec vitest run src/test/submission.test.tsx`로 실행합니다.
+
+## GitHub Actions
+
+[CI 워크플로](.github/workflows/ci.yml)는 `main` 브랜치 푸시, 모든 Pull Request의 생성·갱신,
+Actions 탭의 수동 실행을 지원합니다. Node.js와 pnpm 버전은 `.mise.toml`과 맞추며,
+버전을 변경할 때 워크플로의 `NODE_VERSION`, `PNPM_VERSION`도 함께 갱신합니다.
+각 작업은 pnpm 저장소 캐시를 사용하고 `pnpm install --frozen-lockfile`로 의존성을 설치합니다.
+
+- `Quality checks`: lint, 포맷, 타입 검사, 단위·통합 테스트, 프로덕션 빌드
+- `Browser tests (e2e)`: Chromium의 데스크톱·모바일 크기에서 사용자·미디어 흐름 검증
+- `Browser tests (pwa)`: 별도 프로덕션 빌드에서 PWA 동작 검증
+
+브라우저 테스트는 품질 검사 통과 후 두 작업으로 나누어 실행합니다. HTML 보고서와 실패 시
+스크린샷·trace는 실행 요약의 `playwright-e2e`, `playwright-pwa` 아티팩트에서 7일 동안
+다운로드할 수 있습니다. 동일한 PR 또는 브랜치에 새 실행이 시작되면 이전 실행은 취소합니다.
+별도의 Secrets 설정 없이 실행할 수 있습니다.
+
+## 테스트 목록
+
 2026.11.18 `pnpm test` 실행 기준으로 단위·통합 테스트는 20개 파일, 123개 사례이며 모두 통과했습니다.
 `pnpm test:e2e`는 2개 파일의 13개 흐름을 데스크톱·모바일 크기에서 각각 실행해 26개 사례를
 검증합니다. `pnpm test:pwa`는 별도 1개 파일의 3개 흐름을 같은 두 크기에서 실행해 6개 사례를
