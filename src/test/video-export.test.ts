@@ -7,6 +7,64 @@ import { deferred } from "./media";
 
 vi.mock("../features/capture/media/exportVideo", () => ({ exportVideo: vi.fn() }));
 
+it("복원한 합성본은 자동 로딩으로 입력이 바뀌어도 유지하고 명시적으로 무효화할 수 있다", () => {
+  const original = new Blob(["original"], { type: "video/webm" });
+  const restored = new Blob(["saved composition"], { type: "video/webm" });
+  const input: VideoExportInput = {
+    video: original,
+    duration: 8,
+    mode: "overlay",
+    artist: "MISO",
+    title: "Magnetic Move",
+    frameName: "Magnetic Duo",
+    referenceMuted: false,
+    referenceVolume: 0.7,
+  };
+  const { result, rerender } = renderHook(
+    ({ input, saved }: { input: VideoExportInput; saved?: Blob }) => useVideoExport(input, saved),
+    { initialProps: { input, saved: restored as Blob | undefined } },
+  );
+  expect(result.current.output).toBe(restored);
+  const loaded = { ...input, referenceVideo: new Blob(["automatic frame"]) };
+  rerender({ input: loaded, saved: restored });
+  expect(result.current.output).toBe(restored);
+  rerender({ input: loaded, saved: undefined });
+  expect(result.current.output).toBeUndefined();
+  rerender({ input, saved: undefined });
+  expect(result.current.output).toBeUndefined();
+});
+
+it("재합성을 취소한 뒤에도 복원본을 유지하되 이후 사용자 변경으로 무효화할 수 있다", async () => {
+  const input: VideoExportInput = {
+    video: new Blob(["original"]),
+    duration: 8,
+    mode: "solo",
+    artist: "MISO",
+    title: "Magnetic Move",
+    frameName: "Clean Stage",
+    referenceMuted: false,
+    referenceVolume: 0.7,
+  };
+  const restored = new Blob(["saved composition"]);
+  const pending = deferred<Blob>();
+  vi.mocked(exportVideo).mockReturnValueOnce(pending.promise);
+  const { result, rerender } = renderHook(
+    ({ saved }: { saved?: Blob }) => useVideoExport(input, saved),
+    { initialProps: { saved: restored as Blob | undefined } },
+  );
+  act(() => {
+    void result.current.generate();
+  });
+  expect(result.current.output).toBe(restored);
+  await act(async () => {
+    result.current.cancel();
+    pending.reject(new DOMException("Aborted", "AbortError"));
+  });
+  expect(result.current.output).toBe(restored);
+  rerender({ saved: undefined });
+  expect(result.current.output).toBeUndefined();
+});
+
 it("입력 변경 시 이전 합성을 취소하고 늦은 응답이 새 합성을 변경하지 않는다", async () => {
   const initialInput: VideoExportInput = {
     video: new Blob(["recording"], { type: "video/webm" }),

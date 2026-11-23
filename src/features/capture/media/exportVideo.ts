@@ -103,6 +103,7 @@ export async function exportVideo(
     const reference = input.referenceVideo
       ? (createElement(input.referenceVideo, "video") as HTMLVideoElement)
       : null;
+    if (reference) reference.loop = true;
     const music = input.referenceAudio ? createElement(input.referenceAudio, "audio") : null;
     await Promise.all([resume, ...elements.map(ready)]);
     signal.throwIfAborted();
@@ -139,9 +140,7 @@ export async function exportVideo(
       } else {
         drawCover(context, original, 0, 0, 720, 1280);
         if (input.mode === "overlay" && reference) {
-          context.globalAlpha = 0.5;
           drawCover(context, reference, 360, 160, 330, 920);
-          context.globalAlpha = 1;
         }
       }
       const gradient = context.createLinearGradient(0, 1080, 0, 1280);

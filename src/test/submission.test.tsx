@@ -1,13 +1,16 @@
 import "fake-indexeddb/auto";
 import { Blob as NodeBlob } from "node:buffer";
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "../App";
+import { challenges, studioFrames } from "../data/mockData";
 import type { VideoDraft } from "../features/capture";
 import { CaptureFlow } from "../features/capture";
+import { useCaptureFlow } from "../features/capture/hooks/useCaptureFlow";
+import * as videoExport from "../features/capture/media/exportVideo";
 import { useChallenges } from "../hooks/useCatalogQueries";
 import { api } from "../services/api";
 import { configureMock } from "../services/mock";
@@ -16,6 +19,8 @@ import * as draftStorage from "../storage/drafts";
 import { clearDrafts, getDraft, listDrafts, saveDraft } from "../storage/drafts";
 import type { Submission } from "../types/api";
 import { deferred } from "./media";
+
+type CaptureSession = ReturnType<typeof useCaptureFlow>;
 
 function makeDraft(): VideoDraft {
   const now = new Date().toISOString();
@@ -48,6 +53,10 @@ function CaptureHarness({ draft }: { draft: VideoDraft }) {
 beforeEach(async () => {
   await clearDrafts();
   vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("frame video", { headers: { "Content-Type": "video/webm" } })),
+  );
+  vi.stubGlobal(
     "URL",
     class extends URL {
       static createObjectURL = vi.fn(() => "blob:draft-preview");
@@ -59,10 +68,126 @@ beforeEach(async () => {
 
 describe("영상 초안과 제출", () => {
   it.each([
+    { mode: "solo", failed: true },
+    { mode: "solo", failed: false },
+    { mode: "duo", failed: false },
+    { mode: "overlay", failed: false },
+  ] as const)(
+    "$mode 합성 입력에서 실패한 SOLO 참조만 제외한다 (실패: $failed)",
+    async ({ mode, failed }) => {
+      const referenceVideo = new NodeBlob(["guide"], { type: "video/webm" }) as unknown as Blob;
+      const referenceAudio = new NodeBlob(["music"], { type: "audio/wav" }) as unknown as Blob;
+      const outputVideo = new NodeBlob(["composed"], { type: "video/webm" }) as unknown as Blob;
+      const compose = vi.spyOn(videoExport, "exportVideo").mockResolvedValue(outputVideo);
+      const draft = { ...makeDraft(), mode, referenceVideo, referenceAudio };
+      const { result } = renderHook(() => useCaptureFlow(challenges[0], studioFrames[0], draft), {
+        wrapper: CatalogProvider,
+      });
+      if (failed) act(() => result.current.reference.reportVideoError());
+      expect(result.current.reference.video).toBe(referenceVideo);
+      await act(async () => {
+        await result.current.rendered.generate();
+      });
+      const [input] = compose.mock.calls[0];
+      expect(input.mode).toBe(mode);
+      expect(input.referenceVideo).toBe(failed ? null : referenceVideo);
+      expect(input.referenceAudio).toBe(referenceAudio);
+      expect(result.current.rendered.output).toBe(outputVideo);
+    },
+  );
+
+  it.each([
+    {
+      change: "프레임 변경",
+      edit: (flow: CaptureSession) => flow.actions.selectFrame(studioFrames[1]),
+    },
+    { change: "모드 변경", edit: (flow: CaptureSession) => flow.actions.changeMode("solo") },
+    {
+      change: "가이드 교체",
+      edit: (flow: CaptureSession) =>
+        flow.reference.selectVideo(new File(["new guide"], "guide.webm", { type: "video/webm" })),
+    },
+    {
+      change: "음원 교체",
+      edit: (flow: CaptureSession) =>
+        flow.reference.selectAudio(new File(["new music"], "music.wav", { type: "audio/wav" })),
+    },
+    { change: "음량 변경", edit: (flow: CaptureSession) => flow.reference.setVolume(0.2) },
+    { change: "음원 제거", edit: (flow: CaptureSession) => flow.reference.clearAudio() },
+    { change: "음소거 변경", edit: (flow: CaptureSession) => flow.reference.toggleMuted() },
+    { change: "프레임 다시 불러오기", edit: (flow: CaptureSession) => flow.reference.retryVideo() },
+    { change: "기본 프레임 복귀", edit: (flow: CaptureSession) => flow.reference.clearVideo() },
+    { change: "재촬영", edit: (flow: CaptureSession) => flow.actions.retake() },
+  ])("사용자의 $change 후에는 복원한 합성본을 무효화한다", async ({ edit }) => {
+    const outputVideo = new NodeBlob(["saved composition"], {
+      type: "video/webm",
+    }) as unknown as Blob;
+    const draft = {
+      ...makeDraft(),
+      outputVideo,
+      referenceAudio: new NodeBlob(["saved music"], { type: "audio/wav" }) as unknown as Blob,
+    };
+    const { result } = renderHook(() => useCaptureFlow(challenges[0], studioFrames[0], draft), {
+      wrapper: CatalogProvider,
+    });
+    await waitFor(() => expect(result.current.reference.videoLoading).toBe(false));
+    expect(result.current.rendered.output).toBe(outputVideo);
+    await act(async () => {
+      await edit(result.current);
+    });
+    expect(result.current.rendered.output).toBeUndefined();
+  });
+
+  it("[회귀] 프레임 자동 로딩 후에도 복원한 합성본을 미리보기·자동 보관·제출에 사용한다", async () => {
+    const user = userEvent.setup();
+    const frame = deferred<Response>();
+    vi.mocked(fetch).mockReturnValueOnce(frame.promise);
+    const outputVideo = new NodeBlob(["saved composition"], {
+      type: "video/webm",
+    }) as unknown as Blob;
+    const draft = await saveDraft({ ...makeDraft(), outputVideo });
+    const submitSpy = vi.spyOn(api, "submitVideo");
+    vi.mocked(URL.createObjectURL).mockImplementation((blob) =>
+      blob === outputVideo ? "blob:saved-composition" : "blob:other-video",
+    );
+    const view = render(
+      <CatalogProvider>
+        <CaptureHarness draft={draft} />
+      </CatalogProvider>,
+    );
+    await screen.findByText(/합성본 미리보기입니다/);
+    await act(async () => {
+      frame.resolve(new Response("frame video", { headers: { "Content-Type": "video/webm" } }));
+    });
+    await screen.findByText("스텝 데모 프레임이 자동으로 적용됐어요.");
+    expect(view.container.querySelector(".result-preview video")).toHaveAttribute(
+      "src",
+      "blob:saved-composition",
+    );
+    await waitFor(async () => {
+      const saved = await getDraft(draft.id);
+      expect(saved?.referenceVideo).toBeDefined();
+      expect(await saved?.outputVideo?.text()).toBe("saved composition");
+    });
+    await user.type(screen.getByRole("textbox", { name: "영상 제목" }), " 수정");
+    expect(view.container.querySelector(".result-preview video")).toHaveAttribute(
+      "src",
+      "blob:saved-composition",
+    );
+    await user.click(screen.getByRole("button", { name: "챌린지 제출" }));
+    await screen.findByRole("heading", { name: "제출이 접수됐어요" });
+    expect(submitSpy.mock.calls[0][0].video).toBe(outputVideo);
+  });
+
+  it.each([
     { button: "닫기", role: "heading", destination: "보관함" },
     { button: "홈으로 돌아가기", role: "heading", destination: "추천 챌린지" },
     { button: "MY에서 제출 확인", role: "article", destination: "보관한 영상" },
-    { button: /Tokyo Drift Step/, role: "img", destination: "Tokyo Drift Step DUO 프레임" },
+    {
+      button: /Tokyo Drift Step/,
+      role: "img",
+      destination: "Tokyo Drift Step Magnetic Duo 프레임",
+    },
   ])(
     "보관함에서 제출 후 $button 선택 시 $destination 표시",
     async ({ button, role, destination }) => {

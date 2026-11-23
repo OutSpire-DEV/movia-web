@@ -14,6 +14,8 @@ export type VideoDraft = RecordedVideo & {
   updatedAt: string;
   submissionId?: string;
   referenceVideo?: Blob;
+  referenceSource?: "frame" | "local";
+  referenceIsDemo?: boolean;
   referenceAudio?: Blob;
   referenceMuted?: boolean;
   referenceVolume?: number;

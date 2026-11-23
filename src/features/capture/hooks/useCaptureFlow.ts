@@ -34,14 +34,34 @@ export function useCaptureFlow(
   const [requestedMode, setMode] = useState<StudioMode>(draft?.mode ?? frameMode(initialFrame));
   const [title, setTitle] = useState(draft?.title ?? `${challenge.title} with ${challenge.artist}`);
   const [privacy, setPrivacy] = useState<VideoPrivacy>(draft?.privacy ?? "public");
+  const [compositionEdited, setCompositionEdited] = useState(false);
+  const editComposition = useCallback(() => setCompositionEdited(true), []);
   const operation = useRef<object | null>(null);
   const feedback = useCaptureFeedback();
   const { notify } = feedback;
   const drafts = useVideoDraft(draft);
   const { save: persistDraft } = drafts;
-  const reference = useReferenceMedia(draft, notify);
+  const reference = useReferenceMedia(
+    draft,
+    notify,
+    {
+      frameId: selectedFrame.id,
+      videoUrl:
+        selectedFrame.mode === "SOLO"
+          ? undefined
+          : (selectedFrame.videoUrl ?? challenge.demoVideoUrl),
+      demo: !selectedFrame.videoUrl && Boolean(challenge.demoVideoUrl),
+      enabled: !["frames", "permission", "denied"].includes(state.step),
+      required: selectedFrame.mode !== "SOLO",
+    },
+    editComposition,
+  );
   const { pause: pauseReference, play: playReference } = reference;
-  const mode = reference.video ? requestedMode : "solo";
+  const mode = requestedMode;
+  const includeReferenceVideo = mode !== "solo" || !reference.videoError;
+  const frameReady =
+    mode === "solo" ||
+    (Boolean(reference.video) && !reference.videoLoading && !reference.videoError);
   const submission = useVideoSubmission();
   const { invalidateSubmissions } = useCatalogActions();
   const metadata = useMemo(
@@ -52,6 +72,8 @@ export function useCaptureFlow(
       title,
       privacy,
       referenceVideo: reference.video ?? undefined,
+      referenceSource: reference.videoSource ?? undefined,
+      referenceIsDemo: reference.videoIsDemo,
       referenceAudio: reference.audio ?? undefined,
       referenceMuted: reference.muted,
       referenceVolume: reference.volume,
@@ -63,6 +85,8 @@ export function useCaptureFlow(
       title,
       privacy,
       reference.video,
+      reference.videoSource,
+      reference.videoIsDemo,
       reference.audio,
       reference.muted,
       reference.volume,
@@ -105,8 +129,8 @@ export function useCaptureFlow(
     [pauseReference, stopCamera],
   );
   const onRecordingStarted = useCallback(() => {
-    void playReference(true);
-  }, [playReference]);
+    void playReference(true, includeReferenceVideo);
+  }, [includeReferenceVideo, playReference]);
   const recorder = useRecorder(camera.streamRef, recorded, recordingFailed, {
     onStarted: onRecordingStarted,
   });
@@ -116,7 +140,7 @@ export function useCaptureFlow(
       recording
         ? {
             ...recording,
-            referenceVideo: reference.video,
+            referenceVideo: includeReferenceVideo ? reference.video : null,
             referenceAudio: reference.audio,
             referenceMuted: reference.muted,
             referenceVolume: reference.volume,
@@ -128,6 +152,7 @@ export function useCaptureFlow(
         : null,
     [
       recording,
+      includeReferenceVideo,
       reference.video,
       reference.audio,
       reference.muted,
@@ -138,7 +163,7 @@ export function useCaptureFlow(
       selectedFrame.name,
     ],
   );
-  const rendered = useVideoExport(exportInput, draft?.outputVideo);
+  const rendered = useVideoExport(exportInput, compositionEdited ? undefined : draft?.outputVideo);
   const output = rendered.output ?? recording?.video ?? null;
   const preview = useVideoPreview(output, notify);
   const originalUrl = useObjectUrl(rendered.output ? (recording?.video ?? null) : null);
@@ -239,6 +264,7 @@ export function useCaptureFlow(
       )
     )
       return;
+    editComposition();
     drafts.startNew();
     recorder.discard();
     notify("");
@@ -314,11 +340,16 @@ export function useCaptureFlow(
       previewError: preview.reportError,
       prepare: () => dispatch({ type: "prepare" }),
       selectFrame: (frame: StudioFrame) => {
+        if (frame.id !== selectedFrame.id || frameMode(frame) !== mode) editComposition();
+        if (frame.id !== selectedFrame.id) reference.clearVideo();
         setSelectedFrame(frame);
         setMode(frameMode(frame));
       },
       changeMode: (value: StudioMode) => {
-        if (reference.video || value === "solo") setMode(value);
+        if (reference.video || value === "solo") {
+          if (value !== mode) editComposition();
+          setMode(value);
+        }
       },
       changeTitle: setTitle,
       changePrivacy: setPrivacy,
@@ -343,10 +374,9 @@ export function useCaptureFlow(
         operation.current = null;
         dispatch({ type: "cancelSubmission" });
       },
-      startRecording: () => {
-        if (state.step === "studio" && !camera.connecting) {
-          reference.prime();
-          recorder.startCountdown();
+      startRecording: async () => {
+        if (state.step === "studio" && !camera.connecting && !reference.priming && frameReady) {
+          if (await reference.prime(includeReferenceVideo)) recorder.startCountdown();
         }
       },
       switchCamera: () => {

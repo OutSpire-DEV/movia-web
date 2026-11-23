@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { exportVideo, type VideoExportInput } from "../media/exportVideo";
 
-export function useVideoExport(input: VideoExportInput | null, initialOutput?: Blob) {
+export function useVideoExport(input: VideoExportInput | null, restoredOutput?: Blob) {
   const [result, setResult] = useState<{
     input: VideoExportInput | null;
     video?: Blob;
     progress: number;
     error: string;
-  }>({ input, video: initialOutput, progress: 0, error: "" });
+  }>({ input, progress: 0, error: "" });
   const active = useRef<{ input: VideoExportInput; controller: AbortController } | null>(null);
   const mounted = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -64,7 +64,8 @@ export function useVideoExport(input: VideoExportInput | null, initialOutput?: B
     }
   };
   return {
-    output: result.input === input ? result.video : undefined,
+    // The caller clears the restored output when the user edits the composition.
+    output: (result.input === input ? result.video : undefined) ?? restoredOutput,
     error: result.input === input ? result.error : "",
     progress: result.input === input ? result.progress : 0,
     busy,

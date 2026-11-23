@@ -63,7 +63,7 @@ Run `pnpm test` for unit/integration coverage, `pnpm test:e2e` for user/media br
 
 The app is a web/PWA prototype using a local mock API. Social login and Fan/Creator switching are demo navigation; real authentication, approved Creator roles, admin workflows, video uploads, and payments are not connected.
 
-Capture supports real recording and explicit local video composition using user-selected guide/music files. Composition draws a common MOVIA border/text and DUO/SOLO/translucent OVERLAY layouts; official frame image assets and background removal are not implemented. Originals and generated outputs remain in IndexedDB after submission, and submitted originals start a new draft ID when edited again.
+Capture automatically loads a selected frame's optional `videoUrl`, with challenge step demos as mock fallbacks, and also supports user-selected guide/music files. Composition draws a common MOVIA border/text and DUO/SOLO/OVERLAY layouts while preserving source-video transparency; official dancer assets and background removal are not implemented. Originals, reference media, and generated outputs remain in IndexedDB after submission, and submitted originals start a new draft ID when edited again.
 
 ## Styling
 
