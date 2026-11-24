@@ -2,7 +2,7 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { type ApiResource, createApiResource } from "../services/resource";
 
-export function useResource<T>(resource: ApiResource<T>) {
+export function useResource<T>(resource: Omit<ApiResource<T>, "invalidate">) {
   const snapshot = useSyncExternalStore(
     resource.subscribe,
     resource.getSnapshot,

@@ -35,8 +35,8 @@ export function useSubmissions() {
 }
 
 export function useCatalogActions() {
-  const { resources, invalidateChallenges } = useCatalogContext();
-  return { invalidateChallenges, invalidateSubmissions: resources.submissions.invalidate };
+  const { client, resources, invalidateChallenges } = useCatalogContext();
+  return { client, invalidateChallenges, invalidateSubmissions: resources.submissions.invalidate };
 }
 
 export function useChallengeFeed(query: Omit<ChallengeQuery, "cursor"> = {}) {
@@ -70,5 +70,11 @@ export function useChallengeFeed(query: Omit<ChallengeQuery, "cursor"> = {}) {
 }
 
 export function useChallengesByIds(ids: readonly string[]) {
-  return useResource(useCatalogContext().resources.challengesByIds(ids));
+  const { resources } = useCatalogContext();
+  const key = JSON.stringify([...new Set(ids)].sort());
+  const selection = useMemo(
+    () => resources.challengesByIds(JSON.parse(key) as string[]),
+    [resources, key],
+  );
+  return useResource(selection);
 }

@@ -1,15 +1,19 @@
 /* Dance studio */
 .studio-screen {
   left: 0;
+  display: grid;
+  place-items: center;
   overflow: hidden;
   background: #08080c;
 }
+.studio-composition {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  overflow: hidden;
+}
 .camera-feed {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
   background: linear-gradient(145deg, #221830, #0d0d14 60%, #291222);
 }
 .studio-vignette {
@@ -74,26 +78,9 @@
   position: absolute;
   z-index: 2;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: #1a1225;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-  transition: var(--reduced-motion-duration, 0.3s) ease;
 }
 .virtual-dancer.duo {
-  top: 13%;
-  right: 11px;
-  bottom: 23%;
-  width: calc(50% - 16px);
-  border-radius: 18px;
-}
-.virtual-dancer.overlay {
-  right: 6%;
-  bottom: 17%;
-  width: 47%;
-  height: 65%;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  background: #1a1225;
 }
 .virtual-dancer.duo.paused::after {
   content: "";
@@ -274,26 +261,9 @@
   font-weight: 600;
 }
 
-.camera-feed {
-  object-fit: contain;
-}
-.camera-feed.camera-duo {
-  width: 50%;
-  object-fit: cover;
-}
-.virtual-dancer.duo {
-  inset: 0 0 0 50%;
-  width: 50%;
-  border-radius: 0;
-}
-.virtual-dancer.overlay {
-  opacity: 1;
-  mix-blend-mode: normal;
-}
 .virtual-dancer > video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 .virtual-dancer[hidden],
 .studio-media-panel[hidden] {

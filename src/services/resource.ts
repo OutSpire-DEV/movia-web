@@ -1,6 +1,6 @@
 import { type ApiError, toApiError } from "./error";
 
-type ResourceSnapshot<T> = { data: T | null; loading: boolean; error: ApiError | null };
+export type ResourceSnapshot<T> = { data: T | null; loading: boolean; error: ApiError | null };
 
 /** A shared read request with explicit invalidation and cancellation when unused. */
 export function createApiResource<T>(load: (signal: AbortSignal) => Promise<T>) {

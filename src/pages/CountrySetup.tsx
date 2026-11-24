@@ -1,17 +1,12 @@
 import { Check, ChevronDown, ChevronRight, Languages } from "lucide-react";
 
 import { Header } from "../components/Header";
+import { countries } from "../data/countries";
 import { useViewer } from "../state/ViewerProvider";
 
 export function CountrySetup({ onDone }: { onDone: () => void }) {
   const { preferences, updatePreferences } = useViewer();
   const { country, language } = preferences;
-  const countries = [
-    { name: "대한민국", flag: "🇰🇷", trend: "K-POP · 2.4K challenges" },
-    { name: "미국", flag: "🇺🇸", trend: "Hip-hop · 1.8K challenges" },
-    { name: "일본", flag: "🇯🇵", trend: "J-POP · 1.2K challenges" },
-    { name: "프랑스", flag: "🇫🇷", trend: "House · 860 challenges" },
-  ];
   return (
     <main className="country-setup">
       <div className="setup-progress">

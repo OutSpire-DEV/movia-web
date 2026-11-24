@@ -12,6 +12,7 @@ type HttpRequest = RequestOptions & {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   query?: Record<string, string | number | undefined>;
   body?: unknown;
+  credentialsInBody?: boolean;
   authenticated?: boolean;
   idempotencyKey?: string;
 };
@@ -103,7 +104,10 @@ export function createHttpClient(options: HttpClientOptions) {
           body = undefined;
           headers.delete("Content-Type");
         }
-        if (target.origin !== currentUrl.origin) headers.delete("Authorization");
+        if (target.origin !== currentUrl.origin) {
+          if (config.credentialsInBody && body !== undefined) throw unsafeRedirect();
+          headers.delete("Authorization");
+        }
         await response.body?.cancel();
         currentUrl = target;
       }

@@ -39,6 +39,20 @@ it.each([307, 308])("%s HTTPS 리디렉션은 검증 후 인증 본문과 메서
   expect(fetcher.mock.calls[1][0]).toBe("https://api.movia.test/api/v1/auth/google-next");
 });
 
+it.each([307, 308])(
+  "%s 리디렉션에서 다른 HTTPS 출처에 인증 본문을 보내지 않는다",
+  async (status) => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(redirect("/api/v2/auth/google", status))
+      .mockResolvedValueOnce(redirect("https://other.movia.test/auth/google", status))
+      .mockResolvedValueOnce(json());
+    const client = createApiClient({ baseUrl, fetch: fetcher });
+    await expect(client.loginGoogle("google-id-token")).rejects.toMatchObject({ code: "NETWORK" });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  },
+);
+
 it("HTTPS 리디렉션 뒤의 HTTP 목적지도 요청 전에 차단한다", async () => {
   const fetcher = vi
     .fn<typeof fetch>()
@@ -58,7 +72,7 @@ it("HTTPS 리디렉션 뒤의 HTTP 목적지도 요청 전에 차단한다", asy
 it.each([301, 302, 303])("%s HTTPS 리디렉션의 POST는 본문 없는 GET으로 바꾼다", async (status) => {
   const fetcher = vi
     .fn<typeof fetch>()
-    .mockResolvedValueOnce(redirect("/api/v2/auth/google", status))
+    .mockResolvedValueOnce(redirect("https://other.movia.test/auth/google", status))
     .mockResolvedValueOnce(json());
   const client = createApiClient({ baseUrl, fetch: fetcher });
   await client.loginGoogle("google-id-token");

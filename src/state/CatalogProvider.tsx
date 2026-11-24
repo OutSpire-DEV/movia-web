@@ -5,6 +5,7 @@ import { createCatalogResources } from "../services/catalogResources";
 import type { ApiClient } from "../types/api";
 
 const CatalogContext = createContext<{
+  client: ApiClient;
   resources: ReturnType<typeof createCatalogResources>;
   revision: number;
   invalidateChallenges: () => void;
@@ -24,8 +25,8 @@ export function CatalogProvider({
     setRevision((value) => value + 1);
   }, [resources]);
   const value = useMemo(
-    () => ({ resources, revision, invalidateChallenges }),
-    [resources, revision, invalidateChallenges],
+    () => ({ client, resources, revision, invalidateChallenges }),
+    [client, resources, revision, invalidateChallenges],
   );
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }

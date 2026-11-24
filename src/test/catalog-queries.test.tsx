@@ -10,6 +10,7 @@ import {
   useChallengesByIds,
   useFrames,
 } from "../hooks/useCatalogQueries";
+import { useCreatorDashboard } from "../hooks/useCreatorDashboard";
 import { createMockApi } from "../services/mock";
 import { CatalogProvider } from "../state/CatalogProvider";
 
@@ -59,6 +60,58 @@ describe("카탈로그 조회와 갱신", () => {
     });
     await waitFor(() => expect(result.current.second.data?.[0].title).toBe("Revised"));
     expect(detail).toHaveBeenCalledTimes(2);
+  });
+
+  it("즐겨찾기에 ID를 추가하면 새 ID만 조회하고 상세 화면의 결과를 공유한다", async () => {
+    const client = createMockApi();
+    const detail = vi.spyOn(client, "getChallenge");
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <CatalogProvider client={client}>{children}</CatalogProvider>
+    );
+    const { result, rerender } = renderHook(
+      ({ ids }) => ({ detail: useChallenge("magnetic"), selection: useChallengesByIds(ids) }),
+      { wrapper, initialProps: { ids: ["magnetic", "missing"] } },
+    );
+    await waitFor(() =>
+      expect(result.current.selection.data?.map(({ id }) => id)).toEqual(["magnetic"]),
+    );
+    rerender({ ids: ["tokyo", "magnetic", "missing"] });
+    await waitFor(() =>
+      expect(result.current.selection.data?.map(({ id }) => id)).toEqual(["magnetic", "tokyo"]),
+    );
+    expect(result.current.selection.error).toBeNull();
+    expect(result.current.selection.data?.[0]).toBe(result.current.detail.data);
+    expect(detail.mock.calls.map(([id]) => id).sort()).toEqual(["magnetic", "missing", "tokyo"]);
+  });
+
+  it("크리에이터가 등록하거나 수정하면 같은 클라이언트의 목록을 갱신한다", async () => {
+    const client = createMockApi();
+    const create = vi.spyOn(client, "createChallenge");
+    const update = vi.spyOn(client, "updateChallenge");
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <CatalogProvider client={client}>{children}</CatalogProvider>
+    );
+    const { result } = renderHook(
+      () => ({ dashboard: useCreatorDashboard(), list: useChallenges() }),
+      { wrapper },
+    );
+    const publish = () => {
+      for (let step = 0; step < 3; step++) act(() => result.current.dashboard.nextInWizard());
+    };
+    act(() => result.current.dashboard.startWizard());
+    act(() => result.current.dashboard.setTitle("새 챌린지"));
+    publish();
+    await waitFor(() =>
+      expect(result.current.list.items.some(({ title }) => title === "새 챌린지")).toBe(true),
+    );
+    const created = await create.mock.results[0].value;
+    act(() => result.current.dashboard.editChallenge(created));
+    act(() => result.current.dashboard.setTitle("새 제목"));
+    publish();
+    await waitFor(() =>
+      expect(result.current.list.items.find(({ id }) => id === created.id)?.title).toBe("새 제목"),
+    );
+    expect(update).toHaveBeenCalledOnce();
   });
 
   it("커서로 다음 페이지를 누적하고 검색 조건이 바뀌면 첫 페이지부터 표시한다", async () => {

@@ -134,6 +134,28 @@ describe("목업 API 계약", () => {
     expect((await api.getWallet()).balance).toBe(12450);
   });
 
+  it.each([undefined, { balance: "legacy" }])(
+    "이전 지갑 형식(%j)을 복구해도 새 제출과 재시도에서 기존 기록을 보존한다",
+    async (wallet) => {
+      const api = createMockApi();
+      const input = videoInput();
+      const original = await api.submitVideo(input);
+      const key = "movia.mock.account.v1";
+      const stored = JSON.parse(localStorage.getItem(key)!);
+      localStorage.setItem(
+        key,
+        JSON.stringify({ ...stored, wallet, rewardedChallengeIds: undefined }),
+      );
+
+      const restored = createMockApi();
+      expect(await restored.listSubmissions()).toEqual([original]);
+      expect(await restored.getWallet()).toEqual({ balance: 12450, transactions: [] });
+      const next = await restored.submitVideo(videoInput({ idempotencyKey: "recording-2" }));
+      expect(await createMockApi().submitVideo(input)).toEqual(original);
+      expect(await createMockApi().listSubmissions()).toEqual([next, original]);
+    },
+  );
+
   it.each([
     { title: "  " },
     { title: "x".repeat(41) },

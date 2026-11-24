@@ -62,8 +62,8 @@ export function useCaptureFlow(
   const frameReady =
     mode === "solo" ||
     (Boolean(reference.video) && !reference.videoLoading && !reference.videoError);
-  const submission = useVideoSubmission();
-  const { invalidateSubmissions } = useCatalogActions();
+  const { client, invalidateSubmissions } = useCatalogActions();
+  const submission = useVideoSubmission(client);
   const metadata = useMemo(
     () => ({
       challengeId: challenge.id,
@@ -192,7 +192,11 @@ export function useCaptureFlow(
   }, [content, state.step, persistDraft]);
   useEffect(() => {
     const protect = (event: BeforeUnloadEvent) => {
-      if (content && state.step === "edit" && lastSaved.current !== content) {
+      if (
+        content &&
+        (state.step === "edit" || state.step === "submitting") &&
+        lastSaved.current !== content
+      ) {
         event.preventDefault();
         event.returnValue = "";
       }
@@ -287,22 +291,23 @@ export function useCaptureFlow(
     }
     const current = {};
     operation.current = current;
+    dispatch({ type: "submit" });
     notify("");
     try {
       // A mock or a failed backend must never consume the only copy of a recording.
       const saved = await persistDraft(content);
       if (operation.current !== current) return;
       if (!saved.ok) {
-        notify(saved.message);
+        // The draft error is shown when editing resumes.
+        dispatch({ type: "cancelSubmission" });
         return;
       }
       lastSaved.current = content;
-      dispatch({ type: "submit" });
       const result = await submission.submit({
-        challengeId: challenge.id,
-        title: title.trim(),
-        privacy,
-        video: output,
+        challengeId: content.challengeId,
+        title: content.title.trim(),
+        privacy: content.privacy,
+        video: content.outputVideo ?? content.video,
         idempotencyKey: drafts.idempotencyKey(),
       });
       if (operation.current !== current || result.status === "cancelled") return;
