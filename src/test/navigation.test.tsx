@@ -112,13 +112,9 @@ describe("화면 이동", () => {
     ).toBeInTheDocument();
   });
 
-  it("마일리지에서 연 멤버십의 뒤로가기는 마일리지로 돌아온다", async () => {
+  it("마일리지는 미지원으로 표시하고 진입을 막는다", async () => {
     await user.click(screen.getByRole("button", { name: "MY" }));
-    await user.click(screen.getByRole("button", { name: /마일리지/ }));
-    await user.click(screen.getByRole("button", { name: "더 빠르게 모으는 방법" }));
-    expect(screen.getByRole("heading", { name: "멤버십" })).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "뒤로" }));
-    expect(screen.getByRole("heading", { name: "마일리지" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /마일리지/ })).toBeDisabled();
+    expect(screen.getByText("미지원")).toBeInTheDocument();
   });
 });

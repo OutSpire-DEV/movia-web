@@ -1,4 +1,4 @@
-import { ChevronRight, Eye, Sparkles, Star, Trophy, X, Zap } from "lucide-react";
+import { Check, ChevronRight, Eye, Sparkles, Trophy, X } from "lucide-react";
 
 import { Header } from "../../../components/Header";
 import { IconButton } from "../../../components/IconButton";
@@ -10,7 +10,6 @@ export function CompleteStep({
   recordedUrl,
   onClose,
   onCompleteAction,
-  submission,
   feedback,
   nextChallenges,
 }: CompleteStepProps) {
@@ -46,12 +45,12 @@ export function CompleteStep({
             <Sparkles size={15} />
           </span>
         </div>
-        <p className="eyebrow">SUBMISSION RECEIVED</p>
-        <h1>제출이 접수됐어요</h1>
+        <p className="eyebrow">POST SAVED</p>
+        <h1>게시 기록을 저장했어요</h1>
         <p>
-          {challenge.title} 영상을 심사하고 있어요.
+          {challenge.title}의 게시 기록을 이 기기에 저장했어요.
           <br />
-          승인되면 리워드가 지급됩니다.
+          촬영 원본도 계속 보관됩니다. 서버 업로드는 연결 전이에요.
         </p>
       </section>
       {feedback && (
@@ -59,17 +58,10 @@ export function CompleteStep({
       )}
       <div className="reward-result">
         <div>
-          <Zap size={21} fill="currentColor" />
+          <Check size={21} />
           <span>
-            <small>승인 후 지급 예정</small>
-            <b>{submission.reward} MOVE</b>
-          </span>
-        </div>
-        <div>
-          <Star size={21} fill="currentColor" />
-          <span>
-            <small>제출 상태</small>
-            <b>심사 중</b>
+            <small>게시 상태</small>
+            <b>게시 완료</b>
           </span>
         </div>
       </div>
@@ -101,9 +93,7 @@ export function CompleteStep({
               <img src={nextChallenge.image} alt="" />
               <span>
                 <b>{nextChallenge.title}</b>
-                <small>
-                  {nextChallenge.artist} · {nextChallenge.level}
-                </small>
+                <small>{nextChallenge.artist}</small>
               </span>
               <ChevronRight size={17} />
             </button>

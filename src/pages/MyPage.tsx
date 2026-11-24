@@ -17,11 +17,9 @@ import { PersonalVideos } from "../components/my/PersonalVideos";
 import { PremiumTeaser } from "../components/my/PremiumTeaser";
 import { SavedChallenges } from "../components/my/SavedChallenges";
 import { PwaSettings } from "../components/PwaSettings";
-import { RequestState } from "../components/RequestState";
 import { ThemePicker } from "../components/ThemePicker";
 import { photos } from "../data/assets";
 import type { VideoDraft } from "../features/capture";
-import { useWallet } from "../hooks/useCatalogQueries";
 import { useViewer } from "../state/ViewerProvider";
 import type { Challenge, MyCollection, Screen } from "../types";
 
@@ -41,7 +39,6 @@ export function MyPage({
   onCreator: () => void;
 }) {
   const viewer = useViewer();
-  const wallet = useWallet();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [draftPreferences, setDraftPreferences] = useState(viewer.preferences);
   const [settingsSaved, setSettingsSaved] = useState(false);
@@ -186,13 +183,12 @@ export function MyPage({
         <SavedChallenges onOpenDetail={onOpenDetail} />
       )}
       <section className="my-dashboard">
-        {wallet.error && <RequestState error={wallet.error} onRetry={wallet.reload} />}
-        <button type="button" onClick={() => onNavigate("mileage")}>
+        <button type="button" disabled>
           <span>
             <Wallet size={19} />
           </span>
           <small>마일리지</small>
-          <b>{wallet.data ? wallet.data.balance.toLocaleString("ko-KR") : "—"} M</b>
+          <b>미지원</b>
           <ArrowUpRight size={15} />
         </button>
         <button type="button" onClick={() => onNavigate("ranking")}>

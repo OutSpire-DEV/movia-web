@@ -26,7 +26,11 @@ This is the canonical project structure. Start with task-relevant files below. O
 - `src/pwa/service-worker.js` - Service worker source; build injects version and app-shell cache list
 - `src/services/resource.ts` - Shared request snapshots, cancellation, caching, and invalidation without an external query library
 - `src/services/catalogResources.ts` - Typed resources keyed by normalized query/cursor or challenge ID
-- `src/services/api.ts` - Typed API adapter; currently backed by `src/services/mock.ts`
+- `src/services/api.ts` - Runtime API adapter; currently backed by `src/services/mock.ts`; exports the separately configured backend client factory
+- `src/services/apiClient/` - Domain-specific auth/frames/posts/creators/feeds/users/search request functions; `index.ts` composes `createApiClient`; not yet wired into runtime screens
+- `src/services/http.ts` - Shared HTTP client, response envelope/error/auth handling, and cursor validation
+- `src/types/frame.ts`, `post.ts`, `creator.ts`, `user.ts`, `auth.ts`, `feed.ts`, `song.ts`, `search.ts` - Domain contracts; keep their IDs and stacked-alpha media separate from legacy mock models in `types/index.ts`
+- `src/types/http.ts` - Shared cursor query/page and response envelope contracts
 - `src/storage/drafts.ts` - IndexedDB video drafts and metadata
 - `src/data/mockData.ts` - Seed catalog used by the mock API; static photos and flags live in `src/data/assets.ts`
 - `src/types/` - Shared domain, navigation, and API types; capture/draft contracts live in `src/features/capture/model/`
@@ -61,7 +65,7 @@ Run `pnpm test` for unit/integration coverage, `pnpm test:e2e` for user/media br
 
 ## Current Implementation Boundaries
 
-The app is a web/PWA prototype using a local mock API. Social login and Fan/Creator switching are demo navigation; real authentication, approved Creator roles, admin workflows, video uploads, and payments are not connected.
+The app is a web/PWA prototype using a local mock API. Social login and Fan/Creator switching are demo navigation; real authentication, approved Creator roles, admin workflows, video uploads, and payments are not connected. A configurable backend HTTP client is prepared, but runtime screens still use the mock. Country/difficulty/genre catalog filters, post approval review, and mileage/reward features are excluded or unsupported.
 
 Capture automatically loads a selected frame's optional `videoUrl`, with challenge step demos as mock fallbacks, and also supports user-selected guide/music files. Composition draws a common MOVIA border/text and DUO/SOLO/OVERLAY layouts while preserving source-video transparency; official dancer assets and background removal are not implemented. Originals, reference media, and generated outputs remain in IndexedDB after submission, and submitted originals start a new draft ID when edited again.
 

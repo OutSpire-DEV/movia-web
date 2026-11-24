@@ -174,22 +174,8 @@ export function LibraryPage({
                 key={submission.id}
                 className="mb-3 rounded-2xl border border-[var(--line)] p-4"
               >
-                <p className="text-xs text-[var(--primary-text)]">
-                  {submission.status === "pending_review"
-                    ? "심사 중"
-                    : submission.status === "approved"
-                      ? "승인 완료"
-                      : "반려"}
-                </p>
+                <p className="text-xs text-[var(--primary-text)]">게시 완료</p>
                 <h2 className="my-2 font-bold">{submission.title}</h2>
-                {submission.rejectionReason && (
-                  <p className="text-sm text-rose-300">{submission.rejectionReason}</p>
-                )}
-                <p className="text-xs text-[var(--text-secondary)]">
-                  {submission.status === "approved"
-                    ? `승인 리워드 ${submission.reward} MOVE`
-                    : "심사 승인 후 리워드가 지급됩니다."}
-                </p>
                 {onOpenDetail && challenge && (
                   <button
                     type="button"

@@ -25,16 +25,11 @@ describe("탐색 검색과 필터", () => {
     expect(screen.queryByRole("heading", { name: "Magnetic Move" })).not.toBeInTheDocument();
   });
 
-  it("국가 필터와 제목 검색을 함께 적용한다", async () => {
-    await user.click(screen.getByRole("button", { name: "필터" }));
-    await user.selectOptions(screen.getByRole("combobox", { name: "국가" }), "JP");
-    expect(screen.getAllByRole("article")).toHaveLength(1);
-    expect(screen.getByRole("heading", { name: "Tokyo Drift Step" })).toBeInTheDocument();
-
-    await user.type(screen.getByPlaceholderText("챌린지, 크리에이터, 음악 검색"), "Neon");
-
-    expect(screen.queryAllByRole("article")).toHaveLength(0);
-    expect(screen.getByRole("heading", { name: "검색 결과가 없어요" })).toBeInTheDocument();
+  it("지원하지 않는 국가·장르·난이도 필터를 표시하지 않는다", () => {
+    expect(screen.queryByRole("button", { name: "필터" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "국가" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "장르" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "난이도" })).not.toBeInTheDocument();
   });
 
   it("크리에이터 목록에서 프로필을 열고 트렌드 목록의 오른쪽 버튼으로 해당 챌린지에 참여한다", async () => {
@@ -89,27 +84,6 @@ describe("탐색 검색과 필터", () => {
     expect(screen.getAllByRole("article")).toHaveLength(1);
   });
 
-  it("[회귀] 하우스 장르와 Hard 난이도를 함께 적용한다", async () => {
-    await user.click(screen.getByRole("button", { name: "필터" }));
-    expect(screen.getByRole("button", { name: "Hard" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "하우스" }));
-    await user.click(screen.getByRole("button", { name: "Hard" }));
-
-    expect(
-      screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent),
-    ).toEqual(["After Dark"]);
-  });
-
-  it("[회귀] 힙합 장르를 선택하면 다른 장르의 챌린지를 제외한다", async () => {
-    await user.click(screen.getByRole("button", { name: "필터" }));
-    expect(screen.getByRole("button", { name: "힙합" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "힙합" }));
-
-    expect(
-      screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent),
-    ).toEqual(["Neon Bounce"]);
-  });
-
   it("음악 이름 검색에서 공백과 대소문자를 정리하고 초기화 버튼으로 목록을 복원한다", async () => {
     await user.type(
       screen.getByRole("textbox", { name: "챌린지, 크리에이터, 음악 검색" }),
@@ -140,26 +114,5 @@ describe("탐색 검색과 필터", () => {
 
     await user.click(screen.getByRole("button", { name: "최신순" }));
     expect(titles()).toEqual(popular);
-  });
-
-  it("장르와 난이도를 전체로 되돌리고 영국 챌린지도 필터링할 수 있다", async () => {
-    await user.click(screen.getByRole("button", { name: "필터" }));
-    await user.click(screen.getByRole("button", { name: "하우스" }));
-    await user.click(screen.getByRole("button", { name: "Hard" }));
-    expect(screen.getAllByRole("article")).toHaveLength(1);
-
-    await user.click(
-      within(screen.getByRole("group", { name: "장르" })).getByRole("button", { name: "전체" }),
-    );
-    expect(screen.getAllByRole("article")).toHaveLength(2);
-    await user.click(
-      within(screen.getByRole("group", { name: "난이도" })).getByRole("button", { name: "전체" }),
-    );
-    expect(screen.getAllByRole("article")).toHaveLength(5);
-
-    await user.selectOptions(screen.getByRole("combobox", { name: "국가" }), "GB");
-    expect(
-      screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent),
-    ).toEqual(["After Dark"]);
   });
 });

@@ -45,10 +45,7 @@ export function CreatorProfile({
         <h1>
           {creator.name} <i className="verified">✓</i>
         </h1>
-        <p>
-          {creator.handle}
-          {featured ? ` · ${featured.country}` : ""}
-        </p>
+        <p>{creator.handle}</p>
         <p className="profile-bio">
           Choreographer · Dancer
           <br />

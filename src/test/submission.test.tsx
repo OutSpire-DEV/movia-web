@@ -175,7 +175,7 @@ describe("영상 초안과 제출", () => {
       "blob:saved-composition",
     );
     await user.click(screen.getByRole("button", { name: "챌린지 제출" }));
-    await screen.findByRole("heading", { name: "제출이 접수됐어요" });
+    await screen.findByRole("heading", { name: "게시 기록을 저장했어요" });
     expect(submitSpy.mock.calls[0][0].video).toBe(outputVideo);
   });
 
@@ -206,7 +206,7 @@ describe("영상 초안과 제출", () => {
       ]) {
         await user.click(await screen.findByRole("button", { name }));
       }
-      const receipt = await screen.findByRole("heading", { name: "제출이 접수됐어요" });
+      const receipt = await screen.findByRole("heading", { name: "게시 기록을 저장했어요" });
       await user.click(await screen.findByRole("button", { name: button }));
       expect(receipt).not.toBeInTheDocument();
       expect(await screen.findByRole(role, { name: destination })).toBeVisible();
@@ -231,15 +231,16 @@ describe("영상 초안과 제출", () => {
       title: draft.title,
       privacy: draft.privacy,
       createdAt: draft.createdAt,
-      status: "pending_review",
-      reward: 500,
+      status: "published",
     });
     await pending.promise;
     expect(screen.getByRole("textbox", { name: "영상 제목" })).toHaveValue(draft.title);
-    expect(screen.queryByRole("heading", { name: "제출이 접수됐어요" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "게시 기록을 저장했어요" }),
+    ).not.toBeInTheDocument();
     expect(await getDraft(draft.id)).toBeDefined();
     await user.click(screen.getByRole("button", { name: "챌린지 제출" }));
-    await screen.findByRole("heading", { name: "제출이 접수됐어요" });
+    await screen.findByRole("heading", { name: "게시 기록을 저장했어요" });
     expect(submitSpy.mock.calls.map(([input]) => input.idempotencyKey)).toEqual([
       "draft:draft-test",
       "draft:draft-test",
@@ -259,7 +260,7 @@ describe("영상 초안과 제출", () => {
       </CatalogProvider>,
     );
     await user.click(await screen.findByRole("button", { name: "챌린지 제출" }));
-    await screen.findByRole("heading", { name: "제출이 접수됐어요" });
+    await screen.findByRole("heading", { name: "게시 기록을 저장했어요" });
     expect(await screen.findByRole("status")).toHaveTextContent("원본은 초안으로 보관되어 있어요");
     expect(await getDraft(draft.id)).toBeDefined();
     expect(await api.listSubmissions()).toHaveLength(1);
@@ -287,7 +288,7 @@ describe("영상 초안과 제출", () => {
     pending.resolve();
     await screen.findByText("이 브라우저의 보관함에 초안을 저장했어요.");
     await user.click(screen.getByRole("button", { name: "챌린지 제출" }));
-    await screen.findByRole("heading", { name: "제출이 접수됐어요" });
+    await screen.findByRole("heading", { name: "게시 기록을 저장했어요" });
     await waitFor(async () => expect((await getDraft(draft.id))?.submissionId).toBeTruthy());
   });
 
@@ -333,8 +334,10 @@ describe("영상 초안과 제출", () => {
     expect(await getDraft(draft.id)).toBeDefined();
     configureMock({ scenario: "normal" });
     await user.click(screen.getByRole("button", { name: "다시 제출" }));
-    expect(await screen.findByRole("heading", { name: "제출이 접수됐어요" })).toBeInTheDocument();
-    expect(screen.getByText("심사 중")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "게시 기록을 저장했어요" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("게시 완료")).toBeInTheDocument();
     await waitFor(async () => expect((await getDraft(draft.id))?.submissionId).toBeTruthy());
     expect(submitSpy.mock.calls.map(([input]) => input.idempotencyKey)).toEqual([
       "draft:draft-test",
@@ -391,7 +394,7 @@ describe("영상 초안과 제출", () => {
     await screen.findByRole("textbox", { name: "영상 제목" });
     configureMock({ latencyMs: 50 });
     await user.dblClick(screen.getByRole("button", { name: "챌린지 제출" }));
-    await screen.findByRole("heading", { name: "제출이 접수됐어요" });
+    await screen.findByRole("heading", { name: "게시 기록을 저장했어요" });
     expect(submitSpy).toHaveBeenCalledTimes(1);
     expect(await api.listSubmissions()).toHaveLength(1);
   });

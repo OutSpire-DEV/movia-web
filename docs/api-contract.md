@@ -1,196 +1,134 @@
-# API 계약 초안
+# 백엔드 API 연결 현황
 
-이 문서는 현재 `ApiClient` 타입과 목업 동작을 설명하고, 이를 HTTP API로 옮길 때의 규약을 제안합니다.
-현재 HTTP 서버, 실제 소셜 로그인, 결제, 영상 업로드·인코딩은 연결되어 있지 않습니다.
-실행 중인 앱은 `src/services/api.ts`의 `ApiClient` 구현을 사용합니다.
-교체 지점은 이 파일 하나이며, 계약 타입은 `src/types/api.ts`에 있습니다.
-기획 기능별 구현 범위는 [현재 구현 상태](implementation-status.md)에 있습니다.
+`movia-server`의 컨트롤러·서비스·응답 변환 코드를 기준으로 HTTP 클라이언트를 준비했습니다.
+실행 중인 앱의 `src/services/api.ts`는 기존 로컬 목업을 사용합니다. 실제 API 주소·인증 정책과
+미디어 연결이 확정되기 전에는 목업 ID와 서버 ID를 섞지 않습니다.
 
-## 운영 HTTP API 제안
+- `src/services/apiClient/index.ts`: `createApiClient()`에서 도메인별 API 조립
+- `src/services/apiClient/`: auth·frames·posts·creators·feeds·users·search별 요청 함수
+- `src/services/http.ts`: 공통 JSON 요청, Bearer 토큰 주입, 응답·오류·취소·커서 처리
+- `src/types/frame.ts`, `post.ts`, `creator.ts`, `user.ts`, `auth.ts`, `feed.ts`, `song.ts`, `search.ts`: 도메인별 계약
+- `src/types/http.ts`: `CursorQuery`, `CursorPage`, `ResponseEnvelope` 공통 통신 타입
+- `src/types/api.ts`: 기존 화면이 사용하는 목업 계약. 서버 계약과 구분합니다.
 
-아래 경로·HTTP 상태·서버 인증·권한 규약은 백엔드 제안이며 현재 실행되는 서버의 명세가 아닙니다.
-목업은 실제 로그인·계정별 소유권을 확인하지 않으며, `expired` 시나리오로 사용자 요청의 만료 오류만
-재현합니다. 목업 ID와 시각은 클라이언트에서 생성합니다.
+도메인 타입은 `Frame`, `Post`, `Creator`, `MyProfile`, `AuthSession`처럼 역할을 나타내는 이름을
+사용합니다. 기존 화면용 `src/types/index.ts`의 `Creator`와는 import 경로로 구분하며 같은 타입으로
+취급하지 않습니다. 팩토리는 공통 HTTP 클라이언트를 한 번 만들고 각 도메인 API에 전달합니다.
 
-- 제안 기본 경로: `/api/v1`. 운영 주소는 백엔드와 합의 후 설정합니다.
-- JSON 요청·응답은 UTF-8이고 필드 이름은 camelCase입니다.
-- ID는 의미를 해석하지 않는 문자열입니다. 시각은 서버가 생성한 ISO 8601 UTC 문자열입니다.
-- 인증은 서버 세션 또는 백엔드가 정하는 토큰 방식으로 구현합니다. 목업의 만료 시나리오는 인증 구현이 아닙니다.
-- 공개 목록 조회는 비로그인 상태에서도 가능하고, 사용자 설정·제출·마일리지·생성 요청은 인증을 요구합니다.
-- 서버는 객체 소유권과 크리에이터 권한을 매 요청에 검증합니다. 브라우저의 역할·잔액·공개 범위 표시는 권한 근거가 아닙니다.
-- 현재 `ApiClient`는 성공 데이터 자체를 반환합니다. HTTP 어댑터가 응답 파싱과 오류 변환을 담당하도록 합니다.
+## HTTP 규약
 
-### 오류
+클라이언트를 만들 때 `/api/v1`을 포함한 `baseUrl`과 선택적으로 `getAccessToken`을 전달합니다.
+실제 배포 주소를 기본값으로 가정하지 않습니다. 토큰은 매 요청마다 읽으며, 로그인 응답의 저장·자동
+게스트 로그인·토큰 갱신·자동 재시도는 수행하지 않습니다. 인증 필수 함수는 토큰이 없으면 요청 전에
+`UNAUTHORIZED` 오류를 반환합니다.
 
-```json
-{
-  "error": {
-    "code": "VALIDATION",
-    "message": "제목은 1~40자로 입력해 주세요.",
-    "requestId": "server-generated-id"
-  }
-}
-```
+성공 응답은 `{data, meta?}`, 오류 응답은 `{error: {code, message}}`입니다.
+일반 조회 함수는 `data`를 반환하고, 커서 목록은 `{items, nextCursor}`로 변환합니다.
+커서는 서버 값을 그대로 재사용하며 전체 개수 `total`을 만들지 않습니다. `limit`은 1~50입니다.
+요청의 `AbortSignal`을 fetch에 전달하고, 취소 후 도착한 응답도 반영하지 않습니다.
 
-| 코드           | 제안 HTTP 상태       | 프론트 처리                             |
-| -------------- | -------------------- | --------------------------------------- |
-| `VALIDATION`   | 400/422              | 입력값을 유지하고 오류 안내             |
-| `UNAUTHORIZED` | 401                  | 다시 로그인 안내, 입력·초안 보존        |
-| `NOT_FOUND`    | 404                  | 삭제되었거나 없는 콘텐츠 안내           |
-| `CONFLICT`     | 409                  | 중복 키 또는 이미 종료된 상태 안내      |
-| `NETWORK`      | 네트워크 실패/5xx    | 재시도, 입력·초안 보존                  |
-| `ABORTED`      | 클라이언트 내부 코드 | 화면을 떠난 요청의 결과를 반영하지 않음 |
+| HTTP 상태                            | 프론트 오류 코드    |
+| ------------------------------------ | ------------------- |
+| 400, 422                             | `VALIDATION`        |
+| 401                                  | `UNAUTHORIZED`      |
+| 403                                  | `FORBIDDEN`         |
+| 404                                  | `NOT_FOUND`         |
+| 409                                  | `CONFLICT`          |
+| 413                                  | `PAYLOAD_TOO_LARGE` |
+| 429                                  | `RATE_LIMITED`      |
+| 그 외 실패·네트워크 실패·잘못된 응답 | `NETWORK`           |
+| 요청 취소                            | `ABORTED`           |
 
-`RequestOptions.signal`로 호출을 취소합니다. 실제 HTTP 어댑터도 `AbortSignal`을 전달하고,
-의도적인 요청 취소를 일반 서버 오류 안내로 표시하지 않아야 합니다.
+HTTP 오류에는 `ApiError.details`에 원래 상태, 서버 오류 코드와 `Retry-After`를 보존합니다.
+예를 들어 멱등 키 재사용 오류인 HTTP 422는 `VALIDATION`으로 분류하되
+`details.serverCode`의 `IDEMPOTENCY_KEY_REUSED`로 원인을 구분할 수 있습니다.
 
-## 엔드포인트 제안과 현재 클라이언트 함수
+## 준비된 함수
 
-| 메서드·경로             | `ApiClient` 함수          | 요청                                      | 성공 응답                    |
-| ----------------------- | ------------------------- | ----------------------------------------- | ---------------------------- |
-| `GET /challenges`       | `listChallenges`          | 아래 검색·페이지 매개변수                 | `Page<Challenge>`            |
-| `GET /challenges/:id`   | `getChallenge`            | challenge ID                              | `Challenge`                  |
-| `GET /creators`         | `listCreators`            | 없음                                      | `Creator[]`                  |
-| `GET /frames`           | `listFrames`              | 없음                                      | `StudioFrame[]`              |
-| `GET /me/state`         | `getViewer`               | 인증                                      | `ViewerState`                |
-| `PUT /me/state`         | `updateViewer`            | 전체 `ViewerState`                        | 저장된 `ViewerState`         |
-| `GET /me/submissions`   | `listSubmissions`         | 인증                                      | `Submission[]`               |
-| `POST /submissions`     | `submitVideo`의 최종 단계 | 업로드된 영상 ID·제목·공개 범위·챌린지 ID | `Submission`                 |
-| `GET /me/wallet`        | `getWallet`               | 인증                                      | `Wallet`                     |
-| `POST /challenges`      | `createChallenge`         | `{title, reward}`                         | 생성된 `Challenge`           |
-| `PATCH /challenges/:id` | `updateChallenge`         | `{title, reward}`                         | 같은 ID의 갱신된 `Challenge` |
+아래 경로는 `baseUrl` 뒤에 붙습니다. 이 함수들의 추가가 화면의 실서버 전환을 의미하지는 않습니다.
 
-`PUT /me/state`는 부분 패치가 아닌 전체 교체입니다. 프론트엔드는 변경 요청을 순서대로
-전송하고, 실패 시 저장 상태를 알립니다. 다중 기기 동시 편집은 `ETag`/버전 필드 도입 여부를
-백엔드와 추가 협의해야 합니다. 운영 사용자 제출 목록도 커서 페이지네이션 확장이 필요합니다.
+| 경로                         | 함수                 | 비고                                       |
+| ---------------------------- | -------------------- | ------------------------------------------ |
+| `POST /auth/google`          | `loginGoogle`        | `{idToken}` 전달, JWT 응답 반환            |
+| `POST /auth/guest`           | `loginGuest`         | 명시적으로 호출할 때만 계정 생성           |
+| `GET /me`                    | `getMe`              | 인증 필수                                  |
+| `GET /frames`                | `listFrames`         | cursor·limit·creator(handle)·tag           |
+| `GET /frames/:id`            | `getFrame`           | Frame ID                                   |
+| `GET /creators`              | `listCreators`       | 커서 목록                                  |
+| `GET /creators/:handle`      | `getCreator`         | userId·isFollowing·프레임 포함             |
+| `GET /posts/:id`             | `getPost`            | Post ID                                    |
+| `GET /feeds/home`            | `getHome`            | 알림 수·추천·팔로잉 피드                   |
+| `GET /feeds/recommended`     | `listRecommended`    | Post 커서 목록                             |
+| `GET /feeds/following`       | `listFollowing`      | 인증 필수, Post 커서 목록                  |
+| `GET /feeds/hot`             | `listHot`            | period: 24h·7d·30d, Post+hotScore          |
+| `GET /feeds/trending-frames` | `listTrendingFrames` | period: 24h·7d·30d, Frame+recentPosts      |
+| `GET /me/posts`              | `listMyPosts`        | 인증 필수                                  |
+| `GET /me/saves`              | `listSavedPosts`     | 인증 필수, 저장한 Post                     |
+| `GET /search`                | `search`             | q·type(all/creators/frames/posts)          |
+| `POST /posts`                | `createPost`         | 인증 필수, 업로드 완료 후 사용할 요청 함수 |
 
-프로필의 `followerCount`는 조회 전용입니다. 목업은 사용자 설정을 저장할 때도 목업 팔로워 수를 반환합니다.
-‘저장’은 `savedChallengeIds`를 사용하고, 팔로잉 수는 `followedCreatorNames`에서 계산합니다.
-제출 영상의 `viewCount`와 `likeCount`는 해당 제출물의 집계입니다. 이전 제출에 집계 필드가 없으면 ‘—’로 표시합니다.
+서버 목록 조회에는 국가·난이도·장르 조건을 보내지 않습니다. 이 세 탐색 필터는 화면과 목업 조회
+계약에서도 제거했습니다. 프로필의 국가·언어 선호 설정은 별도 기능입니다.
 
-### 검색과 페이지네이션
+## Frame·Post·사용자 구분
 
-```text
-GET /challenges?query=magnetic&country=KR&genre=K-POP&difficulty=Easy&sort=popular&limit=20&cursor=...
-```
+- **Frame**은 크리에이터가 제공하는 촬영 소재입니다. `alphaVideoUrl`, `thumbnailUrl`, `layout`,
+  `durationMs`, `tags`, `song` 등을 사용하며, 기존 목업의 `Challenge`와 같은 계약이 아닙니다.
+- **Post**는 Frame으로 만든 사용자 게시물입니다. `videoUrl`, `visibility`, 집계와 내 좋아요·저장 상태를
+  가집니다. 게시물 승인 심사·보상 필드는 없습니다.
+- **Creator ID**와 **User ID**는 구분합니다. 팔로우에는 User ID가 필요하며, 크리에이터 목록·상세의
+  `userId`를 사용할 수 있습니다. Frame 안의 creator 요약에는 userId가 없습니다.
+- 서버의 좋아요·저장은 Post 기준입니다. 목업의 챌린지 좋아요·북마크를 Post ID로 보내지 않습니다.
+- 서버 공개 범위는 `PUBLIC`, `FOLLOWERS`, `PRIVATE`입니다. 기존 로컬 초안의 소문자 값과 구분합니다.
 
-- 검색 범위: 챌린지 제목, 크리에이터 이름, 음악 이름. 앞뒤 공백 제거, 대소문자 무시.
-- 국가·장르·난이도 조건은 AND로 결합합니다. 없는 매개변수는 전체입니다.
-- `artist`는 크리에이터 이름의 정확한 일치 조건입니다. 운영에서는 크리에이터 ID로 전환할 계약을 확정해야 합니다.
-- `artists?: string[]`는 여러 크리에이터 이름 중 하나와 일치하는 조건입니다. 홈의 구독 목록은
-  이 배열과 `sort: "latest"`를 함께 전달합니다. 생략은 전체, 빈 배열은 결과 없음이며
-  `artist`와 함께 사용하면 두 조건을 모두 만족해야 합니다. HTTP 표현은 반복 매개변수
-  `artists=MISO&artists=REN`으로 제안합니다. 현재 홈은 구독이 없으면 이 요청을 만들지 않습니다.
-- `sort`: `popular` 또는 `latest`. 목업은 재생 수와 `publishedAt`을 사용합니다.
-- `limit`: 1~100, 기본 20. `cursor`는 응답으로 받은 값을 그대로 재사용합니다.
-- `Page<T>`: `{items: T[], nextCursor: string | null, total: number}`.
-- 목업 커서는 숫자 오프셋 문자열입니다. 운영 서버의 커서는 내부 형식을 노출하지 않아도 됩니다.
+## 영상과 게시 요청
 
-프론트엔드는 검색·필터·정렬을 API로 전달하고 기본 20개씩 다음 페이지를 읽습니다.
-홈은 추천 챌린지를 `sort=popular`, `limit=1`로 조회하고 구독 콘텐츠는 4개씩 읽습니다. `artists`는 중복 제거·정렬 후 캐시 키에 포함하므로
-구독 목록의 순서만 달라져도 같은 요청을 재사용하고, 대상이 바뀌면 누적 페이지를 초기화합니다.
-화면 전체를 위해 100개를 미리 적재하지 않습니다. 즐겨찾기와 초안은 개별 ID로 챌린지를 조회합니다.
+백엔드의 `alphaVideoUrl`은 **위쪽 RGB·아래쪽 알파 마스크를 한 MP4에 담은 stacked-alpha 형식**입니다.
+현재 촬영기는 일반 영상 또는 네이티브 알파 영상을 그리므로 이 URL을 기존 `StudioFrame.videoUrl`에
+직접 대입하지 않습니다. 마스크 합성·layout 반영은 후속 작업이며, 댄서 전체에 추가 반투명을 적용하지 않습니다.
+현재 목업의 자동 프레임 영상·스텝 데모와 로컬 합성은 계속 사용할 수 있습니다.
 
-### 생성과 수정
+서버 게시 요청은 `{frameId, title, videoKey, caption?, thumbnailKey?, durationMs?, visibility?}`입니다.
+`createPost`에는 8~128자의 영문·숫자·`_`·`-`·`:`·`.`로 구성한 멱등 키를 별도로 전달합니다.
+서버는 같은 키·같은 요청을 24시간 재사용하고, 같은 키에 다른 본문을 보내면 HTTP 422를 반환합니다.
+재시도 시 업로드 키와 게시 요청 본문도 유지해야 합니다.
 
-`Challenge.likeCount`는 0 이상의 정수입니다. 목업은 초기 카탈로그의 예시 좋아요 수를 제공하고
-새 챌린지는 0으로 시작합니다. 이전 브라우저 저장 형식에 값이 없어도 항목을 보존하며 0으로
-보완합니다. 현재 목업의 수치는 다른 사용자에 대한 기준 값이고, 홈은 내 좋아요 상태에 따라
-1을 더해 표시합니다. 다른 사용자의 실제 집계와 서버의 좋아요 쓰기는 연결되지 않았습니다.
-HTTP 연결 시 집계에 내 좋아요를 포함하는 정책과 낙관적 갱신 계약을 확정해야 합니다.
+실제 업로드 연결은 보류합니다. 서버에는 presign → 스토리지 전송 → complete → Post 생성 흐름이
+있지만 파일 정책·변환·CDN/CORS와 렌더 결과의 게시 방법을 확정해야 합니다. 현재 `createPost`는
+요청 함수만 제공하며 파일 업로드나 화면 제출 흐름을 대체하지 않습니다.
 
-현재 생성·수정 입력은 `{title, reward}`뿐입니다. 생성 폼의 국가·난이도·기간·공식 영상·프레임
-버튼은 실제 입력·파일 등록·저장에 연결되지 않았습니다. 설명·규칙·기간·공개 상태·작성자 ID·공식
-Creator 미디어 등록과 챌린지별 프레임 연결은 후속 데이터 모델 확장이 필요합니다.
+## 현재 목업과 데이터 보존
 
-`createChallenge`는 새 ID와 게시 시각을 생성합니다. `updateChallenge`는 기존 항목의
-제목·보상을 바꾸고 ID·게시 시각·작성자·재생 수를 유지합니다. 없는 ID는 `NOT_FOUND`이며,
-수정에도 제목 1~40자·0 이상의 정수 보상 검증을 적용합니다.
-목업은 초기 챌린지의 수정도 브라우저에 저장하므로 새로고침 후 유지됩니다.
-수정은 새 챌린지 생성이나 기존 제출의 보상 스냅샷 변경으로 취급하지 않습니다.
-운영 서버에서는 작성자 권한, 진행 중 보상 변경 가능 시점과 예산 정책을 별도로 검증해야 합니다.
+목업은 Blob의 크기·MIME을 확인하고 메타데이터를 이 브라우저에 보관합니다. 서버에는 전송하지 않습니다.
+완료 기록은 `published`로 보관하고, 심사·반려·승인 보상 지급은 수행하지 않습니다. 이전 저장 데이터의
+`pending_review`·`approved`·`rejected` 기록도 목록에서 유지하되 현재의 게시 완료 표시로 읽습니다.
+기존 영상·초안·멱등 키는 유지하고, 옛 보상·반려 사유는 현재 기록에 노출하지 않습니다.
+마일리지는 미지원이며 기존 데모 잔액을 표시하거나 지급하지 않습니다.
 
-조회 결과는 Provider의 메모리 캐시를 사용할 수 있습니다. 생성·수정 후 목록·상세를
-무효화해 갱신하고, 각 조회 오류는 해당 영역의 재시도로 복구합니다.
+로컬 원본·프레임 영상·합성본은 IndexedDB에서 유지합니다. 이미 제출한 원본을 다시 편집하면
+새 초안 ID와 멱등 키로 시작합니다. 로컬 합성·복원·저장 규칙은 [서비스 규칙](service-rules.md)을 참고하세요.
 
-### 사용자 설정
+## 후속 확인 사항
 
-```json
-{
-  "likedChallengeIds": ["magnetic"],
-  "savedChallengeIds": ["tokyo"],
-  "followedCreatorNames": ["REN"],
-  "preferences": { "country": "대한민국", "language": "한국어" }
-}
-```
+1. API·CDN 주소, HTTPS/CORS, 테스트 계정과 실제 프레임 샘플
+2. Google Client ID, 게스트 허용 범위, 토큰 저장·만료·재로그인 정책
+3. stacked-alpha 합성 및 프레임 layout, iTunes 음원 사용·재생·영상 포함 정책
+4. 업로드 제한·코덱·인코딩, EDL 렌더 입출력 키와 Post 생성 연결
+5. Post 좋아요·저장에 맞춘 화면 구조 또는 별도 Frame 북마크 지원
 
-현재 화면과의 호환을 위해 팔로우 대상은 크리에이터 이름, 설정은 표시 문자열을 사용합니다.
-운영 데이터에서는 크리에이터 ID·ISO 국가 코드·언어 태그로 바꾸는 매핑을 확정해야 합니다.
-현재 언어 설정 저장은 번역 리소스 구현을 의미하지 않습니다.
-화면의 Fan·Creator 전환은 로컬 상태입니다. 통합 계정·Creator 승인·역할 관리 API는 없습니다.
+서버의 EDL 입력 경로와 업로드 키, 렌더 출력과 Post 업로드 완료 검증 사이에 차이가 있어
+자동으로 이어 붙이지 않습니다. 실제 연동 시 백엔드와 함께 맞춥니다.
 
-## 영상 제출과 멱등성
+## 개발용 목업 오류 시나리오
 
-프론트엔드 호출은 `submitVideo({challengeId, title, privacy, video: Blob, idempotencyKey})`입니다.
-서버와 연결하는 어댑터는 이 함수를 아래 단계로 구현하도록 제안합니다.
+| URL                  | 동작                                       |
+| -------------------- | ------------------------------------------ |
+| `?mock=slow`         | 기본 1,500ms 지연                          |
+| `?mock=error`        | 모든 호출에 `NETWORK`                      |
+| `?mock=empty`        | 챌린지 목록 0개                            |
+| `?mock=expired`      | 공개 조회 허용, 사용자 요청 `UNAUTHORIZED` |
+| `?mock=upload-error` | 제출만 실패, 조회·초안 작업 가능           |
+| `?latency=2000`      | 지정한 지연, URL 값 최대 30,000ms          |
 
-1. `POST /uploads`: 파일 크기·MIME을 보내 업로드 ID, 제한 시간, 서명된 업로드 URL을 받습니다.
-2. 서명된 URL에 파일을 전송합니다. 전송 취소·실패 시 로컬 초안을 유지합니다.
-3. 업로드 완료 확인 및 서버 처리 작업 생성. 작업 ID로 처리 상태를 조회합니다.
-4. 영상 검증·처리가 끝나면 업로드 ID와 메타데이터로 `POST /submissions`를 호출합니다.
-5. 접수된 `Submission`은 `pending_review`이고 승인 전에는 마일리지를 지급하지 않습니다.
-
-이 업로드 프로토콜은 아직 서버에 구현되지 않았습니다. 현재 목업은 전달받은 Blob의 크기·MIME만
-검사하고 접수 메타데이터를 브라우저에 보관합니다. 서버로 영상을 전송하거나 검증·인코딩하지 않습니다.
-클라이언트는 촬영 원본을 IndexedDB에 보존하며, 사용자가 합성본을 만들었으면 그 Blob을 제출합니다.
-목업 접수 성공은 원본 삭제나 서버의 실제 영상 보관을 의미하지 않습니다.
-접수 후에는 로컬 원본·합성본을 유지하고 제출 ID를 연결합니다. 연결 저장 실패로도 원본을 삭제하지
-않으며, 제출한 원본을 다시 편집할 때는 새 초안 ID와 멱등 키를 사용합니다.
-
-로컬 합성은 Canvas·Web Audio·MediaRecorder로 동작합니다. 프레임 영상 또는 기기에서 선택한 가이드·음원을
-사용하며, 실제 공식 미디어 제공·Creator 업로드·서버 영상 처리는 별도 계약이 필요합니다.
-프레임 응답의 `image`는 현재 선택 카드용 이미지이며 합성용 공식 자산을 정의한 필드가 아닙니다.
-
-프런트엔드는 `StudioFrame.videoUrl?: string`을 촬영용 영상 URL로 사용합니다. 백엔드 구현 전의 임시 필드이며
-실제 응답에 맞춰 조정해야 합니다. URL이 있으면 해당 영상을 자동으로 Blob으로 내려받아 카메라 위에 표시하고,
-URL이 없는 목업 프레임은 `Challenge.demoVideoUrl`의 스텝 데모를 사용합니다. `SOLO` 프레임은 영상을 불러오지 않습니다.
-직접 내려받을 수 있는 100MiB 이하의 영상 파일이 필요하며 다른 출처의 URL에는 앱에서 fetch할 수 있는 CORS 설정이 필요합니다.
-댄서의 투명 배경은 영상 자체의 알파 채널로 제공해야 하며 브라우저별 코덱·대체 소스 계약은 추후 확정합니다.
-불러오기 실패 시 SOLO로 대체하지 않고 재시도를 제공합니다. 내려받은 프레임 영상은 초안과 함께 IndexedDB에 보존합니다.
-
-- 초안 기준 제한: 제목은 trim 후 1~40자, 영상은 0바이트 초과·100MiB 이하,
-  MIME은 `video/mp4`, `video/webm`, `video/ogg`와 해당 codec 매개변수입니다.
-- 공개 범위: `public`, `followers`, `private`. 서버가 실제 열람 권한을 강제해야 합니다.
-- `Idempotency-Key` 헤더에는 같은 촬영의 재시도 동안 같은 키를 사용합니다.
-- 서버는 `(userId, idempotencyKey)`에 유일성을 보장하고, 성공한 응답을 재전송합니다.
-- 같은 키에 다른 요청이 들어오면 `CONFLICT`입니다. 실패·취소된 요청은 키를 소비하지 않습니다.
-- 목업의 비교는 챌린지·제목·공개 범위·MIME·파일 크기 기준입니다. 운영에서는 업로드 ID나
-  콘텐츠 체크섬을 포함해야 같은 크기의 다른 영상까지 구분할 수 있습니다.
-- 서버 반영 이후 통신이 끊겨도 같은 키로 조회·재시도하여 중복 접수를 방지해야 합니다.
-
-## 심사와 마일리지
-
-`Submission.status`: `pending_review → approved | rejected`.
-프론트엔드의 촬영·업로드 상태는 이 심사 상태와 분리합니다.
-
-승인 처리와 지갑 원장 기록을 서버 트랜잭션으로 묶고, 사용자·챌린지별 최초 승인만
-보상을 지급하도록 제안합니다. 상세 정책은 [서비스 규칙 초안](service-rules.md)에 있습니다.
-목업의 `reviewSubmission()`은 테스트용이며 공개 `ApiClient`에 포함되지 않습니다.
-운영 심사 API는 별도 관리자 권한과 감사 기록을 갖춰야 합니다.
-
-## 개발용 오류 시나리오
-
-목업 어댑터는 URL을 매 요청마다 읽습니다. 시나리오를 제거하고 재시도하면 정상 응답합니다.
-
-| URL                  | 동작                                        |
-| -------------------- | ------------------------------------------- |
-| `?mock=slow`         | 기본 1,500ms 지연                           |
-| `?mock=error`        | 모든 호출에 `NETWORK`                       |
-| `?mock=empty`        | 챌린지 목록 0개                             |
-| `?mock=expired`      | 공개 조회 허용, 사용자 요청 `UNAUTHORIZED`  |
-| `?mock=upload-error` | 제출만 실패, 조회와 초안 작업은 가능        |
-| `?latency=2000`      | 응답을 2,000ms 지연, URL 값은 최대 30,000ms |
-
-테스트에서는 `configureMock({scenario, latencyMs})`가 URL보다 우선합니다.
-`resetMock()`는 오류 설정만 초기화하며 저장 데이터는 삭제하지 않습니다.
+`configureMock()`가 URL보다 우선하며 `resetMock()`는 오류 설정만 초기화합니다.
 정상 목업은 기본 지연 0ms의 비동기 응답입니다.

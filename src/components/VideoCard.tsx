@@ -1,6 +1,5 @@
 import { Heart, Play } from "lucide-react";
 
-import { flags } from "../data/assets";
 import { useViewer } from "../state/ViewerProvider";
 import type { Challenge } from "../types";
 
@@ -22,9 +21,6 @@ export function VideoCard({ item, onClick }: { item: Challenge; onClick: () => v
       <img src={item.image} alt={`${item.title} 댄스 챌린지`} />
       <div className="video-shade" />
       <div className="video-top">
-        <span className="country-chip">
-          {flags[item.country]} {item.country}
-        </span>
         <button
           type="button"
           aria-label="좋아요"

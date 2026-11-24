@@ -33,7 +33,7 @@
   left: 9px;
   right: 9px;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
 }
 .country-chip {

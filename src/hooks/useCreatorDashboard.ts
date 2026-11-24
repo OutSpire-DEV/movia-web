@@ -16,13 +16,11 @@ export function useCreatorDashboard() {
   const [saved, setSaved] = useState(false);
   const [endedIds, setEndedIds] = useState<string[]>([]);
   const [title, setTitle] = useState("New Wave Challenge");
-  const [reward, setReward] = useState("500");
   const [manageFilter, setManageFilter] = useState("진행 중");
   const [participants, setParticipants] = useState(false);
   const [notice, setNotice] = useState("");
   const noticeTimer = useRef<number | null>(null);
   const publishRequest = useRef<AbortController | null>(null);
-  const rewardValid = /^\d+$/.test(reward) && Number.isSafeInteger(Number(reward));
 
   useEffect(
     () => () => {
@@ -46,7 +44,6 @@ export function useCreatorDashboard() {
     setMode({ kind: "create" });
     setSaved(false);
     setTitle("New Wave Challenge");
-    setReward("500");
   };
   const startWizard = () => {
     resetWizard();
@@ -56,7 +53,6 @@ export function useCreatorDashboard() {
     resetWizard();
     setMode({ kind: "edit", id: challenge.id });
     setTitle(challenge.title);
-    setReward(String(challenge.reward ?? 500));
     setWizard(true);
   };
   const closeWizard = () => {
@@ -77,7 +73,7 @@ export function useCreatorDashboard() {
     }, 1600);
   };
   const publish = async () => {
-    if (!rewardValid || publishRequest.current) return;
+    if (publishRequest.current) return;
     if (!title.trim()) {
       notify("챌린지 제목을 입력해 주세요.");
       return;
@@ -86,7 +82,7 @@ export function useCreatorDashboard() {
     const request = new AbortController();
     publishRequest.current = request;
     try {
-      const input = { title: title.trim(), reward: Number(reward) };
+      const input = { title: title.trim(), reward: 0 };
       if (mode.kind === "edit")
         await api.updateChallenge(mode.id, input, { signal: request.signal });
       else await api.createChallenge(input, { signal: request.signal });
@@ -104,7 +100,6 @@ export function useCreatorDashboard() {
     }
   };
   const nextInWizard = () => {
-    if (wizardStep === 2 && !rewardValid) return;
     if (wizardStep < 3) setWizardStep((step) => step + 1);
     else void publish();
   };
@@ -124,9 +119,6 @@ export function useCreatorDashboard() {
       ),
     title,
     setTitle,
-    reward,
-    setReward,
-    rewardValid,
     manageFilter,
     setManageFilter,
     participants,

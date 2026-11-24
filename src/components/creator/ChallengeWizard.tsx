@@ -1,14 +1,4 @@
-import {
-  Award,
-  CalendarDays,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  RefreshCw,
-  Send,
-  Upload,
-  Zap,
-} from "lucide-react";
+import { Check, ChevronRight, RefreshCw, Send, Upload } from "lucide-react";
 
 import { photos } from "../../data/assets";
 import type { CreatorDashboardController } from "../../hooks/useCreatorDashboard";
@@ -22,9 +12,6 @@ type ChallengeWizardController = Pick<
   | "saving"
   | "title"
   | "setTitle"
-  | "reward"
-  | "setReward"
-  | "rewardValid"
   | "backInWizard"
   | "closeWizard"
   | "nextInWizard"
@@ -40,9 +27,6 @@ export function ChallengeWizard({ controller }: { controller: ChallengeWizardCon
     saving,
     title,
     setTitle,
-    reward,
-    setReward,
-    rewardValid,
     backInWizard,
     closeWizard,
     nextInWizard,
@@ -90,7 +74,7 @@ export function ChallengeWizard({ controller }: { controller: ChallengeWizardCon
               {wizardStep === 1
                 ? "BASIC INFO"
                 : wizardStep === 2
-                  ? "FRAME & REWARD"
+                  ? "FRAME SETTINGS"
                   : "FINAL CHECK"}
             </p>
             <h1>
@@ -134,26 +118,6 @@ export function ChallengeWizard({ controller }: { controller: ChallengeWizardCon
                     <small>MP4 · 최대 500MB · 9:16 권장</small>
                   </button>
                 </label>
-                <div className="form-pair">
-                  <label>
-                    <span>국가</span>
-                    <button type="button" onClick={() => notify("대한민국으로 설정했어요.")}>
-                      🇰🇷 대한민국 <ChevronDown size={14} />
-                    </button>
-                  </label>
-                  <label>
-                    <span>난이도</span>
-                    <button type="button" onClick={() => notify("난이도 Medium을 선택했어요.")}>
-                      Medium <ChevronDown size={14} />
-                    </button>
-                  </label>
-                </div>
-                <label>
-                  <span>진행 기간</span>
-                  <button type="button" onClick={() => notify("챌린지 기간을 설정했어요.")}>
-                    <CalendarDays size={16} /> 2025.06.24 — 07.14
-                  </button>
-                </label>
               </>
             )}
             {wizardStep === 2 && (
@@ -167,41 +131,6 @@ export function ChallengeWizard({ controller }: { controller: ChallengeWizardCon
                     </button>
                   </div>
                 </label>
-                <label>
-                  <span>완료 보상</span>
-                  <div className="reward-input">
-                    <Zap size={18} />
-                    <input
-                      aria-label="완료 보상"
-                      inputMode="numeric"
-                      value={reward}
-                      onChange={(event) => setReward(event.target.value)}
-                      aria-invalid={!rewardValid}
-                      aria-describedby={!rewardValid ? "creator-reward-error" : undefined}
-                    />
-                    <b>MOVE</b>
-                  </div>
-                  {!rewardValid && (
-                    <p id="creator-reward-error" role="alert">
-                      보상은 0 이상의 정수로 입력해 주세요.
-                    </p>
-                  )}
-                </label>
-                <label>
-                  <span>한정 배지</span>
-                  <button
-                    type="button"
-                    className="badge-picker"
-                    onClick={() => notify("한정 배지 선택을 저장했어요.")}
-                  >
-                    <Award size={24} />
-                    <span>
-                      <b>New Wave Badge</b>
-                      <small>완주한 참여자에게 자동 지급</small>
-                    </span>
-                    <ChevronRight size={16} />
-                  </button>
-                </label>
               </>
             )}
             {wizardStep === 3 && (
@@ -211,16 +140,8 @@ export function ChallengeWizard({ controller }: { controller: ChallengeWizardCon
                   <span>PREVIEW</span>
                 </div>
                 <h2>{title}</h2>
-                <p>MISO · 🇰🇷 대한민국 · Medium</p>
+                <p>MISO · 공식 프레임</p>
                 <dl>
-                  <div>
-                    <dt>기간</dt>
-                    <dd>06.24 — 07.14</dd>
-                  </div>
-                  <div>
-                    <dt>보상</dt>
-                    <dd>{Number(reward)} MOVE + Badge</dd>
-                  </div>
                   <div>
                     <dt>프레임</dt>
                     <dd>Magnetic Duo</dd>
@@ -230,12 +151,7 @@ export function ChallengeWizard({ controller }: { controller: ChallengeWizardCon
             )}
           </section>
           <div className="wizard-actions">
-            <button
-              type="button"
-              className="primary-cta"
-              disabled={saving || (wizardStep === 2 && !rewardValid)}
-              onClick={nextInWizard}
-            >
+            <button type="button" className="primary-cta" disabled={saving} onClick={nextInWizard}>
               {saving ? (
                 <>
                   <RefreshCw size={18} className="spin" />{" "}

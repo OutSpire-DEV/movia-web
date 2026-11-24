@@ -2,7 +2,6 @@ import {
   ArrowLeft,
   Camera,
   ChevronRight,
-  Gift,
   Heart,
   Music2,
   Pause,
@@ -14,7 +13,6 @@ import { useState } from "react";
 
 import { IconButton } from "../components/IconButton";
 import { RequestState } from "../components/RequestState";
-import { flags } from "../data/assets";
 import { useCreators, useFrames } from "../hooks/useCatalogQueries";
 import { useViewer } from "../state/ViewerProvider";
 import type { Challenge, Creator } from "../types";
@@ -83,9 +81,6 @@ export function ChallengeDetail({
         <div className="grabber" />
         <div className="detail-labels">
           <span>{challenge.tag}</span>
-          <span>
-            {flags[challenge.country]} {challenge.country}
-          </span>
           <span className="hot">HOT</span>
         </div>
         <h1>{challenge.title}</h1>
@@ -143,16 +138,6 @@ export function ChallengeDetail({
         {frameResource.error && (
           <RequestState error={frameResource.error} onRetry={frameResource.reload} />
         )}
-        <div className="reward-card">
-          <div className="reward-icon">
-            <Gift size={22} />
-          </div>
-          <span>
-            <small>참여 리워드</small>
-            <b>심사 승인 시 {challenge.reward ?? 500} MOVE + 한정 배지</b>
-          </span>
-          <ChevronRight size={18} />
-        </div>
         <div className="participant-row">
           <div>
             <h2>참여 중인 MOVEr</h2>

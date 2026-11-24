@@ -1,6 +1,5 @@
 import { ChevronDown, Heart, Search } from "lucide-react";
 
-import { flags } from "../../data/assets";
 import { useChallengeFeed } from "../../hooks/useCatalogQueries";
 import { useViewer } from "../../state/ViewerProvider";
 import type { Challenge } from "../../types";
@@ -44,12 +43,8 @@ export function TrendList({
                       {item.title}
                     </button>
                   </h3>
-                  <p>
-                    {item.artist} · {item.level}
-                  </p>
-                  <small>
-                    {flags[item.country]} {item.country} · 조회 {item.views}
-                  </small>
+                  <p>{item.artist}</p>
+                  <small>조회 {item.views}</small>
                 </div>
               </div>
               <div className="trend-actions">

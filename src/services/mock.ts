@@ -36,6 +36,10 @@ type Account = {
   rewardedChallengeIds: string[];
   requests: Record<string, { fingerprint: string; submissionId: string }>;
 };
+type StoredSubmission = Omit<Submission, "status"> & {
+  status: Submission["status"] | "pending_review" | "approved" | "rejected";
+};
+type StoredAccount = Omit<Account, "submissions"> & { submissions: StoredSubmission[] };
 const initialAccount = (): Account => ({
   submissions: [],
   wallet: { balance: 12450, transactions: [] },
@@ -89,18 +93,16 @@ export function readViewerState(): ViewerState {
   return { ...viewer, followerCount: DEFAULT_VIEWER.followerCount };
 }
 
-function isSubmission(value: unknown): value is Submission {
+function isSubmission(value: unknown): value is StoredSubmission {
   return (
     isObject(value) &&
     ["id", "challengeId", "title", "createdAt"].every((key) => typeof value[key] === "string") &&
     ["public", "followers", "private"].includes(String(value.privacy)) &&
-    ["pending_review", "approved", "rejected"].includes(String(value.status)) &&
-    Number.isSafeInteger(value.reward) &&
-    Number(value.reward) >= 0
+    ["published", "pending_review", "approved", "rejected"].includes(String(value.status))
   );
 }
 
-function isAccount(value: unknown): value is Account {
+function isAccount(value: unknown): value is StoredAccount {
   return (
     isObject(value) &&
     Array.isArray(value.submissions) &&
@@ -156,7 +158,22 @@ function isCreated(value: unknown): value is CreatedChallenge[] {
   );
 }
 
-const account = () => read(ACCOUNT_KEY, isAccount, initialAccount());
+const account = (): Account => {
+  const value = read(ACCOUNT_KEY, isAccount, initialAccount());
+  return {
+    ...value,
+    submissions: value.submissions.map((item) => ({
+      id: item.id,
+      challengeId: item.challengeId,
+      title: item.title,
+      privacy: item.privacy,
+      createdAt: item.createdAt,
+      viewCount: item.viewCount,
+      likeCount: item.likeCount,
+      status: "published",
+    })),
+  };
+};
 const created = () => read(CATALOG_KEY, isCreated, []);
 const catalog = () => [
   ...new Map(
@@ -256,9 +273,6 @@ function pageOf(query: ChallengeQuery = {}, empty = false) {
   const keyword = query.query?.trim().toLowerCase() ?? "";
   const all = (empty ? [] : catalog()).filter(
     (item) =>
-      (!query.country || query.country === "전체" || query.country === item.country) &&
-      (!query.genre || query.genre === "전체" || query.genre === item.genre) &&
-      (!query.difficulty || query.difficulty === "전체" || query.difficulty === item.level) &&
       (!query.artist || query.artist === item.artist) &&
       (query.artists === undefined || query.artists.includes(item.artist)) &&
       [item.title, item.artist, item.music].some((field) => field.toLowerCase().includes(keyword)),
@@ -370,9 +384,8 @@ export function createMockApi(overrides: MockOptions = {}): ApiClient {
         challengeId: challenge.id,
         title,
         privacy: input.privacy,
-        status: "pending_review",
+        status: "published",
         createdAt: new Date().toISOString(),
-        reward: created().find((item) => item.challenge.id === challenge.id)?.reward ?? 500,
       };
       value.submissions.unshift(submission);
       Object.defineProperty(value.requests, input.idempotencyKey, {
@@ -425,34 +438,4 @@ export function createMockApi(overrides: MockOptions = {}): ApiClient {
       return copy(challenge);
     },
   };
-}
-
-/** Demo/test reviewer only. Production review authorization belongs to the backend. */
-export async function reviewSubmission(
-  id: string,
-  decision: "approved" | "rejected",
-  reason = "참여 조건을 확인해 주세요.",
-): Promise<Submission> {
-  const value = account();
-  const submission = value.submissions.find((item) => item.id === id);
-  if (!submission) throw new ApiError("NOT_FOUND", "제출을 찾을 수 없어요.");
-  if (submission.status !== "pending_review") {
-    if (submission.status !== decision)
-      throw new ApiError("CONFLICT", "이미 심사가 완료된 제출이에요.");
-    return copy(submission);
-  }
-  submission.status = decision;
-  if (decision === "rejected") submission.rejectionReason = reason;
-  if (decision === "approved" && !value.rewardedChallengeIds.includes(submission.challengeId)) {
-    value.rewardedChallengeIds.push(submission.challengeId);
-    value.wallet.balance += submission.reward;
-    value.wallet.transactions.unshift({
-      id: `reward:${submission.challengeId}`,
-      title: `${submission.title} 승인`,
-      amount: submission.reward,
-      createdAt: new Date().toISOString(),
-    });
-  }
-  write(ACCOUNT_KEY, value);
-  return copy(submission);
 }

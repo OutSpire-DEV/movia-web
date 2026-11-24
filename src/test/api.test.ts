@@ -6,7 +6,6 @@ import {
   DEFAULT_VIEWER,
   readViewerState,
   resetMock,
-  reviewSubmission,
   VIEWER_STORAGE_KEY,
 } from "../services/mock";
 import type { SubmitVideoInput } from "../types/api";
@@ -66,9 +65,6 @@ describe("목업 API 계약", () => {
     expect(second.items.map((item) => item.id)).toEqual(["tokyo", "velvet"]);
     const filtered = await api.listChallenges({
       query: "  MIDNIGHT  ",
-      country: "GB",
-      genre: "하우스",
-      difficulty: "Hard",
     });
     expect(filtered.total).toBe(1);
     expect(filtered.items[0].id).toBe("after-dark");
@@ -110,7 +106,7 @@ describe("목업 API 계약", () => {
     const input = videoInput();
     const [a, b] = await Promise.all([api.submitVideo(input), api.submitVideo(input)]);
     expect(a.id).toBe(b.id);
-    expect(a.status).toBe("pending_review");
+    expect(a.status).toBe("published");
     expect(await api.listSubmissions()).toHaveLength(1);
     expect((await createMockApi().submitVideo(input)).id).toBe(a.id);
     expect((await api.getWallet()).balance).toBe(12450);
@@ -119,25 +115,22 @@ describe("목업 API 계약", () => {
     });
   });
 
-  it("승인 시점에만 보상을 지급하며 같은 챌린지의 재승인에도 중복 지급하지 않는다", async () => {
-    const api = createMockApi();
-    const a = await api.submitVideo(videoInput());
-    const b = await api.submitVideo(videoInput({ idempotencyKey: "recording-2" }));
-    await Promise.all([reviewSubmission(a.id, "approved"), reviewSubmission(a.id, "approved")]);
-    await reviewSubmission(b.id, "approved");
-    const wallet = await api.getWallet();
-    expect(wallet.balance).toBe(12950);
-    expect(wallet.transactions).toHaveLength(1);
-    expect((await createMockApi().getWallet()).balance).toBe(12950);
-    await expect(reviewSubmission(a.id, "rejected")).rejects.toMatchObject({ code: "CONFLICT" });
-  });
-
-  it("반려는 사유를 보존하고 보상을 지급하지 않는다", async () => {
+  it("이전 심사 형식의 게시 기록을 보존하고 지급 예정 보상은 제거한다", async () => {
     const api = createMockApi();
     const submission = await api.submitVideo(videoInput());
-    expect(
-      await reviewSubmission(submission.id, "rejected", "영상이 확인되지 않아요."),
-    ).toMatchObject({ status: "rejected", rejectionReason: "영상이 확인되지 않아요." });
+    const stored = JSON.parse(localStorage.getItem("movia.mock.account.v1")!);
+    stored.submissions[0].status = "pending_review";
+    stored.submissions[0].reward = 500;
+    stored.submissions[0].rejectionReason = "이전 데모 값";
+    localStorage.setItem("movia.mock.account.v1", JSON.stringify(stored));
+    const [restored] = await createMockApi().listSubmissions();
+    expect(restored).toMatchObject({
+      id: submission.id,
+      title: submission.title,
+      status: "published",
+    });
+    expect(restored).not.toHaveProperty("reward");
+    expect(restored).not.toHaveProperty("rejectionReason");
     expect((await api.getWallet()).balance).toBe(12450);
   });
 
@@ -168,7 +161,7 @@ describe("목업 API 계약", () => {
     resetMock();
     expect(await api.listSubmissions()).toHaveLength(0);
     expect((await api.getWallet()).balance).toBe(12450);
-    expect((await api.submitVideo(videoInput())).status).toBe("pending_review");
+    expect((await api.submitVideo(videoInput())).status).toBe("published");
   });
 
   it("URL 오류 시나리오는 요청마다 읽고 제거 후 재시도가 성공한다", async () => {
@@ -198,7 +191,7 @@ describe("목업 API 계약", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("생성한 챌린지와 보상 설정을 저장하고 잘못된 보상은 거절한다", async () => {
+  it("레거시 챌린지 설정과 게시 기록을 저장해도 마일리지를 지급하지 않는다", async () => {
     const api = createMockApi();
     await expect(api.createChallenge({ title: "My challenge", reward: -1 })).rejects.toMatchObject({
       code: "VALIDATION",
@@ -206,8 +199,8 @@ describe("목업 API 계약", () => {
     const created = await api.createChallenge({ title: "  Seoul New Wave  ", reward: 1000 });
     expect((await createMockApi().getChallenge(created.id)).title).toBe("Seoul New Wave");
     const submission = await api.submitVideo(videoInput({ challengeId: created.id }));
-    expect(submission.reward).toBe(1000);
-    await reviewSubmission(submission.id, "approved");
-    expect((await api.getWallet()).balance).toBe(13450);
+    expect(submission.status).toBe("published");
+    expect(submission).not.toHaveProperty("reward");
+    expect((await api.getWallet()).balance).toBe(12450);
   });
 });
