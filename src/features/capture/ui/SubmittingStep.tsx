@@ -1,6 +1,12 @@
 import { Upload } from "lucide-react";
 
-export function SubmittingStep({ onCancel }: { onCancel: () => void }) {
+export function SubmittingStep({
+  savingDraft,
+  onCancel,
+}: {
+  savingDraft: boolean;
+  onCancel: () => void;
+}) {
   return (
     <div className="capture-flow submitting-screen">
       <div className="upload-orbit">
@@ -11,7 +17,7 @@ export function SubmittingStep({ onCancel }: { onCancel: () => void }) {
         <span />
       </div>
       <p className="eyebrow">UPLOADING YOUR MOVE</p>
-      <h1>영상을 제출하고 있어요</h1>
+      <h1>{savingDraft ? "촬영 원본을 보관하고 있어요" : "영상을 제출하고 있어요"}</h1>
       <p>완료 후 MY에서 게시 기록을 확인할 수 있어요.</p>
       <div className="upload-progress">
         <i />

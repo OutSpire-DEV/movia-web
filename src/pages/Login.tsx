@@ -2,6 +2,7 @@ import { ChevronDown, ChevronRight, Globe2, Languages, Sparkles } from "lucide-r
 
 import { Logo } from "../components/Logo";
 import { photos } from "../data/assets";
+import { countries } from "../data/countries";
 import { useViewer } from "../state/ViewerProvider";
 
 export function Login({ onDone, onCreator }: { onDone: () => void; onCreator: () => void }) {
@@ -51,9 +52,9 @@ export function Login({ onDone, onCreator }: { onDone: () => void; onCreator: ()
               value={country}
               onChange={(e) => void updatePreferences({ ...preferences, country: e.target.value })}
             >
-              <option>대한민국</option>
-              <option>미국</option>
-              <option>일본</option>
+              {countries.map(({ name }) => (
+                <option key={name}>{name}</option>
+              ))}
             </select>
             <ChevronDown size={15} />
           </label>

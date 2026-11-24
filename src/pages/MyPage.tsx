@@ -19,6 +19,7 @@ import { SavedChallenges } from "../components/my/SavedChallenges";
 import { PwaSettings } from "../components/PwaSettings";
 import { ThemePicker } from "../components/ThemePicker";
 import { photos } from "../data/assets";
+import { countries } from "../data/countries";
 import type { VideoDraft } from "../features/capture";
 import { useViewer } from "../state/ViewerProvider";
 import type { Challenge, MyCollection, Screen } from "../types";
@@ -86,8 +87,8 @@ export function MyPage({
                 setSettingsSaved(false);
               }}
             >
-              {["대한민국", "미국", "일본", "프랑스"].map((country) => (
-                <option key={country}>{country}</option>
+              {countries.map(({ name }) => (
+                <option key={name}>{name}</option>
               ))}
             </select>
           </label>

@@ -1,7 +1,6 @@
 import type { Challenge } from "../types";
 import type { ApiClient, ChallengeQuery, Page } from "../types/api";
-import { ApiError } from "./error";
-import { type ApiResource, createApiResource } from "./resource";
+import { type ApiResource, createApiResource, type ResourceSnapshot } from "./resource";
 
 function normalizeChallengeQuery(query: ChallengeQuery): ChallengeQuery {
   const selected = (value?: string) => (!value || value === "전체" ? undefined : value);
@@ -19,10 +18,52 @@ export function challengeQueryKey(query: ChallengeQuery = {}) {
   return JSON.stringify(normalizeChallengeQuery(query));
 }
 
+function selectChallenges(members: ApiResource<Challenge>[]) {
+  let previous: ResourceSnapshot<Challenge>[] = [];
+  let snapshot: ResourceSnapshot<Challenge[]> = {
+    data: members.length ? null : [],
+    loading: members.length > 0,
+    error: null,
+  };
+  return {
+    getSnapshot() {
+      const next = members.map((resource) => resource.getSnapshot());
+      if (next.every((item, index) => item === previous[index])) return snapshot;
+      const complete = next.every((item) => item.data || item.error?.code === "NOT_FOUND");
+      snapshot = {
+        data: complete
+          ? next.flatMap((item) =>
+              item.data && item.error?.code !== "NOT_FOUND" ? [item.data] : [],
+            )
+          : snapshot.data,
+        loading: next.some((item) => item.loading),
+        error: next.find((item) => item.error && item.error.code !== "NOT_FOUND")?.error ?? null,
+      };
+      previous = next;
+      return snapshot;
+    },
+    subscribe(listener: () => void) {
+      const unsubscribes = members.map((resource) => resource.subscribe(listener));
+      return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
+    },
+    ensureLoaded: () => members.forEach((resource) => resource.ensureLoaded()),
+    async reload() {
+      await Promise.all(members.map((resource) => resource.reload()));
+    },
+  };
+}
+
 export function createCatalogResources(client: ApiClient) {
   const pages = new Map<string, ApiResource<Page<Challenge>>>();
   const details = new Map<string, ApiResource<Challenge>>();
-  const selections = new Map<string, ApiResource<Challenge[]>>();
+  function challenge(id: string) {
+    let resource = details.get(id);
+    if (!resource) {
+      resource = createApiResource((signal) => client.getChallenge(id, { signal }));
+      details.set(id, resource);
+    }
+    return resource;
+  }
   return {
     page(query: ChallengeQuery = {}) {
       const normalized = normalizeChallengeQuery(query);
@@ -34,35 +75,9 @@ export function createCatalogResources(client: ApiClient) {
       }
       return resource;
     },
-    challenge(id: string) {
-      let resource = details.get(id);
-      if (!resource) {
-        resource = createApiResource((signal) => client.getChallenge(id, { signal }));
-        details.set(id, resource);
-      }
-      return resource;
-    },
+    challenge,
     challengesByIds(ids: readonly string[]) {
-      const selected = [...new Set(ids)].sort();
-      const key = JSON.stringify(selected);
-      let resource = selections.get(key);
-      if (!resource) {
-        resource = createApiResource(async (signal) => {
-          const items = await Promise.all(
-            selected.map(async (id) => {
-              try {
-                return await client.getChallenge(id, { signal });
-              } catch (error) {
-                if (error instanceof ApiError && error.code === "NOT_FOUND") return null;
-                throw error;
-              }
-            }),
-          );
-          return items.filter((item): item is Challenge => item !== null);
-        });
-        selections.set(key, resource);
-      }
-      return resource;
+      return selectChallenges(ids.map(challenge));
     },
     creators: createApiResource((signal) => client.listCreators({ signal })),
     frames: createApiResource((signal) => client.listFrames({ signal })),
@@ -73,9 +88,6 @@ export function createCatalogResources(client: ApiClient) {
         resource.invalidate();
       });
       details.forEach((resource) => {
-        resource.invalidate();
-      });
-      selections.forEach((resource) => {
         resource.invalidate();
       });
     },

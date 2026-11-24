@@ -12,6 +12,12 @@ import {
 
 import { IconButton } from "../../../components/IconButton";
 import type { StudioMode } from "../../../types";
+import {
+  compositionLayout,
+  compositionSize,
+  previewRegion,
+  videoFit,
+} from "../media/compositionLayout";
 import { formatTime } from "../media/formatTime";
 import { MAX_RECORDING_SECONDS } from "../media/recording";
 import type { StudioStepProps } from "../model/contracts";
@@ -36,38 +42,50 @@ export function StudioStep({
   feedback,
 }: StudioStepProps) {
   const busy = recording || countdown !== null || cameraConnecting || reference.priming;
+  const layout = compositionLayout[mode];
   const frameReady =
     mode === "solo" ||
     (Boolean(reference.videoUrl) && !reference.videoLoading && !reference.videoError);
   return (
     <div className="studio-screen">
-      <video
-        ref={videoRef}
-        className={`camera-feed ${mode === "duo" ? "camera-duo" : ""}`}
-        autoPlay
-        muted
-        playsInline
-      />
-      <div className="studio-vignette" />
-      {reference.videoUrl && (
-        <div
-          className={`virtual-dancer ${mode}${reference.playing ? "" : " paused"}`}
-          hidden={mode === "solo"}
-        >
-          <video
-            ref={referenceVideoRef}
-            src={reference.videoUrl}
-            muted={reference.muted || Boolean(reference.audioUrl)}
-            playsInline
-            loop
-            preload="auto"
-            onError={reference.reportVideoError}
-          />
-          <span>
-            {challenge.artist} · {reference.videoIsDemo ? "STEP DEMO" : "FRAME"}
-          </span>
-        </div>
-      )}
+      <div
+        className="studio-composition"
+        style={{
+          aspectRatio: `${compositionSize.width} / ${compositionSize.height}`,
+          maxWidth: `${(compositionSize.width / compositionSize.height) * 100}dvh`,
+        }}
+      >
+        <video
+          ref={videoRef}
+          className="camera-feed"
+          style={{ ...previewRegion(layout.camera), ...videoFit.style }}
+          autoPlay
+          muted
+          playsInline
+        />
+        <div className="studio-vignette" />
+        {reference.videoUrl && (
+          <div
+            className={`virtual-dancer ${mode}${reference.playing ? "" : " paused"}`}
+            hidden={!layout.dancer}
+            style={layout.dancer ? previewRegion(layout.dancer) : undefined}
+          >
+            <video
+              ref={referenceVideoRef}
+              style={videoFit.style}
+              src={reference.videoUrl}
+              muted={reference.muted || Boolean(reference.audioUrl)}
+              playsInline
+              loop
+              preload="auto"
+              onError={reference.reportVideoError}
+            />
+            <span>
+              {challenge.artist} · {reference.videoIsDemo ? "STEP DEMO" : "FRAME"}
+            </span>
+          </div>
+        )}
+      </div>
       <div className="studio-top">
         <IconButton label="닫기" onClick={cancelCapture}>
           <X size={22} />

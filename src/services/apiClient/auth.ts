@@ -5,7 +5,12 @@ import type { HttpClient } from "../http";
 export function createAuthApi(http: HttpClient) {
   return {
     loginGoogle: async (idToken: string, options?: RequestOptions) =>
-      http.request<AuthSession>("auth/google", { ...options, method: "POST", body: { idToken } }),
+      http.request<AuthSession>("auth/google", {
+        ...options,
+        method: "POST",
+        body: { idToken },
+        credentialsInBody: true,
+      }),
     loginGuest: async (nickname?: string, options?: RequestOptions) =>
       http.request<AuthSession>("auth/guest", {
         ...options,

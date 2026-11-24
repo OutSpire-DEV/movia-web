@@ -13,7 +13,7 @@ import { useCaptureFlow } from "../features/capture/hooks/useCaptureFlow";
 import * as videoExport from "../features/capture/media/exportVideo";
 import { useChallenges } from "../hooks/useCatalogQueries";
 import { api } from "../services/api";
-import { configureMock } from "../services/mock";
+import { configureMock, createMockApi } from "../services/mock";
 import { CatalogProvider } from "../state/CatalogProvider";
 import * as draftStorage from "../storage/drafts";
 import { clearDrafts, getDraft, listDrafts, saveDraft } from "../storage/drafts";
@@ -146,12 +146,13 @@ describe("영상 초안과 제출", () => {
       type: "video/webm",
     }) as unknown as Blob;
     const draft = await saveDraft({ ...makeDraft(), outputVideo });
-    const submitSpy = vi.spyOn(api, "submitVideo");
+    const client = createMockApi();
+    const submitSpy = vi.spyOn(client, "submitVideo");
     vi.mocked(URL.createObjectURL).mockImplementation((blob) =>
       blob === outputVideo ? "blob:saved-composition" : "blob:other-video",
     );
     const view = render(
-      <CatalogProvider>
+      <CatalogProvider client={client}>
         <CaptureHarness draft={draft} />
       </CatalogProvider>,
     );
@@ -224,6 +225,7 @@ describe("영상 초안과 제출", () => {
       </CatalogProvider>,
     );
     await user.click(await screen.findByRole("button", { name: "챌린지 제출" }));
+    await waitFor(() => expect(submitSpy).toHaveBeenCalledTimes(1));
     await user.click(await screen.findByRole("button", { name: /취소.*편집/ }));
     pending.resolve({
       id: "cancelled",
@@ -245,6 +247,37 @@ describe("영상 초안과 제출", () => {
       "draft:draft-test",
       "draft:draft-test",
     ]);
+  });
+
+  it("제출 전 원본 저장 중에는 편집을 잠그고 취소하면 업로드 없이 편집을 재개한다", async () => {
+    const user = userEvent.setup();
+    const draft = makeDraft();
+    const pending = deferred<void>();
+    const originalSave = draftStorage.saveDraft;
+    vi.spyOn(draftStorage, "saveDraft").mockImplementationOnce(async (input) => {
+      await pending.promise;
+      return originalSave(input);
+    });
+    const submitSpy = vi.spyOn(api, "submitVideo");
+    render(
+      <CatalogProvider>
+        <CaptureHarness draft={draft} />
+      </CatalogProvider>,
+    );
+    await user.click(await screen.findByRole("button", { name: "챌린지 제출" }));
+    expect(screen.getByRole("heading", { name: "촬영 원본을 보관하고 있어요" })).toBeVisible();
+    expect(screen.queryByRole("textbox", { name: "영상 제목" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /나만 보기/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /취소.*편집/ }));
+    await user.click(screen.getByRole("button", { name: /전체 공개/ }));
+    pending.resolve();
+    await waitFor(() => expect(screen.getByRole("button", { name: "챌린지 제출" })).toBeEnabled());
+    expect(submitSpy).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "챌린지 제출" }));
+    await screen.findByRole("heading", { name: "게시 기록을 저장했어요" });
+    expect(submitSpy).toHaveBeenCalledTimes(1);
+    expect(submitSpy.mock.calls[0][0].privacy).toBe("public");
+    await waitFor(async () => expect((await getDraft(draft.id))?.privacy).toBe("public"));
   });
 
   it("제출 정보 연결 저장이 실패해도 원본을 삭제하지 않는다", async () => {

@@ -1,4 +1,5 @@
 import type { StudioMode } from "../../../types";
+import { compositionLayout, compositionSize, videoFit } from "./compositionLayout";
 import { createRecorder, MAX_RECORDING_BYTES, MAX_RECORDING_SECONDS } from "./recording";
 
 export type VideoExportInput = {
@@ -13,30 +14,6 @@ export type VideoExportInput = {
   title: string;
   frameName: string;
 };
-
-function drawCover(
-  context: CanvasRenderingContext2D,
-  video: HTMLVideoElement,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-) {
-  const scale = Math.max(width / video.videoWidth, height / video.videoHeight);
-  const sourceWidth = width / scale;
-  const sourceHeight = height / scale;
-  context.drawImage(
-    video,
-    (video.videoWidth - sourceWidth) / 2,
-    (video.videoHeight - sourceHeight) / 2,
-    sourceWidth,
-    sourceHeight,
-    x,
-    y,
-    width,
-    height,
-  );
-}
 
 export async function exportVideo(
   input: VideoExportInput,
@@ -108,8 +85,9 @@ export async function exportVideo(
     await Promise.all([resume, ...elements.map(ready)]);
     signal.throwIfAborted();
     const canvas = document.createElement("canvas");
-    canvas.width = 720;
-    canvas.height = 1280;
+    canvas.width = compositionSize.width;
+    canvas.height = compositionSize.height;
+    const layout = compositionLayout[input.mode];
     const context = canvas.getContext("2d", { alpha: false });
     if (!context) throw new Error("영상 합성을 시작하지 못했어요.");
     const destination = audioContext.createMediaStreamDestination();
@@ -131,17 +109,12 @@ export async function exportVideo(
       if (now - lastFrame < 1000 / 30) return;
       lastFrame = now;
       context.fillStyle = "#0b0b12";
-      context.fillRect(0, 0, 720, 1280);
-      if (input.mode === "duo" && reference) {
-        drawCover(context, original, 0, 0, 360, 1280);
-        drawCover(context, reference, 360, 0, 360, 1280);
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      videoFit.draw(context, original, layout.camera);
+      if (reference && layout.dancer) videoFit.draw(context, reference, layout.dancer);
+      if (input.mode === "duo") {
         context.fillStyle = "#b99cff";
-        context.fillRect(358, 0, 4, 1280);
-      } else {
-        drawCover(context, original, 0, 0, 720, 1280);
-        if (input.mode === "overlay" && reference) {
-          drawCover(context, reference, 360, 160, 330, 920);
-        }
+        context.fillRect(layout.camera.width - 2, 0, 4, canvas.height);
       }
       const gradient = context.createLinearGradient(0, 1080, 0, 1280);
       gradient.addColorStop(0, "transparent");

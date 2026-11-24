@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
-import { api } from "../services/api";
 import type { Challenge, CreatorTab } from "../types";
 import { useCatalogActions } from "./useCatalogQueries";
 
 export function useCreatorDashboard() {
-  const { invalidateChallenges } = useCatalogActions();
+  const { client, invalidateChallenges } = useCatalogActions();
   const [tab, setTab] = useState<CreatorTab>("대시보드");
   const [wizard, setWizard] = useState(false);
   const [wizardStep, setWizardStep] = useState(1);
@@ -84,8 +83,8 @@ export function useCreatorDashboard() {
     try {
       const input = { title: title.trim(), reward: 0 };
       if (mode.kind === "edit")
-        await api.updateChallenge(mode.id, input, { signal: request.signal });
-      else await api.createChallenge(input, { signal: request.signal });
+        await client.updateChallenge(mode.id, input, { signal: request.signal });
+      else await client.createChallenge(input, { signal: request.signal });
       if (request.signal.aborted || publishRequest.current !== request) return;
       setSaved(true);
       invalidateChallenges();

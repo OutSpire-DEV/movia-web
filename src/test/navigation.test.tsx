@@ -5,6 +5,22 @@ import { beforeEach, describe, expect, it } from "vitest";
 import App from "../App";
 
 describe("소개 화면", () => {
+  it("로그인에서 선택한 프랑스를 기본 설정과 MY에 표시하고 재로그인 시 복원한다", async () => {
+    const user = userEvent.setup();
+    const view = render(<App />);
+    await user.click(screen.getByRole("button", { name: "건너뛰기" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "국가" }), "프랑스");
+    await user.click(screen.getByRole("button", { name: /Google로 계속하기/ }));
+    expect(screen.getByRole("button", { name: /프랑스/ })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "MOVIA 시작하기" }));
+    await user.click(screen.getByRole("button", { name: "MY" }));
+    await user.click(screen.getByRole("button", { name: "설정" }));
+    expect(screen.getByRole("combobox", { name: "국가" })).toHaveValue("프랑스");
+    view.unmount();
+    render(<App />);
+    expect(screen.getByRole("combobox", { name: "국가" })).toHaveValue("프랑스");
+  });
+
   it.each(["건너뛰기", "MOVIA 시작하기"])(
     "%s를 누르면 다시 열 때 로그인부터 시작한다",
     async (action) => {

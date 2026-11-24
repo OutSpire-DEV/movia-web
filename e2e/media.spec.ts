@@ -54,14 +54,14 @@ async function drafts(page: Page) {
   });
 }
 
-async function guideFile(page: Page) {
-  const base64 = await page.evaluate(async () => {
+async function guideFile(page: Page, color = "#00ff00") {
+  const base64 = await page.evaluate(async (color) => {
     const canvas = document.createElement("canvas");
     canvas.width = 120;
     canvas.height = 240;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("가이드 영상용 2D 캔버스를 열 수 없어요.");
-    context.fillStyle = "#00ff00";
+    context.fillStyle = color;
     const draw = () => context.fillRect(0, 0, 120, 240);
     draw();
     const stream = canvas.captureStream(15);
@@ -88,7 +88,7 @@ async function guideFile(page: Page) {
       reader.onload = () => resolve(String(reader.result).split(",")[1]);
       reader.readAsDataURL(blob);
     });
-  });
+  }, color);
   return Buffer.from(base64, "base64");
 }
 
@@ -223,6 +223,9 @@ test("가이드와 음악을 실제 합성하고 원본과 완성본을 함께 �
 });
 
 test("프레임 영상을 자동으로 겹쳐 표시하고 촬영 시작에 맞춰 재생한다", async ({ page }) => {
+  await page.route("**/step-previews/magnetic.webm", async (route) => {
+    await route.fulfill({ contentType: "video/webm", body: await guideFile(page, "#e41aba") });
+  });
   await openStudio(page);
   await expect(page.getByText("스텝 데모 프레임이 자동으로 적용됐어요.")).toBeVisible();
   await expect(page.getByRole("button", { name: "OVERLAY", exact: true })).toHaveAttribute(
@@ -232,6 +235,19 @@ test("프레임 영상을 자동으로 겹쳐 표시하고 촬영 시작에 맞�
   const dancer = page.locator(".virtual-dancer.overlay");
   await expect(dancer).toBeVisible();
   await expect(dancer).toHaveCSS("opacity", "1");
+  await expect(page.locator(".camera-feed")).toHaveCSS("object-fit", "cover");
+  const bounds = await dancer.evaluate((node) => {
+    const frame = node.parentElement!.getBoundingClientRect();
+    const region = node.getBoundingClientRect();
+    return {
+      frameRatio: frame.width / frame.height,
+      left: (region.left - frame.left) / frame.width,
+      top: (region.top - frame.top) / frame.height,
+      right: (region.right - frame.left) / frame.width,
+      bottom: (region.bottom - frame.top) / frame.height,
+    };
+  });
+  expect(bounds.frameRatio).toBeCloseTo(720 / 1280, 3);
   const video = dancer.locator("video");
   await expect
     .poll(() => video.evaluate((node: HTMLVideoElement) => node.readyState))
@@ -246,6 +262,30 @@ test("프레임 영상을 자동으로 겹쳐 표시하고 촬영 시작에 맞�
   await expect(page.getByRole("heading", { name: "영상 편집" })).toBeVisible();
   await expect.poll(async () => (await drafts(page))[0]?.guideBytes).toBeGreaterThan(0);
   await expect(page.getByText(/합성 모드: OVERLAY/)).toBeVisible();
+  await page.getByRole("button", { name: "합성본 만들기" }).click();
+  await expect(page.getByText(/합성본 미리보기입니다/)).toBeVisible();
+  const output = page.locator(".result-preview video");
+  await expect(output).toHaveJSProperty("videoWidth", 720);
+  const edges = await output.evaluate((video: HTMLVideoElement, box) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(video, 0, 0);
+    const isGuide = (x: number, y: number) => {
+      const [r, g, b] = ctx.getImageData(x * canvas.width, y * canvas.height, 1, 1).data;
+      return Math.abs(r - 228) < 30 && Math.abs(g - 26) < 30 && Math.abs(b - 186) < 30;
+    };
+    const x = (box.left + box.right) / 2;
+    const y = (box.top + box.bottom) / 2;
+    return [
+      [isGuide(box.left - 0.01, y), isGuide(box.left + 0.01, y)],
+      [isGuide(box.right + 0.01, y), isGuide(box.right - 0.01, y)],
+      [isGuide(x, box.top - 0.01), isGuide(x, box.top + 0.01)],
+      [isGuide(x, box.bottom + 0.01), isGuide(x, box.bottom - 0.01)],
+    ];
+  }, bounds);
+  expect(edges).toEqual(Array(4).fill([false, true]));
 });
 
 test("프레임 불러오기에 실패하면 촬영을 막고 재시도로 복구한다", async ({ page }) => {

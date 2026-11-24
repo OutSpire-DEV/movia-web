@@ -132,7 +132,7 @@ function CaptureSession({
         />
       );
     case "submitting":
-      return <SubmittingStep onCancel={actions.cancelSubmission} />;
+      return <SubmittingStep savingDraft={flow.savingDraft} onCancel={actions.cancelSubmission} />;
     case "complete":
       return (
         <CompleteStep

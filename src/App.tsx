@@ -142,6 +142,7 @@ function Application() {
         <LibraryPage
           onBack={goBack}
           onOpenDetail={openDetail}
+          framesAvailable={frames.frames.length > 0}
           onResumeDraft={(draft) => setCapture({ challengeId: draft.challengeId, draft })}
         />
       )}

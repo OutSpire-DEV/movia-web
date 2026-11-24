@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
 
-import { api } from "../../../services/api";
 import type { ApiClient, Submission, SubmitVideoInput } from "../../../types/api";
 
 type SubmissionResult =
@@ -8,7 +7,7 @@ type SubmissionResult =
   | { status: "error"; message: string }
   | { status: "cancelled" };
 
-export function useVideoSubmission(client: Pick<ApiClient, "submitVideo"> = api) {
+export function useVideoSubmission(client: Pick<ApiClient, "submitVideo">) {
   const mounted = useRef(false);
   const activeRequest = useRef<AbortController | null>(null);
   const cancel = useCallback(() => {

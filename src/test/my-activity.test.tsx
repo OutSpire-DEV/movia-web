@@ -7,7 +7,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import App from "../App";
 import { api } from "../services/api";
-import { clearDrafts, saveDraft } from "../storage/drafts";
+import * as draftsStore from "../storage/drafts";
 
 async function openMy() {
   const user = userEvent.setup();
@@ -19,7 +19,7 @@ async function openMy() {
 }
 
 beforeEach(async () => {
-  await clearDrafts();
+  await draftsStore.clearDrafts();
   vi.stubGlobal(
     "URL",
     class extends URL {
@@ -45,14 +45,14 @@ it("완료 영상은 제출 ID로 합성본을 찾아 재생하고 미제출 초
     title: "내 무대",
     idempotencyKey: "test-one",
   });
-  await saveDraft({
+  await draftsStore.saveDraft({
     ...input,
     id: "sent",
     title: "내 무대",
     submissionId: submission.id,
     outputVideo,
   });
-  await saveDraft({ ...input, id: "draft", title: "편집 중인 무대" });
+  await draftsStore.saveDraft({ ...input, id: "draft", title: "편집 중인 무대" });
   const user = await openMy();
   const finished = within(await screen.findByRole("region", { name: "완료한 영상" }));
   const card = within(await finished.findByRole("article", { name: "내 무대" }));
@@ -88,4 +88,37 @@ it("저장한 챌린지만 다시 보고 저장을 해제할 수 있으며 프�
   expect(item.getByLabelText("Tokyo Drift Step 스텝 데모")).toHaveAttribute("controls");
   await user.click(item.getByRole("button", { name: "저장 해제" }));
   expect(await saved.findByText("아직 저장한 챌린지가 없어요")).toBeVisible();
+});
+
+it("보관함은 열린 탭의 데이터만 구독하고 영상 탭을 다시 열면 새 초안을 표시한다", async () => {
+  await api.updateViewer({ ...(await api.getViewer()), savedChallengeIds: ["tokyo"] });
+  const user = await openMy();
+  const details = vi.spyOn(api, "getChallenge");
+  const drafts = vi.spyOn(draftsStore, "listDrafts");
+  await user.click(screen.getByRole("button", { name: /영상·프레임 보관함/ }));
+  expect(await screen.findByText("아직 보관한 영상이 없어요")).toBeVisible();
+  expect(details).not.toHaveBeenCalled();
+  drafts.mockClear();
+  await user.click(screen.getByRole("button", { name: "프레임" }));
+  await draftsStore.saveDraft({
+    id: "new",
+    title: "새 초안",
+    video: new NodeBlob(["raw"], { type: "video/webm" }) as unknown as Blob,
+    challengeId: "magnetic",
+    frameId: "magnetic",
+    mode: "solo",
+    privacy: "private",
+    duration: 5,
+  });
+  await user.click(screen.getByRole("button", { name: "즐겨찾기" }));
+  expect(await screen.findByRole("heading", { name: "Tokyo Drift Step" })).toBeVisible();
+  expect(drafts).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "영상" }));
+  expect(await screen.findByRole("heading", { name: "새 초안" })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "원본 재생" }));
+  expect(await screen.findByRole("region", { name: "초안 미리보기" })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "프레임" }));
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:video-3");
+  await user.click(screen.getByRole("button", { name: "영상" }));
+  expect(await screen.findByRole("region", { name: "초안 미리보기" })).toBeVisible();
 });

@@ -39,13 +39,6 @@ type Account = {
 type StoredSubmission = Omit<Submission, "status"> & {
   status: Submission["status"] | "pending_review" | "approved" | "rejected";
 };
-type StoredAccount = Omit<Account, "submissions"> & { submissions: StoredSubmission[] };
-const initialAccount = (): Account => ({
-  submissions: [],
-  wallet: { balance: 12450, transactions: [] },
-  rewardedChallengeIds: [],
-  requests: {},
-});
 const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -102,29 +95,18 @@ function isSubmission(value: unknown): value is StoredSubmission {
   );
 }
 
-function isAccount(value: unknown): value is StoredAccount {
+function isWallet(value: unknown): value is Wallet {
   return (
     isObject(value) &&
-    Array.isArray(value.submissions) &&
-    value.submissions.every(isSubmission) &&
-    isObject(value.wallet) &&
-    Number.isSafeInteger(value.wallet.balance) &&
-    Array.isArray(value.wallet.transactions) &&
-    value.wallet.transactions.every(
+    Number.isSafeInteger(value.balance) &&
+    Array.isArray(value.transactions) &&
+    value.transactions.every(
       (item) =>
         isObject(item) &&
         typeof item.id === "string" &&
         typeof item.title === "string" &&
         typeof item.createdAt === "string" &&
         Number.isSafeInteger(item.amount),
-    ) &&
-    isStrings(value.rewardedChallengeIds) &&
-    isObject(value.requests) &&
-    Object.values(value.requests).every(
-      (item) =>
-        isObject(item) &&
-        typeof item.fingerprint === "string" &&
-        typeof item.submissionId === "string",
     )
   );
 }
@@ -159,10 +141,27 @@ function isCreated(value: unknown): value is CreatedChallenge[] {
 }
 
 const account = (): Account => {
-  const value = read(ACCOUNT_KEY, isAccount, initialAccount());
+  const value = read(ACCOUNT_KEY, isObject, {});
+  const submissions = Array.isArray(value.submissions)
+    ? value.submissions.filter(isSubmission)
+    : [];
+  const requests: Account["requests"] = Object.create(null);
+  if (isObject(value.requests)) {
+    for (const [key, item] of Object.entries(value.requests)) {
+      if (
+        isObject(item) &&
+        typeof item.fingerprint === "string" &&
+        typeof item.submissionId === "string"
+      ) {
+        requests[key] = { fingerprint: item.fingerprint, submissionId: item.submissionId };
+      }
+    }
+  }
   return {
-    ...value,
-    submissions: value.submissions.map((item) => ({
+    requests,
+    wallet: isWallet(value.wallet) ? value.wallet : { balance: 12450, transactions: [] },
+    rewardedChallengeIds: isStrings(value.rewardedChallengeIds) ? value.rewardedChallengeIds : [],
+    submissions: submissions.map((item) => ({
       id: item.id,
       challengeId: item.challengeId,
       title: item.title,
