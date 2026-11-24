@@ -48,6 +48,23 @@ const json = (body: unknown, status = 200, headers?: HeadersInit) => {
   return new Response(JSON.stringify(body), { status, headers: resultHeaders });
 };
 
+it.each(["getMe", "loginGoogle"] as const)(
+  "%s의 인증 정보는 HTTP 주소로 전송하지 않는다",
+  async (method) => {
+    const fetcher = vi.fn<typeof fetch>();
+    const request = async () => {
+      const client = createApiClient({
+        baseUrl: "http://api.movia.test/api/v1/",
+        fetch: fetcher,
+        getAccessToken: () => (method === "getMe" ? "access-token" : null),
+      });
+      return method === "getMe" ? client.getMe() : client.loginGoogle("google-id-token");
+    };
+    await expect(request()).rejects.toMatchObject({ code: "VALIDATION" });
+    expect(fetcher).not.toHaveBeenCalled();
+  },
+);
+
 it("프레임 목록은 서버 커서를 유지하고 지원하는 검색 조건만 전송한다", async () => {
   const fetcher = vi
     .fn<typeof fetch>()

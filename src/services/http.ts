@@ -3,7 +3,7 @@ import type { CursorPage, CursorQuery, ResponseEnvelope } from "../types/http";
 import { ApiError } from "./error";
 
 export type HttpClientOptions = {
-  /** Include /api/v1. No request is sent until a client method is called. */
+  /** HTTPS URL including /api/v1. No request is sent until a client method is called. */
   baseUrl: string;
   getAccessToken?: () => string | null | undefined;
   fetch?: typeof globalThis.fetch;
@@ -34,7 +34,7 @@ export function createHttpClient(options: HttpClientOptions) {
     base = new URL(options.baseUrl, globalThis.location?.href);
     if (
       !options.baseUrl ||
-      !["http:", "https:"].includes(base.protocol) ||
+      base.protocol !== "https:" ||
       base.search ||
       base.hash ||
       base.username ||
@@ -42,7 +42,7 @@ export function createHttpClient(options: HttpClientOptions) {
     )
       throw new Error("Invalid API URL");
   } catch {
-    throw new ApiError("VALIDATION", "백엔드 API 주소를 확인해 주세요.");
+    throw new ApiError("VALIDATION", "HTTPS 백엔드 API 주소를 확인해 주세요.");
   }
   const baseUrl = base.href.replace(/\/+$/, "");
   const fetcher = options.fetch ?? globalThis.fetch;
