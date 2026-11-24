@@ -17,9 +17,8 @@ const submission: Submission = {
   challengeId: input.challengeId,
   title: input.title,
   privacy: input.privacy,
-  status: "pending_review",
+  status: "published",
   createdAt: "2026-11-17T00:00:00Z",
-  reward: 500,
 };
 
 describe("제출 요청 수명", () => {

@@ -132,7 +132,7 @@ test("원본을 자동 저장하고 제출 후에도 보관함에서 재생한�
   expect(originals).toHaveLength(1);
   expect(originals[0].bytes).toBeGreaterThan(0);
   await page.getByRole("button", { name: "챌린지 제출", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "제출이 접수됐어요" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "게시 기록을 저장했어요" })).toBeVisible();
   await expect.poll(async () => (await drafts(page))[0]?.submissionId).toBeTruthy();
   expect((await drafts(page))[0].bytes).toBe(originals[0].bytes);
   await page.getByRole("button", { name: "MY에서 제출 확인" }).click();

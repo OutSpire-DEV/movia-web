@@ -6,14 +6,14 @@ export type ApiErrorCode =
   | "VALIDATION"
   | "NOT_FOUND"
   | "CONFLICT"
+  | "FORBIDDEN"
+  | "PAYLOAD_TOO_LARGE"
+  | "RATE_LIMITED"
   | "ABORTED";
 export type RequestOptions = { signal?: AbortSignal };
 export type Page<T> = { items: T[]; nextCursor: string | null; total: number };
 export type ChallengeQuery = {
   query?: string;
-  country?: string;
-  genre?: string;
-  difficulty?: string;
   artist?: string;
   artists?: string[];
   sort?: "popular" | "latest";
@@ -28,7 +28,7 @@ export type ViewerState = {
   followedCreatorNames: string[];
   preferences: Preferences;
 };
-type SubmissionStatus = "pending_review" | "approved" | "rejected";
+type SubmissionStatus = "published";
 export type Submission = {
   viewCount?: number;
   likeCount?: number;
@@ -38,8 +38,6 @@ export type Submission = {
   privacy: "public" | "followers" | "private";
   status: SubmissionStatus;
   createdAt: string;
-  reward: number;
-  rejectionReason?: string;
 };
 export type SubmitVideoInput = {
   challengeId: string;

@@ -245,7 +245,7 @@ test("느린 목록 요청 중에는 로딩을 표시하고 응답 후 홈을 �
   await expect(page.getByRole("heading", { name: "Magnetic Move", exact: true })).toBeVisible();
 });
 
-test("촬영 초안을 저장하고 새로고침 뒤 재개하여 심사 중으로 제출한다", async ({ page }) => {
+test("촬영 초안을 저장하고 새로고침 뒤 재개하여 게시 기록으로 보관한다", async ({ page }) => {
   await page.goto("/");
   await enterApp(page);
   await page.getByRole("button", { name: "촬영", exact: true }).click();
@@ -267,6 +267,7 @@ test("촬영 초안을 저장하고 새로고침 뒤 재개하여 심사 중으�
     .click();
   await expect(page.getByRole("textbox", { name: "영상 제목" })).toHaveValue("서울 초안 테스트");
   await page.getByRole("button", { name: "챌린지 제출", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "제출이 접수됐어요" })).toBeVisible();
-  await expect(page.getByText(/승인.*지급/).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "게시 기록을 저장했어요" })).toBeVisible();
+  await expect(page.getByText(/게시 기록을 이 기기에 저장했어요/)).toBeVisible();
+  await expect(page.getByText("게시 완료", { exact: true })).toBeVisible();
 });

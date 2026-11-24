@@ -13,9 +13,8 @@ const submission: Submission = {
   challengeId: "magnetic",
   title: "영상",
   privacy: "private",
-  status: "pending_review",
+  status: "published",
   createdAt: "2026-11-17T00:00:00Z",
-  reward: 500,
 };
 
 describe("촬영 단계 전이", () => {

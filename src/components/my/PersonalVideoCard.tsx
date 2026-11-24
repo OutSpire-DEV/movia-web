@@ -5,8 +5,6 @@ import type { VideoDraft } from "../../features/capture";
 import { useObjectUrl } from "../../hooks/useObjectUrl";
 import type { Submission } from "../../types/api";
 
-const reviewLabels = { pending_review: "심사 중", approved: "승인 완료", rejected: "반려" };
-
 export function PersonalVideoCard({
   draft,
   submission,
@@ -50,7 +48,7 @@ export function PersonalVideoCard({
         )}
         <div className="my-video-info">
           <h4>{title}</h4>
-          {submission && <small>{reviewLabels[submission.status]}</small>}
+          {submission && <small>게시 완료</small>}
           {completed && (
             <div className="my-video-stats">
               <span>
@@ -85,17 +83,6 @@ export function PersonalVideoCard({
         )}
       </div>
       {completed && !draft && <p className="my-video-note">이 기기에 보관된 영상 파일이 없어요.</p>}
-      {submission?.rejectionReason && (
-        <p className="my-video-note">반려 사유 · {submission.rejectionReason}</p>
-      )}
-      {submission?.status === "approved" && (
-        <p className="my-video-note">승인 리워드 {submission.reward} MOVE</p>
-      )}
-      {submission?.status === "rejected" && draft && (
-        <button type="button" className="my-video-action" onClick={() => onEdit(draft)}>
-          새 제출로 편집
-        </button>
-      )}
       {playing && url && <LocalPlayer key={url} url={url} title={title} />}
     </article>
   );

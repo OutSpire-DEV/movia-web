@@ -38,7 +38,17 @@ async function publishChallenge() {
 }
 
 describe("크리에이터 챌린지 생성", () => {
-  it("수정은 기존 ID와 보상을 복원하고 새 챌린지를 만들지 않는다", async () => {
+  it("국가·난이도·보상 입력을 표시하지 않는다", async () => {
+    const user = userEvent.setup();
+    await startCreatorWizard(user);
+    expect(screen.queryByText("국가")).not.toBeInTheDocument();
+    expect(screen.queryByText("난이도")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    expect(screen.queryByRole("textbox", { name: "완료 보상" })).not.toBeInTheDocument();
+    expect(screen.queryByText("한정 배지")).not.toBeInTheDocument();
+  });
+
+  it("수정은 기존 ID와 제목을 복원하고 새 챌린지를 만들지 않는다", async () => {
     const original = await api.getChallenge("magnetic");
     const create = vi.spyOn(api, "createChallenge");
     const update = vi.spyOn(api, "updateChallenge");
@@ -53,14 +63,13 @@ describe("크리에이터 챌린지 생성", () => {
     await user.clear(title);
     await user.type(title, "Magnetic Revised");
     await user.click(screen.getByRole("button", { name: "다음 단계" }));
-    expect(screen.getByRole("textbox", { name: "완료 보상" })).toHaveValue(String(original.reward));
     await user.click(screen.getByRole("button", { name: "다음 단계" }));
     await user.click(screen.getByRole("button", { name: "변경 사항 저장" }));
     expect(await screen.findByRole("heading", { name: "챌린지를 수정했어요" })).toBeInTheDocument();
     expect(create).not.toHaveBeenCalled();
     expect(update).toHaveBeenCalledWith(
       original.id,
-      { title: "Magnetic Revised", reward: original.reward },
+      { title: "Magnetic Revised", reward: 0 },
       expect.anything(),
     );
     expect((await api.listChallenges()).total).toBe(5);
@@ -117,38 +126,6 @@ describe("크리에이터 챌린지 생성", () => {
     expect(screen.queryByRole("heading", { name: "챌린지가 공개됐어요" })).not.toBeInTheDocument();
   });
 
-  // Regression coverage for the previously lost wizard state.
-  it("[회귀] 입력한 완료 보상을 최종 미리보기에 반영한다", async () => {
-    const user = userEvent.setup();
-    await startCreatorWizard(user);
-    await user.click(screen.getByRole("button", { name: "다음 단계" }));
-
-    const rewardInput = screen.getByRole("textbox", { name: /완료 보상/ });
-    await user.clear(rewardInput);
-    await user.type(rewardInput, "1000");
-    expect(rewardInput).toHaveDisplayValue("1000");
-    await user.click(screen.getByRole("button", { name: "다음 단계" }));
-    expect(screen.getByText("3 / 3")).toBeInTheDocument();
-
-    expect(screen.getByText("1000 MOVE + Badge")).toBeInTheDocument();
-  });
-
-  it("[회귀] 미리보기에서 돌아와도 입력한 완료 보상을 유지한다", async () => {
-    const user = userEvent.setup();
-    await startCreatorWizard(user);
-    await user.click(screen.getByRole("button", { name: "다음 단계" }));
-
-    const rewardInput = screen.getByRole("textbox", { name: /완료 보상/ });
-    await user.clear(rewardInput);
-    await user.type(rewardInput, "1000");
-    expect(rewardInput).toHaveDisplayValue("1000");
-    await user.click(screen.getByRole("button", { name: "다음 단계" }));
-    expect(screen.getByText("3 / 3")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "뒤로" }));
-
-    expect(screen.getByRole("textbox", { name: /완료 보상/ })).toHaveDisplayValue("1000");
-  });
-
   it("[회귀] 공개 완료 후 상단 뒤로가기로 나가도 새 챌린지를 생성할 수 있다", async () => {
     const user = userEvent.setup();
     await startCreatorWizard(user);
@@ -161,27 +138,6 @@ describe("크리에이터 챌린지 생성", () => {
     expect(screen.getByRole("textbox", { name: "챌린지 제목" })).toBeInTheDocument();
     expect(screen.getByText("1 / 3")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "챌린지가 공개됐어요" })).not.toBeInTheDocument();
-  });
-
-  it("잘못된 보상에는 안내하고 숫자를 고치면 다음 단계로 진행한다", async () => {
-    const user = userEvent.setup();
-    await startCreatorWizard(user);
-    await user.click(screen.getByRole("button", { name: "다음 단계" }));
-    const rewardInput = screen.getByRole("textbox", { name: "완료 보상" });
-
-    for (const invalidReward of ["-1", "MOVE"]) {
-      await user.clear(rewardInput);
-      await user.type(rewardInput, invalidReward);
-      expect(screen.getByRole("alert")).toHaveTextContent("보상은 0 이상의 정수로 입력해 주세요.");
-      expect(rewardInput).toHaveAttribute("aria-invalid", "true");
-      expect(screen.getByRole("button", { name: "다음 단계" })).toBeDisabled();
-    }
-
-    await user.clear(rewardInput);
-    await user.type(rewardInput, "0");
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "다음 단계" }));
-    expect(screen.getByText("0 MOVE + Badge")).toBeInTheDocument();
   });
 
   it("게시 중 이전 단계로 돌아가면 취소한 게시 완료 응답을 무시한다", async () => {
@@ -200,7 +156,7 @@ describe("크리에이터 챌린지 생성", () => {
     vi.useRealTimers();
 
     expect(screen.queryByRole("heading", { name: "챌린지가 공개됐어요" })).not.toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "완료 보상" })).toBeInTheDocument();
+    expect(screen.getByText("공식 프레임")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "다음 단계" }));
     expect(screen.getByRole("button", { name: "챌린지 공개" })).toBeEnabled();
   });

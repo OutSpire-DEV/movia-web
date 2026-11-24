@@ -1,13 +1,10 @@
 import {
-  Award,
   BarChart3,
   CalendarDays,
   Check,
   ChevronDown,
-  Crown,
   Edit3,
   Eye,
-  Gift,
   Play,
   RefreshCw,
   Upload,
@@ -17,7 +14,6 @@ import {
   Video,
   Wallet,
   X,
-  Zap,
 } from "lucide-react";
 
 import { ChallengeWizard } from "../components/creator/ChallengeWizard";
@@ -143,8 +139,8 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
               <span>
                 <Wallet size={17} />
               </span>
-              <b>1.8M</b>
-              <small>보상 지급</small>
+              <b>미지원</b>
+              <small>리워드</small>
             </div>
           </div>
           <section className="analytics-card">
@@ -316,57 +312,9 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
         </section>
       )}
       {tab === "리워드" && (
-        <section className="creator-manage">
-          <div className="manage-title">
-            <div>
-              <p className="eyebrow">FAN REWARDS</p>
-              <h2>팬 보상 관리</h2>
-            </div>
-            <button type="button" onClick={() => notify("새 팬 보상 규칙을 추가했어요.")}>
-              <PlusIcon /> 보상 추가
-            </button>
-          </div>
-          <div className="reward-budget">
-            <span>
-              <Gift size={26} />
-            </span>
-            <div>
-              <small>이번 달 보상 예산</small>
-              <h2>
-                1,800,000 <b>MOVE</b>
-              </h2>
-              <i>
-                <em />
-              </i>
-              <p>72% 사용 · 700,000 MOVE 남음</p>
-            </div>
-          </div>
-          {["Magnetic Star 배지", "완주 마일리지", "TOP 100 스페셜 프레임"].map((item, index) => (
-            <div className="reward-rule" key={item}>
-              <span>
-                {index === 0 ? (
-                  <Award size={19} />
-                ) : index === 1 ? (
-                  <Zap size={19} />
-                ) : (
-                  <Crown size={19} />
-                )}
-              </span>
-              <div>
-                <b>{item}</b>
-                <small>
-                  {index === 0
-                    ? "284K명 지급"
-                    : index === 1
-                      ? "500 MOVE · 자동 지급"
-                      : "매주 월요일 지급"}
-                </small>
-              </div>
-              <button type="button" onClick={() => notify(`${item} 설정을 저장했어요.`)}>
-                <Edit3 size={14} />
-              </button>
-            </div>
-          ))}
+        <section className="empty-state">
+          <h2>리워드는 현재 지원하지 않아요</h2>
+          <p>제공 여부와 지급 기준이 정해지면 안내할게요.</p>
         </section>
       )}
       <button

@@ -31,8 +31,9 @@ describe("조회 실패의 화면 경계", () => {
     expect(frames).toHaveBeenCalledTimes(2);
   });
 
-  it("프레임 조회가 실패해도 홈·탐색·마일리지를 사용할 수 있다", async () => {
+  it("프레임 조회가 실패해도 홈·탐색·MY를 사용하고 미지원 지갑은 조회하지 않는다", async () => {
     vi.spyOn(api, "listFrames").mockRejectedValue(new ApiError("NETWORK", "프레임 조회 실패"));
+    const wallet = vi.spyOn(api, "getWallet");
     const user = await enterApp();
     expect(
       await screen.findByRole("heading", { level: 1, name: "추천 챌린지" }),
@@ -40,9 +41,8 @@ describe("조회 실패의 화면 경계", () => {
     await user.click(screen.getByRole("button", { name: "탐색" }));
     expect(await screen.findByRole("heading", { name: "Tokyo Drift Step" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "MY" }));
-    await user.click(screen.getByRole("button", { name: /마일리지/ }));
-    expect(await screen.findByRole("heading", { name: "마일리지" })).toBeInTheDocument();
-    expect(await screen.findByText("12,450")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /마일리지/ })).toBeDisabled();
+    expect(wallet).not.toHaveBeenCalled();
   });
 
   it("상세에서 크리에이터 조회만 다시 시도하고 이미 받은 챌린지 목록은 유지한다", async () => {

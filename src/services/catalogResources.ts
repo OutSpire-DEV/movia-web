@@ -7,9 +7,6 @@ function normalizeChallengeQuery(query: ChallengeQuery): ChallengeQuery {
   const selected = (value?: string) => (!value || value === "전체" ? undefined : value);
   return {
     query: query.query?.trim() || undefined,
-    country: selected(query.country),
-    genre: selected(query.genre),
-    difficulty: selected(query.difficulty),
     artist: selected(query.artist),
     artists: query.artists === undefined ? undefined : [...new Set(query.artists)].sort(),
     sort: query.sort ?? "popular",

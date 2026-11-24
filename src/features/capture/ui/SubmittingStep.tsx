@@ -12,7 +12,7 @@ export function SubmittingStep({ onCancel }: { onCancel: () => void }) {
       </div>
       <p className="eyebrow">UPLOADING YOUR MOVE</p>
       <h1>영상을 제출하고 있어요</h1>
-      <p>제출 접수가 완료되면 심사 상태를 안내할게요.</p>
+      <p>완료 후 MY에서 게시 기록을 확인할 수 있어요.</p>
       <div className="upload-progress">
         <i />
       </div>
