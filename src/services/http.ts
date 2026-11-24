@@ -17,6 +17,8 @@ type HttpRequest = RequestOptions & {
 };
 const object = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+const redirectStatuses = new Set([301, 302, 303, 307, 308]);
+const maxRedirects = 20;
 const statusCodes: Record<number, ApiErrorCode> = {
   400: "VALIDATION",
   401: "UNAUTHORIZED",
@@ -49,6 +51,8 @@ export function createHttpClient(options: HttpClientOptions) {
   const send = async <T>(path: string, config: HttpRequest = {}): Promise<ResponseEnvelope<T>> => {
     const { signal } = config;
     const aborted = () => new ApiError("ABORTED", "요청이 취소됐어요.");
+    const unsafeRedirect = () =>
+      new ApiError("NETWORK", "리디렉션 목적지를 안전하게 확인하지 못했어요.");
     if (signal?.aborted) throw aborted();
     const token = options.getAccessToken?.();
     if (config.authenticated && !token) throw new ApiError("UNAUTHORIZED", "로그인이 필요해요.");
@@ -60,15 +64,49 @@ export function createHttpClient(options: HttpClientOptions) {
     if (token) headers.set("Authorization", `Bearer ${token}`);
     if (config.body !== undefined) headers.set("Content-Type", "application/json");
     if (config.idempotencyKey) headers.set("Idempotency-Key", config.idempotencyKey);
+    let currentUrl = url;
+    let method = config.method ?? "GET";
+    let body: string | undefined;
     let response: Response;
     let payload: unknown;
     try {
-      response = await fetcher(url.href, {
-        method: config.method ?? "GET",
-        headers,
-        signal,
-        body: config.body === undefined ? undefined : JSON.stringify(config.body),
-      });
+      body = config.body === undefined ? undefined : JSON.stringify(config.body);
+      for (let redirects = 0; ; redirects++) {
+        if (signal?.aborted) throw aborted();
+        response = await fetcher(currentUrl.href, {
+          method,
+          headers: new Headers(headers),
+          signal,
+          body,
+          redirect: "manual",
+        });
+        if (signal?.aborted) throw aborted();
+        // Browser manual redirects hide Location. Never retry with automatic following.
+        if (response.type === "opaqueredirect" || response.redirected) throw unsafeRedirect();
+        if (!redirectStatuses.has(response.status)) break;
+        if (redirects === maxRedirects) throw unsafeRedirect();
+        const location = response.headers.get("Location");
+        if (!location) throw unsafeRedirect();
+        let target: URL;
+        try {
+          target = new URL(location, currentUrl);
+        } catch {
+          throw unsafeRedirect();
+        }
+        if (target.protocol !== "https:" || target.username || target.password)
+          throw unsafeRedirect();
+        if (
+          ((response.status === 301 || response.status === 302) && method === "POST") ||
+          (response.status === 303 && method !== "GET")
+        ) {
+          method = "GET";
+          body = undefined;
+          headers.delete("Content-Type");
+        }
+        if (target.origin !== currentUrl.origin) headers.delete("Authorization");
+        await response.body?.cancel();
+        currentUrl = target;
+      }
       try {
         payload = await response.json();
       } catch {
@@ -77,6 +115,7 @@ export function createHttpClient(options: HttpClientOptions) {
     } catch (error) {
       if (signal?.aborted || (error instanceof DOMException && error.name === "AbortError"))
         throw aborted();
+      if (error instanceof ApiError) throw error;
       throw new ApiError("NETWORK", "서버에 연결하지 못했어요. 다시 시도해 주세요.");
     }
     if (signal?.aborted) throw aborted();
