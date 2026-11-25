@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { IconButton } from "../../../components/IconButton";
+import { useLanguage } from "../../../i18n/language";
 import type { StudioMode } from "../../../types";
 import {
   compositionLayout,
@@ -41,6 +42,7 @@ export function StudioStep({
   switchCamera,
   feedback,
 }: StudioStepProps) {
+  const { t } = useLanguage();
   const busy = recording || countdown !== null || cameraConnecting || reference.priming;
   const layout = compositionLayout[mode];
   const frameReady =
@@ -81,23 +83,23 @@ export function StudioStep({
               onError={reference.reportVideoError}
             />
             <span>
-              {challenge.artist} · {reference.videoIsDemo ? "STEP DEMO" : "FRAME"}
+              {challenge.artist} · {reference.videoIsDemo ? t("STEP DEMO") : t("FRAME")}
             </span>
           </div>
         )}
       </div>
       <div className="studio-top">
-        <IconButton label="닫기" onClick={cancelCapture}>
+        <IconButton label={t("닫기")} onClick={cancelCapture}>
           <X size={22} />
         </IconButton>
         <div className={`record-status ${recording ? "active" : ""}`}>
           <i />
-          {recording ? `REC ${formatTime(elapsed)}` : "READY"}
+          {recording ? `REC ${formatTime(elapsed)}` : t("READY")}
         </div>
         <button
           type="button"
           className="icon-button"
-          aria-label={reference.muted ? "음악 켜기" : "음악 끄기"}
+          aria-label={reference.muted ? t("음악 켜기") : t("음악 끄기")}
           disabled={busy || (!reference.videoUrl && !reference.audioUrl)}
           onClick={reference.toggleMuted}
         >
@@ -117,13 +119,19 @@ export function StudioStep({
         <div>
           <span>
             {reference.videoSource === "frame"
-              ? `${reference.videoIsDemo ? "스텝 데모" : "선택한"} 프레임 · 촬영 시작에 맞춰 재생`
+              ? t(
+                  "{0} 프레임 · 촬영 시작에 맞춰 재생",
+                  reference.videoIsDemo ? t("스텝 데모") : t("선택한"),
+                )
               : reference.videoUrl || reference.audioUrl
-                ? "선택한 가이드·음악과 함께 촬영"
-                : "마이크 소리와 카메라 원본을 녹화해요"}
+                ? t("선택한 가이드·음악과 함께 촬영")
+                : t("마이크 소리와 카메라 원본을 녹화해요")}
           </span>
         </div>
-        <small>{MAX_RECORDING_SECONDS}초 제한</small>
+        <small>
+          {MAX_RECORDING_SECONDS}
+          {t("초 제한")}
+        </small>
       </div>
       <div className="mode-switcher">
         {(["duo", "overlay", "solo"] as StudioMode[]).map((item) => (
@@ -150,15 +158,15 @@ export function StudioStep({
           className="studio-side"
           onClick={reference.toggle}
           disabled={busy || (!reference.videoUrl && !reference.audioUrl)}
-          aria-label={reference.playing ? "가이드 일시정지" : "가이드 재생"}
+          aria-label={reference.playing ? t("가이드 일시정지") : t("가이드 재생")}
         >
           {reference.playing ? <Pause size={21} /> : <Play size={21} />}
-          <small>가이드</small>
+          <small>{t("가이드")}</small>
         </button>
         <button
           type="button"
           className={`record-button ${recording ? "recording" : ""}`}
-          aria-label={recording ? "녹화 종료" : "녹화 시작"}
+          aria-label={recording ? t("녹화 종료") : t("녹화 시작")}
           onClick={() => (recording ? stopRecording() : onStartRecording())}
           disabled={
             !recording &&
@@ -169,19 +177,19 @@ export function StudioStep({
         </button>
         <button type="button" className="studio-side" onClick={switchCamera} disabled={busy}>
           <RefreshCw size={22} />
-          <small>전환</small>
+          <small>{t("전환")}</small>
         </button>
       </div>
       {!recording && countdown === null && (
         <p className="studio-hint">
-          최대 60초 · 종료 후 자동 보관 · 저장 영상은 좌우 반전되지 않아요
+          {t("최대 60초 · 종료 후 자동 보관 · 저장 영상은 좌우 반전되지 않아요")}
         </p>
       )}
-      {feedback && <output className="studio-feedback">{feedback}</output>}
+      {feedback && <output className="studio-feedback">{t(feedback)}</output>}
       {countdown !== null && (
         <div className="countdown-overlay">
           <div key={countdown}>{countdown === 0 ? "GO" : countdown}</div>
-          <p>촬영을 준비하세요</p>
+          <p>{t("촬영을 준비하세요")}</p>
         </div>
       )}
     </div>

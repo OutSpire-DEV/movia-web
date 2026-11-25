@@ -14,6 +14,7 @@ import { useState } from "react";
 import { IconButton } from "../components/IconButton";
 import { RequestState } from "../components/RequestState";
 import { useCreators, useFrames } from "../hooks/useCatalogQueries";
+import { useLanguage } from "../i18n/language";
 import { useViewer } from "../state/ViewerProvider";
 import type { Challenge, Creator } from "../types";
 
@@ -28,6 +29,7 @@ export function ChallengeDetail({
   onProfile: (creator: Creator) => void;
   onCapture: () => void;
 }) {
+  const { t } = useLanguage();
   const { likedChallengeIds, savedChallengeIds, toggleLike, toggleSaved } = useViewer();
   const liked = likedChallengeIds.includes(challenge.id);
   const saved = savedChallengeIds.includes(challenge.id);
@@ -40,19 +42,22 @@ export function ChallengeDetail({
   return (
     <main className="detail-page">
       <div className="detail-video">
-        <img src={challenge.image} alt={`${challenge.artist} ${challenge.title} 공식 영상`} />
+        <img
+          src={challenge.image}
+          alt={t("{0} {1} 공식 영상", challenge.artist, challenge.title)}
+        />
         <div className="detail-shade" />
         <div className="detail-header">
-          <IconButton label="뒤로" onClick={onBack}>
+          <IconButton label={t("뒤로")} onClick={onBack}>
             <ArrowLeft size={23} />
           </IconButton>
           <div>
-            <IconButton label="공유">
+            <IconButton label={t("공유")}>
               <Share2 size={21} />
             </IconButton>
             <button
               type="button"
-              aria-label="좋아요"
+              aria-label={t("좋아요")}
               aria-pressed={liked}
               onClick={() => void toggleLike(challenge.id)}
               className={`icon-button ${liked ? "liked" : ""}`}
@@ -64,7 +69,7 @@ export function ChallengeDetail({
         <button
           type="button"
           className="detail-play"
-          aria-label={videoPlaying ? "영상 일시정지" : "영상 재생"}
+          aria-label={videoPlaying ? t("영상 일시정지") : t("영상 재생")}
           onClick={() => setVideoPlaying(!videoPlaying)}
         >
           {videoPlaying ? <Pause size={26} /> : <Play size={26} fill="white" />}
@@ -81,7 +86,7 @@ export function ChallengeDetail({
         <div className="grabber" />
         <div className="detail-labels">
           <span>{challenge.tag}</span>
-          <span className="hot">HOT</span>
+          <span className="hot">{t("HOT")}</span>
         </div>
         <h1>{challenge.title}</h1>
         <RequestState
@@ -106,32 +111,35 @@ export function ChallengeDetail({
         <div className="detail-numbers">
           <span>
             <b>{challenge.views}</b>
-            <small>재생</small>
+            <small>{t("재생")}</small>
           </span>
           <span>
             <b>284K</b>
-            <small>참여</small>
+            <small>{t("참여")}</small>
           </span>
           <span>
             <b>96%</b>
-            <small>좋아요</small>
+            <small>{t("좋아요")}</small>
           </span>
         </div>
         <div className="detail-section">
-          <h2>안무 포인트</h2>
+          <h2>{t("안무 포인트")}</h2>
           <p>
-            {challenge.title}의 리듬에 맞춰 기본 스텝부터 연습해 보세요.
-            {challenge.artist}의 가이드를 참고하고 마지막 포즈에서 시선을 카메라에 고정하세요.
+            {t(
+              "{0}의 리듬에 맞춰 기본 스텝부터 연습해 보세요. {1}의 가이드를 참고하고 마지막 포즈에서 시선을 카메라에 고정하세요.",
+              challenge.title,
+              challenge.artist,
+            )}
           </p>
           <div className="step-chips">
             <span>
-              <b>01</b> Bounce
+              <b>01</b> {t("Bounce")}
             </span>
             <span>
-              <b>02</b> Turn
+              <b>02</b> {t("Turn")}
             </span>
             <span>
-              <b>03</b> Pose
+              <b>03</b> {t("Pose")}
             </span>
           </div>
         </div>
@@ -140,8 +148,8 @@ export function ChallengeDetail({
         )}
         <div className="participant-row">
           <div>
-            <h2>참여 중인 MOVEr</h2>
-            <p>지금 1,248명이 도전 중이에요</p>
+            <h2>{t("참여 중인 MOVEr")}</h2>
+            <p>{t("지금 1,248명이 도전 중이에요")}</p>
           </div>
           <div className="avatars">
             {creators.slice(1).map((c) => (
@@ -157,13 +165,14 @@ export function ChallengeDetail({
           type="button"
           className={`save-button ${saved ? "saved" : ""}`}
           onClick={() => void toggleSaved(challenge.id)}
-          aria-label="저장"
+          aria-label={t("저장")}
           aria-pressed={saved}
         >
           <Star size={22} fill={saved ? "currentColor" : "none"} />
         </button>
         <button type="button" className="primary-cta" onClick={onCapture} disabled={!frames.length}>
-          <Camera size={21} /> {frames.length ? "공식 프레임으로 촬영" : "촬영 프레임 준비 중"}
+          <Camera size={21} />{" "}
+          {frames.length ? t("공식 프레임으로 촬영") : t("촬영 프레임 준비 중")}
         </button>
       </div>
     </main>

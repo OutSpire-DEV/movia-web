@@ -1,11 +1,13 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach, beforeEach, vi } from "vitest";
+import { afterEach, beforeEach, expect, vi } from "vitest";
 
 import { resetMock } from "../services/mock";
 
 beforeEach(() => {
   localStorage.clear();
+  if (expect.getState().testPath?.endsWith(".tsx"))
+    localStorage.setItem("movia.language.v1", "한국어");
   resetMock();
   window.history.replaceState(null, "", "/");
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});

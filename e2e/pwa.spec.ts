@@ -2,6 +2,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 import { expect, type Page, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("movia.language.v1"))
+      localStorage.setItem("movia.language.v1", "한국어");
+  });
+});
+
 async function enterAppFromLogin(page: Page) {
   await page.getByRole("button", { name: /Google로 계속하기/ }).click();
   await page.getByRole("button", { name: "MOVIA 시작하기" }).click();

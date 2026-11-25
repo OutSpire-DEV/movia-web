@@ -1,5 +1,6 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 
+import { useLanguage } from "../../../i18n/language";
 import { createRecorder, MAX_RECORDING_BYTES, MAX_RECORDING_SECONDS } from "../media/recording";
 import type { RecordedVideo } from "../model/types";
 
@@ -16,6 +17,7 @@ export function useRecorder(
   onError: (message: string) => void,
   { maxSeconds = MAX_RECORDING_SECONDS, maxBytes = MAX_RECORDING_BYTES, onStarted }: Options = {},
 ) {
+  const { t } = useLanguage();
   const [state, setState] = useState<RecorderState>({ status: "idle" });
   const stateRef = useRef(state);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -160,11 +162,11 @@ export function useRecorder(
     const timer = window.setInterval(() => {
       if (stateRef.current.status !== "recording") return;
       const elapsed = (performance.now() - startedAt.current) / 1000;
-      if (elapsed >= maxSeconds) stop(`${maxSeconds}초 촬영을 마쳤어요. 원본을 보관합니다.`);
+      if (elapsed >= maxSeconds) stop(t("{0}초 촬영을 마쳤어요. 원본을 보관합니다.", maxSeconds));
       else transition({ status: "recording", elapsed: Math.floor(elapsed) });
     }, 250);
     return () => window.clearInterval(timer);
-  }, [maxSeconds, state.status, stop, transition]);
+  }, [maxSeconds, state.status, stop, transition, t]);
 
   useEffect(() => {
     const interrupt = () => {

@@ -2,6 +2,7 @@ import { Check, ChevronRight, Eye, Sparkles, Trophy, X } from "lucide-react";
 
 import { Header } from "../../../components/Header";
 import { IconButton } from "../../../components/IconButton";
+import { useLanguage } from "../../../i18n/language";
 import type { CompleteStepProps } from "../model/contracts";
 
 export function CompleteStep({
@@ -13,6 +14,7 @@ export function CompleteStep({
   feedback,
   nextChallenges,
 }: CompleteStepProps) {
+  const { t } = useLanguage();
   return (
     <div className="capture-flow complete-screen">
       <div className="confetti" aria-hidden="true">
@@ -31,7 +33,7 @@ export function CompleteStep({
       </div>
       <Header
         right={
-          <IconButton label="닫기" onClick={onClose}>
+          <IconButton label={t("닫기")} onClick={onClose}>
             <X size={21} />
           </IconButton>
         }
@@ -45,23 +47,25 @@ export function CompleteStep({
             <Sparkles size={15} />
           </span>
         </div>
-        <p className="eyebrow">POST SAVED</p>
-        <h1>게시 기록을 저장했어요</h1>
+        <p className="eyebrow">{t("POST SAVED")}</p>
+        <h1>{t("게시 기록을 저장했어요")}</h1>
         <p>
-          {challenge.title}의 게시 기록을 이 기기에 저장했어요.
+          {t("{0}의 게시 기록을 이 기기에 저장했어요.", challenge.title)}
           <br />
-          촬영 원본도 계속 보관됩니다. 서버 업로드는 연결 전이에요.
+          {t("촬영 원본도 계속 보관됩니다. 서버 업로드는 연결 전이에요.")}
         </p>
       </section>
       {feedback && (
-        <output className="mx-5 my-3 block text-sm text-[var(--text-secondary)]">{feedback}</output>
+        <output className="mx-5 my-3 block text-sm text-[var(--text-secondary)]">
+          {t(feedback)}
+        </output>
       )}
       <div className="reward-result">
         <div>
           <Check size={21} />
           <span>
-            <small>게시 상태</small>
-            <b>게시 완료</b>
+            <small>{t("게시 상태")}</small>
+            <b>{t("게시 완료")}</b>
           </span>
         </div>
       </div>
@@ -72,14 +76,14 @@ export function CompleteStep({
           <img src={selectedFrame.image} alt="" />
         )}
         <div>
-          <span>내 챌린지 보기</span>
+          <span>{t("내 챌린지 보기")}</span>
           <Eye size={17} />
         </div>
       </section>
       <section className="next-challenges">
         <div>
-          <p className="eyebrow">KEEP MOVING</p>
-          <h2>다음 챌린지도 도전해보세요</h2>
+          <p className="eyebrow">{t("KEEP MOVING")}</p>
+          <h2>{t("다음 챌린지도 도전해보세요")}</h2>
         </div>
         <div>
           {nextChallenges.map((nextChallenge) => (
@@ -106,10 +110,10 @@ export function CompleteStep({
           className="primary-cta"
           onClick={() => onCompleteAction({ type: "viewMySubmissions" })}
         >
-          MY에서 제출 확인 <ChevronRight size={18} />
+          {t("MY에서 제출 확인")} <ChevronRight size={18} />
         </button>
         <button type="button" onClick={() => onCompleteAction({ type: "goHome" })}>
-          홈으로 돌아가기
+          {t("홈으로 돌아가기")}
         </button>
       </div>
     </div>

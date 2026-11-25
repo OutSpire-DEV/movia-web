@@ -1,15 +1,17 @@
 import { Check, Moon, Sun } from "lucide-react";
 
+import { useLanguage } from "../i18n/language";
 import { useTheme } from "../state/ThemeProvider";
 
 export function ThemePicker() {
+  const { t } = useLanguage();
   const { theme, setTheme } = useTheme();
 
   return (
     <fieldset className="theme-picker" aria-describedby="theme-description">
-      <legend>화면 테마</legend>
+      <legend>{t("화면 테마")}</legend>
       <p id="theme-description" className="settings-description">
-        선택한 테마는 바로 적용되고 이 기기에 저장돼요.
+        {t("선택한 테마는 바로 적용되고 이 기기에 저장돼요.")}
       </p>
       <div className="theme-options">
         {(["light", "dark"] as const).map((value) => (
@@ -31,7 +33,7 @@ export function ThemePicker() {
               </span>
               <span className="theme-option-label">
                 {value === "light" ? <Sun size={16} /> : <Moon size={16} />}
-                <span>{value === "light" ? "라이트 모드" : "다크 모드"}</span>
+                <span>{value === "light" ? t("라이트 모드") : t("다크 모드")}</span>
                 <Check size={15} className="theme-check" aria-hidden="true" />
               </span>
             </span>

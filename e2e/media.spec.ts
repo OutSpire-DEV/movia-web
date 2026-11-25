@@ -1,5 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("movia.language.v1"))
+      localStorage.setItem("movia.language.v1", "한국어");
+  });
+});
+
 async function openStudio(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "건너뛰기" }).click();

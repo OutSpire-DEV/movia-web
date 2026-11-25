@@ -1,5 +1,6 @@
 import { Camera, Compass, Home as HomeIcon, Trophy, UserRound } from "lucide-react";
 
+import { useLanguage } from "../i18n/language";
 import type { Screen } from "../types";
 
 export function BottomNav({
@@ -13,6 +14,7 @@ export function BottomNav({
   onCapture: () => void;
   captureDisabled?: boolean;
 }) {
+  const { t } = useLanguage();
   const tabs = [
     { id: "home" as Screen, label: "홈", icon: HomeIcon },
     { id: "explore" as Screen, label: "탐색", icon: Compass },
@@ -34,7 +36,7 @@ export function BottomNav({
             <span>
               <Icon size={25} />
             </span>
-            <small>{label}</small>
+            <small>{t(label)}</small>
           </button>
         ) : (
           <button
@@ -44,7 +46,7 @@ export function BottomNav({
             onClick={() => onNav(id)}
           >
             <Icon size={22} strokeWidth={active === id ? 2.5 : 1.8} />
-            <small>{label}</small>
+            <small>{t(label)}</small>
           </button>
         ),
       )}

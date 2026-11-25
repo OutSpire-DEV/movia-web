@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { useLanguage } from "../i18n/language";
 import { IconButton } from "./IconButton";
 import { Logo } from "./Logo";
 
@@ -13,11 +14,12 @@ export function Header({
   back?: () => void;
   right?: ReactNode;
 }) {
+  const { t } = useLanguage();
   return (
     <header className="app-header">
       <div>
         {back ? (
-          <IconButton label="뒤로" onClick={back}>
+          <IconButton label={t("뒤로")} onClick={back}>
             <ArrowLeft size={22} />
           </IconButton>
         ) : (

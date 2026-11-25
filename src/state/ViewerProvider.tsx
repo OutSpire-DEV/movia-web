@@ -8,11 +8,19 @@ import {
   useState,
 } from "react";
 
+import {
+  isLanguage,
+  LanguageContext,
+  languageKey,
+  languages,
+  storedLanguage,
+  translator,
+} from "../i18n/language";
 import { api as defaultApi } from "../services/api";
 import type { ApiClient, Preferences, ViewerState } from "../types/api";
 
 export const VIEWER_CACHE_KEY = "movia.viewer.cache.v1";
-const defaultPreferences: Preferences = { country: "대한민국", language: "한국어" };
+const defaultPreferences: Preferences = { country: "대한민국", language: "English" };
 
 function normalizeViewer(value: unknown): ViewerState {
   const source = value && typeof value === "object" ? (value as Partial<ViewerState>) : {};
@@ -30,10 +38,9 @@ function normalizeViewer(value: unknown): ViewerState {
         typeof source.preferences?.country === "string"
           ? source.preferences.country
           : defaultPreferences.country,
-      language:
-        typeof source.preferences?.language === "string"
-          ? source.preferences.language
-          : defaultPreferences.language,
+      language: isLanguage(source.preferences?.language)
+        ? source.preferences.language
+        : defaultPreferences.language,
     },
   };
 }
@@ -84,7 +91,18 @@ export function ViewerProvider({
   api?: ApiClient;
 }) {
   const [initialCache] = useState(loadCachedViewer);
-  const [state, setState] = useState(initialCache.viewer);
+  const [state, setState] = useState(() => ({
+    ...initialCache.viewer,
+    preferences: {
+      ...initialCache.viewer.preferences,
+      language: storedLanguage() ?? initialCache.viewer.preferences.language,
+    },
+  }));
+  const language = isLanguage(state.preferences.language) ? state.preferences.language : "English";
+  const t = translator(language);
+  useEffect(() => {
+    document.documentElement.lang = languages[language];
+  }, [language]);
   const [initialized, setInitialized] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(
@@ -119,7 +137,9 @@ export function ViewerProvider({
       .then((loaded) => {
         if (!mountedRef.current || controller.signal.aborted) return false;
         if (revision === revisionRef.current && !dirtyRef.current) {
-          publishState(normalizeViewer(loaded));
+          const next = normalizeViewer(loaded);
+          next.preferences.language = stateRef.current.preferences.language;
+          publishState(next);
           failureModeRef.current = null;
           setError(null);
         }
@@ -173,7 +193,9 @@ export function ViewerProvider({
               !controller.signal.aborted &&
               revision === revisionRef.current
             ) {
-              publishState(normalizeViewer(saved));
+              const nextState = normalizeViewer(saved);
+              nextState.preferences.language = next.preferences.language;
+              publishState(nextState);
               failureModeRef.current = null;
               setError(null);
             }
@@ -218,37 +240,48 @@ export function ViewerProvider({
       : save(stateRef.current);
 
   return (
-    <ViewerContext.Provider
-      value={{
-        ...state,
-        initialized,
-        pending,
-        error,
-        toggleLike: (id) => toggle("likedChallengeIds", id),
-        toggleSaved: (id) => toggle("savedChallengeIds", id),
-        toggleFollow: (name) => toggle("followedCreatorNames", name),
-        updatePreferences: (preferences) => save({ ...stateRef.current, preferences }),
-      }}
-    >
-      {error && (
-        <aside
-          className="mx-auto max-w-[430px] border-b border-rose-400/40 bg-rose-950 px-4 py-3 text-sm text-white"
-          role="alert"
-        >
-          <p>{error}</p>
-          <p className="mt-1">이 기기의 변경 사항을 아직 동기화하지 못했어요.</p>
-          <button
-            type="button"
-            className="mt-2 rounded-lg border px-3 py-2"
-            onClick={() => void retry()}
-            disabled={pending}
+    <LanguageContext.Provider value={language}>
+      <ViewerContext.Provider
+        value={{
+          ...state,
+          initialized,
+          pending,
+          error,
+          toggleLike: (id) => toggle("likedChallengeIds", id),
+          toggleSaved: (id) => toggle("savedChallengeIds", id),
+          toggleFollow: (name) => toggle("followedCreatorNames", name),
+          updatePreferences: (preferences) => {
+            if (isLanguage(preferences.language)) {
+              try {
+                localStorage.setItem(languageKey, preferences.language);
+              } catch {
+                // The current session still uses the selected language when storage is blocked.
+              }
+            }
+            return save({ ...stateRef.current, preferences });
+          },
+        }}
+      >
+        {error && (
+          <aside
+            className="mx-auto max-w-[430px] border-b border-rose-400/40 bg-rose-950 px-4 py-3 text-sm text-white"
+            role="alert"
           >
-            내 활동 다시 동기화
-          </button>
-        </aside>
-      )}
-      {children}
-    </ViewerContext.Provider>
+            <p>{t(error)}</p>
+            <p className="mt-1">{t("이 기기의 변경 사항을 아직 동기화하지 못했어요.")}</p>
+            <button
+              type="button"
+              className="mt-2 rounded-lg border px-3 py-2"
+              onClick={() => void retry()}
+              disabled={pending}
+            >
+              {t("내 활동 다시 동기화")}
+            </button>
+          </aside>
+        )}
+        {children}
+      </ViewerContext.Provider>
+    </LanguageContext.Provider>
   );
 }
 

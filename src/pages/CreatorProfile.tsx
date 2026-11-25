@@ -5,6 +5,7 @@ import { Header } from "../components/Header";
 import { IconButton } from "../components/IconButton";
 import { RequestState } from "../components/RequestState";
 import { useChallengeFeed } from "../hooks/useCatalogQueries";
+import { useLanguage } from "../i18n/language";
 import { useViewer } from "../state/ViewerProvider";
 import type { Challenge, Creator } from "../types";
 
@@ -17,6 +18,7 @@ export function CreatorProfile({
   onBack: () => void;
   onOpenDetail: (challenge: Challenge) => void;
 }) {
+  const { t } = useLanguage();
   const { followedCreatorNames, toggleFollow } = useViewer();
   const following = followedCreatorNames.includes(creator.name);
   const resource = useChallengeFeed({ artist: creator.name });
@@ -28,7 +30,7 @@ export function CreatorProfile({
       <Header
         back={onBack}
         right={
-          <IconButton label="공유">
+          <IconButton label={t("공유")}>
             <Share2 size={21} />
           </IconButton>
         }
@@ -47,22 +49,22 @@ export function CreatorProfile({
         </h1>
         <p>{creator.handle}</p>
         <p className="profile-bio">
-          Choreographer · Dancer
+          {t("Choreographer · Dancer")}
           <br />
-          {creator.name}와 함께 움직여보세요.
+          {t("{0}와 함께 움직여보세요.", creator.name)}
         </p>
         <div className="profile-stats">
           <span>
             <b>{creator.followers}</b>
-            <small>팔로워</small>
+            <small>{t("팔로워")}</small>
           </span>
           <span>
             <b>{creatorChallenges.length}</b>
-            <small>챌린지</small>
+            <small>{t("챌린지")}</small>
           </span>
           <span>
             <b>{featured?.views ?? "0"}</b>
-            <small>챌린지 재생</small>
+            <small>{t("챌린지 재생")}</small>
           </span>
         </div>
         <div className="profile-actions">
@@ -74,13 +76,13 @@ export function CreatorProfile({
           >
             {following ? (
               <>
-                <Check size={17} /> 팔로잉
+                <Check size={17} /> {t("팔로잉")}
               </>
             ) : (
-              "팔로우"
+              t("팔로우")
             )}
           </button>
-          <IconButton label="메시지">
+          <IconButton label={t("메시지")}>
             <MessageCircle size={20} />
           </IconButton>
         </div>
@@ -91,36 +93,38 @@ export function CreatorProfile({
           className={tab === "공식 프레임" ? "active" : ""}
           onClick={() => setTab("공식 프레임")}
         >
-          <Sparkles size={17} /> 공식 프레임
+          <Sparkles size={17} /> {t("공식 프레임")}
         </button>
         <button
           type="button"
           className={tab === "챌린지" ? "active" : ""}
           onClick={() => setTab("챌린지")}
         >
-          <Trophy size={17} /> 챌린지
+          <Trophy size={17} /> {t("챌린지")}
         </button>
       </div>
       <RequestState loading={resource.loading} error={resource.error} onRetry={resource.reload} />
       {!resource.loading && !resource.error && !featured && (
         <div className="request-state">
-          <p>아직 등록한 챌린지가 없어요.</p>
+          <p>{t("아직 등록한 챌린지가 없어요.")}</p>
         </div>
       )}
       {tab === "공식 프레임" && featured && (
         <section className="official-feature">
-          <img src={featured.image} alt={`${creator.name} 공식 프레임`} />
+          <img src={featured.image} alt={t("{0} 공식 프레임", creator.name)} />
           <div className="official-overlay" />
           <span className="official-badge">
-            <Sparkles size={13} /> OFFICIAL
+            <Sparkles size={13} /> {t("OFFICIAL")}
           </span>
           <div className="official-description">
-            <h2>{featured.title} Duo Frame</h2>
-            <p>나란히 서서 {creator.name}와 함께 춤춰요</p>
+            <h2>
+              {featured.title} {t("Duo Frame")}
+            </h2>
+            <p>{t("나란히 서서 {0}와 함께 춤춰요", creator.name)}</p>
           </div>
           <button type="button" className="official-action" onClick={() => onOpenDetail(featured)}>
             <span>
-              <Camera size={16} aria-hidden="true" /> 프레임 사용
+              <Camera size={16} aria-hidden="true" /> {t("프레임 사용")}
             </span>
           </button>
         </section>
@@ -144,7 +148,7 @@ export function CreatorProfile({
           disabled={resource.loading}
           onClick={resource.loadMore}
         >
-          챌린지 더 보기
+          {t("챌린지 더 보기")}
         </button>
       )}
     </main>

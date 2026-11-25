@@ -10,6 +10,7 @@ import {
 
 import { useCatalogActions } from "../../../hooks/useCatalogQueries";
 import { useObjectUrl } from "../../../hooks/useObjectUrl";
+import { useLanguage } from "../../../i18n/language";
 import type { Challenge, StudioFrame, StudioMode } from "../../../types";
 import { downloadVideo, shareVideoFile } from "../media/videoFiles";
 import { frameMode } from "../model/frames";
@@ -29,6 +30,7 @@ export function useCaptureFlow(
   initialFrame: StudioFrame,
   draft?: VideoDraft,
 ) {
+  const { t } = useLanguage();
   const [state, dispatch] = useReducer(captureReducer, draft, initialCaptureState);
   const [selectedFrame, setSelectedFrame] = useState(initialFrame);
   const [requestedMode, setMode] = useState<StudioMode>(draft?.mode ?? frameMode(initialFrame));
@@ -264,7 +266,9 @@ export function useCaptureFlow(
     if (
       !saved &&
       !window.confirm(
-        "자동 보관에 실패했어요. 원본을 파일로 저장하지 않았다면 잃을 수 있습니다. 그래도 재촬영할까요?",
+        t(
+          "자동 보관에 실패했어요. 원본을 파일로 저장하지 않았다면 잃을 수 있습니다. 그래도 재촬영할까요?",
+        ),
       )
     )
       return;
@@ -369,7 +373,9 @@ export function useCaptureFlow(
         if (
           saved ||
           window.confirm(
-            "초안을 보관하지 못했어요. 원본을 파일로 저장하지 않았다면 잃을 수 있습니다. 편집 화면을 닫을까요?",
+            t(
+              "초안을 보관하지 못했어요. 원본을 파일로 저장하지 않았다면 잃을 수 있습니다. 편집 화면을 닫을까요?",
+            ),
           )
         )
           onClose();

@@ -5,6 +5,7 @@ import { CreatorList } from "../components/explore/CreatorList";
 import { TrendList } from "../components/explore/TrendList";
 import { Header } from "../components/Header";
 import { useExplore } from "../hooks/useExplore";
+import { useLanguage } from "../i18n/language";
 import type { Challenge, Creator, ExploreMode } from "../types";
 
 export function Explore({
@@ -20,6 +21,7 @@ export function Explore({
   onOpenDetail: (challenge: Challenge) => void;
   onJoin: (challenge: Challenge) => void;
 }) {
+  const { t } = useLanguage();
   const showCreators = mode === "creators";
   const [creatorQuery, setCreatorQuery] = useState("");
   const { query, setQuery, sort, setSort, trendQuery } = useExplore();
@@ -28,27 +30,27 @@ export function Explore({
   const searchLabel = showCreators ? "크리에이터 검색" : "챌린지, 크리에이터, 음악 검색";
   return (
     <main className="app-page explore-page">
-      <Header title="탐색" />
+      <Header title={t("탐색")} />
       <div className="search-box">
         <Search size={20} />
         <input
-          aria-label={searchLabel}
+          aria-label={t(searchLabel)}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder={searchLabel}
+          placeholder={t(searchLabel)}
         />
         {search && (
-          <button type="button" aria-label="검색어 지우기" onClick={() => setSearch("")}>
+          <button type="button" aria-label={t("검색어 지우기")} onClick={() => setSearch("")}>
             <X size={16} />
           </button>
         )}
       </div>
-      <fieldset className="explore-modes min-w-0" aria-label="탐색 방식">
+      <fieldset className="explore-modes min-w-0" aria-label={t("탐색 방식")}>
         <button type="button" aria-pressed={showCreators} onClick={() => onModeChange("creators")}>
-          <Users size={17} aria-hidden="true" /> 크리에이터
+          <Users size={17} aria-hidden="true" /> {t("크리에이터")}
         </button>
         <button type="button" aria-pressed={!showCreators} onClick={() => onModeChange("trends")}>
-          <TrendingUp size={17} aria-hidden="true" /> 실시간 트렌드
+          <TrendingUp size={17} aria-hidden="true" /> {t("실시간 트렌드")}
         </button>
       </fieldset>
       {showCreators ? (
