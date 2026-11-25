@@ -16,7 +16,7 @@ concurrency:
 env:
   # Keep these versions aligned with .mise.toml.
   NODE_VERSION: "22"
-  PNPM_VERSION: "10.34.3"
+  PNPM_VERSION: "11.5.1"
 
 jobs:
   checks:
