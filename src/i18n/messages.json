@@ -1,0 +1,2122 @@
+{
+  "홈": {
+    "en": "Home",
+    "ja": "ホーム"
+  },
+  "탐색": {
+    "en": "Explore",
+    "ja": "見つける"
+  },
+  "촬영": {
+    "en": "Record",
+    "ja": "撮影"
+  },
+  "챌린지": {
+    "en": "Challenges",
+    "ja": "チャレンジ"
+  },
+  "· 팔로워": {
+    "en": "· Followers",
+    "ja": "· フォロワー"
+  },
+  "뒤로": {
+    "en": "Back",
+    "ja": "戻る"
+  },
+  "앱 설치": {
+    "en": "Install app",
+    "ja": "アプリをインストール"
+  },
+  "홈 화면에서 바로 MOVIA": {
+    "en": "MOVIA on your home screen",
+    "ja": "ホーム画面からMOVIAへ"
+  },
+  "앱으로 설치하고 더 편하게 시작하세요.": {
+    "en": "Install MOVIA for quicker access.",
+    "ja": "インストールしてすぐに始めましょう。"
+  },
+  "설치된 MOVIA 앱을 사용 중이에요.": {
+    "en": "You're using the installed MOVIA app.",
+    "ja": "インストール済みのMOVIAを使用中です。"
+  },
+  "설치 중…": {
+    "en": "Installing…",
+    "ja": "インストール中…"
+  },
+  "MOVIA 앱 설치": {
+    "en": "Install MOVIA",
+    "ja": "MOVIAをインストール"
+  },
+  "Safari에서 공유 → 홈 화면에 추가를 선택해 주세요.": {
+    "en": "In Safari, tap Share, then Add to Home Screen.",
+    "ja": "Safariの共有から「ホーム画面に追加」を選んでください。"
+  },
+  "브라우저 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택해 주세요.": {
+    "en": "Choose Install app or Add to Home screen in your browser menu.",
+    "ja": "ブラウザのメニューから「インストール」または「ホーム画面に追加」を選んでください。"
+  },
+  "MOVIA를 새 탭으로 열어 설치해 주세요.": {
+    "en": "Open MOVIA in a new tab to install it.",
+    "ja": "新しいタブでMOVIAを開いてインストールしてください。"
+  },
+  "새 버전이 준비됐어요. 작업을 마친 뒤 적용해 주세요.": {
+    "en": "An update is ready. Finish your work before applying it.",
+    "ja": "更新があります。作業を終えてから適用してください。"
+  },
+  "새로고침하여 업데이트": {
+    "en": "Reload to update",
+    "ja": "再読み込みして更新"
+  },
+  "오프라인이에요. 일부 콘텐츠가 표시되지 않을 수 있어요.": {
+    "en": "You're offline. Some content may be unavailable.",
+    "ja": "オフラインです。一部のコンテンツを表示できません。"
+  },
+  "불러오는 중이에요…": {
+    "en": "Loading…",
+    "ja": "読み込み中…"
+  },
+  "다시 로그인한 뒤 재시도해 주세요.": {
+    "en": "Sign in again and retry.",
+    "ja": "もう一度ログインしてお試しください。"
+  },
+  "다시 시도": {
+    "en": "Try again",
+    "ja": "再試行"
+  },
+  "화면 테마": {
+    "en": "Appearance",
+    "ja": "画面テーマ"
+  },
+  "선택한 테마는 바로 적용되고 이 기기에 저장돼요.": {
+    "en": "Your theme is applied immediately and saved on this device.",
+    "ja": "テーマはすぐに適用され、この端末に保存されます。"
+  },
+  "라이트 모드": {
+    "en": "Light mode",
+    "ja": "ライトモード"
+  },
+  "다크 모드": {
+    "en": "Dark mode",
+    "ja": "ダークモード"
+  },
+  "{0} 챌린지 보기": {
+    "en": "View {0} challenge",
+    "ja": "{0}のチャレンジを見る"
+  },
+  "{0} 댄스 챌린지": {
+    "en": "{0} dance challenge",
+    "ja": "{0}のダンスチャレンジ"
+  },
+  "좋아요": {
+    "en": "Like",
+    "ja": "いいね"
+  },
+  "{0} 썸네일": {
+    "en": "{0} thumbnail",
+    "ja": "{0}のサムネイル"
+  },
+  "조회수": {
+    "en": "Views",
+    "ja": "再生数"
+  },
+  "좋아요 {0}개": {
+    "en": "{0} likes",
+    "ja": "いいね{0}件"
+  },
+  "시청 닫기": {
+    "en": "Close player",
+    "ja": "プレーヤーを閉じる"
+  },
+  "시청": {
+    "en": "Watch",
+    "ja": "視聴"
+  },
+  "영상 준비 중": {
+    "en": "Video coming soon",
+    "ja": "動画を準備中"
+  },
+  "챌린지 하기": {
+    "en": "Join challenge",
+    "ja": "チャレンジに参加"
+  },
+  "스텝 데모": {
+    "en": "Step demo",
+    "ja": "ステップのお手本"
+  },
+  "영상을 불러오지 못했어요.": {
+    "en": "Couldn't load the video.",
+    "ja": "動画を読み込めませんでした。"
+  },
+  "{0} 스텝 데모": {
+    "en": "{0} step demo",
+    "ja": "{0}のステップのお手本"
+  },
+  "수정 완료": {
+    "en": "Changes saved",
+    "ja": "変更を保存しました"
+  },
+  "생성 완료": {
+    "en": "Created",
+    "ja": "作成完了"
+  },
+  "챌린지 수정": {
+    "en": "Edit challenge",
+    "ja": "チャレンジを編集"
+  },
+  "챌린지 만들기": {
+    "en": "Create a challenge",
+    "ja": "チャレンジを作成"
+  },
+  "챌린지를 수정했어요": {
+    "en": "Challenge updated",
+    "ja": "チャレンジを更新しました"
+  },
+  "챌린지가 공개됐어요": {
+    "en": "Challenge published",
+    "ja": "チャレンジを公開しました"
+  },
+  "이제 전 세계 팬들이 공식 프레임으로": {
+    "en": "Fans around the world can now",
+    "ja": "世界中のファンが公式フレームで"
+  },
+  "챌린지에 참여할 수 있어요.": {
+    "en": "join with the official frame.",
+    "ja": "参加できるようになりました。"
+  },
+  "챌린지 관리하기": {
+    "en": "Manage challenges",
+    "ja": "チャレンジを管理"
+  },
+  "팬들을 위한": {
+    "en": "Set the stage",
+    "ja": "ファンのために"
+  },
+  "무대를 꾸며주세요": {
+    "en": "for your fans",
+    "ja": "ステージを整えましょう"
+  },
+  "공개 전 마지막으로": {
+    "en": "One last look",
+    "ja": "公開前に"
+  },
+  "확인해 주세요": {
+    "en": "before publishing",
+    "ja": "確認しましょう"
+  },
+  "챌린지 제목": {
+    "en": "Challenge title",
+    "ja": "チャレンジ名"
+  },
+  "공식 영상": {
+    "en": "Official video",
+    "ja": "公式動画"
+  },
+  "영상 파일 선택기를 준비했어요.": {
+    "en": "Video picker ready.",
+    "ja": "動画を選択できます。"
+  },
+  "세로형 영상 업로드": {
+    "en": "Upload a vertical video",
+    "ja": "縦向きの動画をアップロード"
+  },
+  "MP4 · 최대 500MB · 9:16 권장": {
+    "en": "MP4 · Up to 500 MB · 9:16 recommended",
+    "ja": "MP4 · 最大500 MB · 9:16推奨"
+  },
+  "공식 프레임": {
+    "en": "Official frame",
+    "ja": "公式フレーム"
+  },
+  "새 공식 프레임을 선택했어요.": {
+    "en": "New official frame selected.",
+    "ja": "新しい公式フレームを選択しました。"
+  },
+  "프레임 교체": {
+    "en": "Replace frame",
+    "ja": "フレームを変更"
+  },
+  "MISO · 공식 프레임": {
+    "en": "MISO · Official frame",
+    "ja": "MISO · 公式フレーム"
+  },
+  "프레임": {
+    "en": "Frame",
+    "ja": "フレーム"
+  },
+  "저장 중": {
+    "en": "Saving",
+    "ja": "保存中"
+  },
+  "게시 중": {
+    "en": "Publishing",
+    "ja": "公開中"
+  },
+  "다음 단계": {
+    "en": "Next step",
+    "ja": "次のステップ"
+  },
+  "변경 사항 저장": {
+    "en": "Save changes",
+    "ja": "変更を保存"
+  },
+  "챌린지 공개": {
+    "en": "Publish challenge",
+    "ja": "チャレンジを公開"
+  },
+  "임시 저장했어요.": {
+    "en": "Draft saved.",
+    "ja": "下書きを保存しました。"
+  },
+  "임시 저장": {
+    "en": "Save draft",
+    "ja": "下書きを保存"
+  },
+  "참여자 영상": {
+    "en": "Participant videos",
+    "ja": "参加者の動画"
+  },
+  "필터": {
+    "en": "Filter",
+    "ja": "絞り込み"
+  },
+  "284K 참여 영상": {
+    "en": "284K entries",
+    "ja": "参加動画28.4万件"
+  },
+  "완주율 67.4%": {
+    "en": "67.4% completion rate",
+    "ja": "完走率67.4%"
+  },
+  "참여 영상을 불러왔어요.": {
+    "en": "Participant videos loaded.",
+    "ja": "参加動画を読み込みました。"
+  },
+  "크리에이터 목록": {
+    "en": "Creator list",
+    "ja": "クリエイター一覧"
+  },
+  "크리에이터": {
+    "en": "Creators",
+    "ja": "クリエイター"
+  },
+  "검색 결과가 없어요": {
+    "en": "No search results",
+    "ja": "検索結果はありません"
+  },
+  "등록된 크리에이터가 없어요": {
+    "en": "No creators yet",
+    "ja": "登録されたクリエイターはいません"
+  },
+  "인기 챌린지 목록": {
+    "en": "Popular challenge list",
+    "ja": "人気チャレンジ一覧"
+  },
+  "인기 챌린지": {
+    "en": "Popular challenges",
+    "ja": "人気チャレンジ"
+  },
+  "최신순": {
+    "en": "Newest",
+    "ja": "新着順"
+  },
+  "인기순": {
+    "en": "Most popular",
+    "ja": "人気順"
+  },
+  "조회": {
+    "en": "Views",
+    "ja": "再生"
+  },
+  "챌린지 더 보기": {
+    "en": "More challenges",
+    "ja": "チャレンジをもっと見る"
+  },
+  "다른 키워드로 다시 찾아보세요.": {
+    "en": "Try another keyword.",
+    "ja": "別のキーワードで検索してください。"
+  },
+  "{0} 챌린지": {
+    "en": "{0} challenge",
+    "ja": "{0}チャレンジ"
+  },
+  "{0} 좋아요 {1}개": {
+    "en": "{0}, {1} likes",
+    "ja": "{0}、いいね{1}件"
+  },
+  "아직 올라온 영상이 없어요": {
+    "en": "No videos yet",
+    "ja": "まだ動画はありません"
+  },
+  "구독한 크리에이터의 새로운 영상을 기다려 주세요.": {
+    "en": "New videos from creators you follow will appear here.",
+    "ja": "フォロー中のクリエイターの新着動画をお待ちください。"
+  },
+  "구독 영상 더 보기": {
+    "en": "More from creators you follow",
+    "ja": "フォロー中の動画をもっと見る"
+  },
+  "제목 없는 영상": {
+    "en": "Untitled video",
+    "ja": "無題の動画"
+  },
+  "챌린지 표지": {
+    "en": "Challenge cover",
+    "ja": "チャレンジのカバー"
+  },
+  "게시 완료": {
+    "en": "Published",
+    "ja": "投稿済み"
+  },
+  "이어서 편집": {
+    "en": "Resume editing",
+    "ja": "編集を再開"
+  },
+  "이 기기에 보관된 영상 파일이 없어요.": {
+    "en": "No video file is stored on this device.",
+    "ja": "この端末に動画ファイルはありません。"
+  },
+  "이 기기에서 영상을 재생할 수 없어요.": {
+    "en": "This device can't play the video.",
+    "ja": "この端末では動画を再生できません。"
+  },
+  "{0} 재생": {
+    "en": "Play {0}",
+    "ja": "{0}を再生"
+  },
+  "완료한 영상": {
+    "en": "Completed videos",
+    "ja": "完成した動画"
+  },
+  "아직 제출한 영상이 없어요.": {
+    "en": "No submissions yet.",
+    "ja": "まだ提出した動画はありません。"
+  },
+  "임시저장": {
+    "en": "Drafts",
+    "ja": "下書き"
+  },
+  "편집 중인 영상이 여기에 보관돼요.": {
+    "en": "Your drafts appear here.",
+    "ja": "編集中の動画がここに保存されます。"
+  },
+  "프리미엄": {
+    "en": "Premium",
+    "ja": "プレミアム"
+  },
+  "MOVIA 프리미엄": {
+    "en": "MOVIA Premium",
+    "ja": "MOVIAプレミアム"
+  },
+  "저장한 챌린지": {
+    "en": "Saved challenges",
+    "ja": "保存したチャレンジ"
+  },
+  "저장 해제": {
+    "en": "Unsave",
+    "ja": "保存を解除"
+  },
+  "재생 닫기": {
+    "en": "Close playback",
+    "ja": "再生を閉じる"
+  },
+  "다시 보기": {
+    "en": "Watch again",
+    "ja": "もう一度見る"
+  },
+  "아직 저장한 챌린지가 없어요": {
+    "en": "No saved challenges yet",
+    "ja": "保存したチャレンジはありません"
+  },
+  "챌린지 상세에서 별을 눌러 여기에 보관하세요.": {
+    "en": "Tap the star on a challenge to save it here.",
+    "ja": "チャレンジ詳細の星を押して保存してください。"
+  },
+  "대한민국": {
+    "en": "South Korea",
+    "ja": "韓国"
+  },
+  "미국": {
+    "en": "United States",
+    "ja": "アメリカ"
+  },
+  "일본": {
+    "en": "Japan",
+    "ja": "日本"
+  },
+  "프랑스": {
+    "en": "France",
+    "ja": "フランス"
+  },
+  "힙합": {
+    "en": "Hip-hop",
+    "ja": "ヒップホップ"
+  },
+  "어반": {
+    "en": "Urban",
+    "ja": "アーバン"
+  },
+  "팝": {
+    "en": "Pop",
+    "ja": "ポップ"
+  },
+  "하우스": {
+    "en": "House",
+    "ja": "ハウス"
+  },
+  "내 촬영 화면에서 함께 춤추는 시그니처 프레임": {
+    "en": "Dance side by side in a signature frame",
+    "ja": "シグネチャーフレームで並んで踊れます"
+  },
+  "내 촬영 화면 위에 댄서가 등장하는 프레임": {
+    "en": "Add a dancer over your camera view",
+    "ja": "カメラ映像にダンサーを重ねます"
+  },
+  "움직임에 집중하는 기본 프레임": {
+    "en": "A simple frame focused on your moves",
+    "ja": "動きに集中できるシンプルなフレーム"
+  },
+  "이 브라우저에서는 카메라를 지원하지 않아요.": {
+    "en": "This browser doesn't support the camera.",
+    "ja": "このブラウザはカメラに対応していません。"
+  },
+  "카메라와 마이크 권한이 차단되어 있어요.": {
+    "en": "Camera and microphone permissions are blocked.",
+    "ja": "カメラとマイクへのアクセスが拒否されています。"
+  },
+  "카메라를 시작하지 못했어요.": {
+    "en": "Couldn't start the camera.",
+    "ja": "カメラを起動できませんでした。"
+  },
+  "카메라 미리보기를 시작하지 못했어요. 다시 연결해 주세요.": {
+    "en": "Couldn't start the camera preview. Please reconnect.",
+    "ja": "カメラのプレビューを開始できません。再接続してください。"
+  },
+  "촬영 원본을 보관함에 자동 저장했어요.": {
+    "en": "Original recording saved to your library.",
+    "ja": "撮影した元動画をライブラリに自動保存しました。"
+  },
+  "이 브라우저의 보관함에 초안을 저장했어요.": {
+    "en": "Draft saved in this browser's library.",
+    "ja": "このブラウザのライブラリに下書きを保存しました。"
+  },
+  "촬영을 마치고 원본을 자동 보관했어요.": {
+    "en": "Recording finished. The original was saved.",
+    "ja": "撮影が終了し、元動画を自動保存しました。"
+  },
+  "자동 보관에 실패했어요. 원본을 파일로 저장하지 않았다면 잃을 수 있습니다. 그래도 재촬영할까요?": {
+    "en": "Autosave failed. You may lose the original unless you downloaded it. Record again?",
+    "ja": "自動保存に失敗しました。元動画をダウンロードしていない場合は失われます。撮り直しますか？"
+  },
+  "촬영한 영상과 제목을 확인해 주세요.": {
+    "en": "Check the recording and title.",
+    "ja": "撮影した動画とタイトルを確認してください。"
+  },
+  "제출 원본은 이 기기의 보관함에 계속 보관됩니다.": {
+    "en": "The original will stay in this device's library.",
+    "ja": "提出した元動画はこの端末のライブラリに残ります。"
+  },
+  "접수는 완료됐으며 원본은 초안으로 보관되어 있어요. 제출 정보 연결을 저장하지 못했어요.": {
+    "en": "Submitted. Your draft was saved, but couldn't be linked to the submission.",
+    "ja": "提出しました。元動画は下書きに保存されましたが、投稿情報と関連付けられませんでした。"
+  },
+  "초안을 보관하지 못했어요. 원본을 파일로 저장하지 않았다면 잃을 수 있습니다. 편집 화면을 닫을까요?": {
+    "en": "Draft not saved. You may lose the original unless you downloaded it. Close the editor?",
+    "ja": "下書きを保存できませんでした。元動画をダウンロードしていない場合は失われます。編集を閉じますか？"
+  },
+  "영상 저장을 시작했어요.": {
+    "en": "Video download started.",
+    "ja": "動画のダウンロードを開始しました。"
+  },
+  "프레임 영상을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.": {
+    "en": "Couldn't load the frame video. Check your connection and retry.",
+    "ja": "フレーム動画を読み込めません。接続を確認して再試行してください。"
+  },
+  "프레임 영상을 불러오지 못했어요. 다시 시도해 주세요.": {
+    "en": "Couldn't load the frame video. Try again.",
+    "ja": "フレーム動画を読み込めません。再試行してください。"
+  },
+  "프레임 영상은 100MB 이하여야 해요.": {
+    "en": "Frame videos must be 100 MB or smaller.",
+    "ja": "フレーム動画は100 MB以下にしてください。"
+  },
+  "프레임 영상 파일을 확인해 주세요.": {
+    "en": "Check the frame video file.",
+    "ja": "フレームの動画ファイルを確認してください。"
+  },
+  "이 기기에서는 영상 녹화를 시작할 수 없어요.": {
+    "en": "This device can't start video recording.",
+    "ja": "この端末では録画を開始できません。"
+  },
+  "녹화된 영상이 없어요. 카메라를 다시 연결해 주세요.": {
+    "en": "Nothing was recorded. Reconnect the camera.",
+    "ja": "動画が録画されていません。カメラを再接続してください。"
+  },
+  "녹화 용량 제한에 도달해 촬영을 마쳤어요. 원본을 보관합니다.": {
+    "en": "Recording reached the size limit. Saving the original.",
+    "ja": "容量の上限に達しました。撮影を終了して元動画を保存します。"
+  },
+  "녹화가 중단되어 지금까지의 영상을 보관합니다. 재생 상태를 확인해 주세요.": {
+    "en": "Recording stopped. The video so far was saved. Check playback.",
+    "ja": "録画が中断しました。ここまでの動画を保存しました。再生を確認してください。"
+  },
+  "카메라 연결이 종료되어 지금까지의 영상을 보관합니다.": {
+    "en": "Camera disconnected. Saving the recording so far.",
+    "ja": "カメラが切断されました。ここまでの録画を保存します。"
+  },
+  "녹화 시작에 실패했어요. 카메라를 다시 연결해 주세요.": {
+    "en": "Couldn't start recording. Reconnect the camera.",
+    "ja": "録画を開始できません。カメラを再接続してください。"
+  },
+  "{0}초 촬영을 마쳤어요. 원본을 보관합니다.": {
+    "en": "Recorded {0} seconds. Saving the original.",
+    "ja": "{0}秒の撮影が終了しました。元動画を保存します。"
+  },
+  "화면 전환으로 촬영을 마쳤어요. 원본을 자동 보관합니다.": {
+    "en": "Recording stopped when you left this screen. Saving the original.",
+    "ja": "画面の切り替えで撮影を終了しました。元動画を自動保存します。"
+  },
+  "프레임 영상을 재생할 수 없어요. 다른 파일을 선택하거나 다시 불러와 주세요.": {
+    "en": "Can't play this frame video. Choose another file or reload.",
+    "ja": "フレーム動画を再生できません。別のファイルを選ぶか再読み込みしてください。"
+  },
+  "이 프레임의 영상이 아직 준비되지 않았어요.": {
+    "en": "This frame video isn't ready yet.",
+    "ja": "このフレームの動画はまだ準備中です。"
+  },
+  "가이드나 음악을 재생하지 못했어요. 파일 형식을 확인하고 재생 버튼을 다시 눌러 주세요.": {
+    "en": "Can't play the guide or music. Check the format and press play again.",
+    "ja": "ガイドまたは音楽を再生できません。形式を確認して再度再生してください。"
+  },
+  "가이드나 음악을 재생하지 못했어요. 파일을 확인하고 다시 시도해 주세요.": {
+    "en": "Can't play the guide or music. Check the file and retry.",
+    "ja": "ガイドまたは音楽を再生できません。ファイルを確認して再試行してください。"
+  },
+  "100MB 이하의 영상 파일을 선택해 주세요.": {
+    "en": "Choose a video up to 100 MB.",
+    "ja": "100 MB以下の動画を選んでください。"
+  },
+  "20MB 이하의 오디오 파일을 선택해 주세요.": {
+    "en": "Choose an audio file up to 20 MB.",
+    "ja": "20 MB以下の音声ファイルを選んでください。"
+  },
+  "초안을 저장하지 못했어요. 저장 공간을 확인해 주세요.": {
+    "en": "Couldn't save the draft. Check available storage.",
+    "ja": "下書きを保存できません。空き容量を確認してください。"
+  },
+  "합성을 취소했어요. 원본은 그대로 보관됩니다.": {
+    "en": "Export cancelled. Your original is safe.",
+    "ja": "合成をキャンセルしました。元動画は保存されています。"
+  },
+  "합성하지 못했어요. 원본은 보관되어 있어요.": {
+    "en": "Export failed. Your original is safe.",
+    "ja": "合成できませんでした。元動画は保存されています。"
+  },
+  "영상 재생을 시작하지 못했어요. 다시 시도해 주세요.": {
+    "en": "Couldn't start playback. Try again.",
+    "ja": "再生を開始できません。再試行してください。"
+  },
+  "영상을 재생하지 못했어요. 원본은 유지됩니다. 파일로 저장해 재생 상태를 확인해 주세요.": {
+    "en": "Can't play this video. Download the original to check it.",
+    "ja": "動画を再生できません。元動画を保存して再生を確認してください。"
+  },
+  "제출하지 못했어요. 영상을 유지했으니 다시 시도해 주세요.": {
+    "en": "Submission failed. Your video is saved; please retry.",
+    "ja": "提出できませんでした。動画は保持されています。再試行してください。"
+  },
+  "이 브라우저는 영상 합성을 지원하지 않아요. 원본을 저장하거나 다른 브라우저를 이용해 주세요.": {
+    "en": "This browser can't export videos. Save the original or use another browser.",
+    "ja": "このブラウザでは動画を合成できません。元動画を保存するか別のブラウザをお使いください。"
+  },
+  "DUO·OVERLAY 합성에는 가이드 영상이 필요해요.": {
+    "en": "DUO and OVERLAY require a guide video.",
+    "ja": "DUO・OVERLAYの合成にはガイド動画が必要です。"
+  },
+  "영상 파일을 읽는 데 시간이 너무 오래 걸려요.": {
+    "en": "Reading the media file timed out.",
+    "ja": "メディアファイルの読み込みがタイムアウトしました。"
+  },
+  "재생할 수 없는 미디어 파일이에요. 다른 파일을 선택해 주세요.": {
+    "en": "Unsupported media file. Choose another file.",
+    "ja": "再生できないファイルです。別のファイルを選んでください。"
+  },
+  "영상 합성을 시작하지 못했어요.": {
+    "en": "Couldn't start video export.",
+    "ja": "動画の合成を開始できません。"
+  },
+  "합성 중 미디어 재생이 중단됐어요. 원본은 보관되어 있어요.": {
+    "en": "Playback stopped during export. Your original is safe.",
+    "ja": "合成中に再生が停止しました。元動画は保存されています。"
+  },
+  "합성 영상이 용량 제한을 초과했어요. 원본을 저장해 주세요.": {
+    "en": "Export exceeds the size limit. Save the original.",
+    "ja": "合成動画の容量が上限を超えました。元動画を保存してください。"
+  },
+  "합성 결과가 비어 있어요. 원본은 보관되어 있어요.": {
+    "en": "Export is empty. Your original is safe.",
+    "ja": "合成結果が空です。元動画は保存されています。"
+  },
+  "합성 시간이 초과됐어요. 원본을 유지했으니 다시 시도해 주세요.": {
+    "en": "Export timed out. Your original is safe; please retry.",
+    "ja": "合成がタイムアウトしました。元動画は保持されています。再試行してください。"
+  },
+  "미디어 재생을 시작하지 못했어요. 다시 합성을 눌러 주세요.": {
+    "en": "Couldn't start playback. Try exporting again.",
+    "ja": "再生を開始できません。もう一度合成してください。"
+  },
+  "이 브라우저는 영상 파일 공유를 지원하지 않아요. 저장한 영상을 직접 공유해 주세요.": {
+    "en": "File sharing isn't supported here. Download the video to share it.",
+    "ja": "このブラウザでは動画ファイルを共有できません。保存してから共有してください。"
+  },
+  "공유 준비가 완료됐어요.": {
+    "en": "Ready to share.",
+    "ja": "共有の準備ができました。"
+  },
+  "프레임 선택": {
+    "en": "Select frame",
+    "ja": "フレームを選択"
+  },
+  "사용할 수 있는 촬영 프레임이 없어요.": {
+    "en": "No recording frames are available.",
+    "ja": "使用できる撮影フレームはありません。"
+  },
+  "닫기": {
+    "en": "Close",
+    "ja": "閉じる"
+  },
+  "게시 기록을 저장했어요": {
+    "en": "Post saved",
+    "ja": "投稿記録を保存しました"
+  },
+  "촬영 원본도 계속 보관됩니다. 서버 업로드는 연결 전이에요.": {
+    "en": "Your original is saved locally. Server uploads are coming later.",
+    "ja": "元動画も端末に保存されます。サーバーへのアップロードは準備中です。"
+  },
+  "게시 상태": {
+    "en": "Post status",
+    "ja": "投稿状態"
+  },
+  "내 챌린지 보기": {
+    "en": "My challenges",
+    "ja": "マイチャレンジ"
+  },
+  "다음 챌린지도 도전해보세요": {
+    "en": "Try another challenge",
+    "ja": "次のチャレンジに挑戦"
+  },
+  "MY에서 제출 확인": {
+    "en": "View submission in MY",
+    "ja": "MYで提出を確認"
+  },
+  "홈으로 돌아가기": {
+    "en": "Back to home",
+    "ja": "ホームに戻る"
+  },
+  "영상 편집": {
+    "en": "Edit video",
+    "ja": "動画を編集"
+  },
+  "{0} 촬영 결과": {
+    "en": "{0} recording",
+    "ja": "{0}の撮影結果"
+  },
+  "촬영 결과": {
+    "en": "Recording",
+    "ja": "撮影結果"
+  },
+  "미리보기 일시정지": {
+    "en": "Pause preview",
+    "ja": "プレビューを一時停止"
+  },
+  "미리보기 재생": {
+    "en": "Play preview",
+    "ja": "プレビューを再生"
+  },
+  "합성본 미리보기입니다. 저장·공유·제출에 이 합성본을 사용하며 원본도 보존됩니다.": {
+    "en": "Previewing the export. This version will be saved, shared or submitted. Your original is kept.",
+    "ja": "合成版のプレビューです。保存・共有・提出にこの動画を使用し、元動画も保持します。"
+  },
+  "촬영 원본 미리보기입니다. 재생 바에서 소리를 켜고 원하는 구간을 확인하세요. 프레임을 적용하려면 합성본을 만들어 주세요.": {
+    "en": "Previewing the original. Use the player to check sound and timing. Export to apply the frame.",
+    "ja": "元動画のプレビューです。再生バーで音とタイミングを確認できます。フレームを適用するには合成してください。"
+  },
+  "재생할 수 없는 영상이에요. 제출을 중단했으며 원본은 보관됩니다. 파일로 저장하거나 재촬영해 주세요.": {
+    "en": "This video can't be played or submitted. Download the original or record again.",
+    "ja": "再生できないため提出を停止しました。元動画を保存するか撮り直してください。"
+  },
+  "마지막으로 다듬어볼까요?": {
+    "en": "Finishing touches",
+    "ja": "仕上げましょう"
+  },
+  "재촬영": {
+    "en": "Record again",
+    "ja": "撮り直す"
+  },
+  "영상은 화면에 유지됩니다. 기기에 저장하거나 저장 공간을 확보한 뒤 다시 시도해 주세요.": {
+    "en": "Your video is still here. Save it to your device or free up space and retry.",
+    "ja": "動画は画面に残っています。端末に保存するか空き容量を確保して再試行してください。"
+  },
+  "합성 모드:": {
+    "en": "Composition mode:",
+    "ja": "合成モード："
+  },
+  "· 720 × 1280 · MOVIA 프레임": {
+    "en": "· 720 × 1280 · MOVIA frame",
+    "ja": "· 720 × 1280 · MOVIAフレーム"
+  },
+  "가이드·음악·프레임을 바꾸면 합성본을 다시 만들어 주세요. 원본은 자동 보관됩니다.": {
+    "en": "Export again after changing the guide, music or frame. The original is saved automatically.",
+    "ja": "ガイド・音楽・フレームを変更したら再度合成してください。元動画は自動保存されます。"
+  },
+  "영상 합성 진행률": {
+    "en": "Export progress",
+    "ja": "合成の進行状況"
+  },
+  "합성 중": {
+    "en": "Exporting",
+    "ja": "合成中"
+  },
+  "% · 이 화면을 유지해 주세요.": {
+    "en": "% · Keep this screen open.",
+    "ja": "% · この画面を開いたままにしてください。"
+  },
+  "합성 취소": {
+    "en": "Cancel export",
+    "ja": "合成をキャンセル"
+  },
+  "합성본 만들기": {
+    "en": "Export video",
+    "ja": "合成動画を作成"
+  },
+  "원본 파일 저장": {
+    "en": "Download original",
+    "ja": "元動画をダウンロード"
+  },
+  "초안 저장 중": {
+    "en": "Saving draft",
+    "ja": "下書きを保存中"
+  },
+  "초안 저장": {
+    "en": "Save draft",
+    "ja": "下書きを保存"
+  },
+  "초안은 이 브라우저에만 보관됩니다. 다른 기기에는 표시되지 않으며 브라우저 데이터를 지우면 삭제됩니다.": {
+    "en": "Drafts stay in this browser. Clearing browser data deletes them.",
+    "ja": "下書きはこのブラウザ内に保存されます。ブラウザデータを消去すると削除されます。"
+  },
+  "촬영한 영상과 입력 내용은 유지되어 있어요.": {
+    "en": "Your video and edits have been kept.",
+    "ja": "撮影した動画と入力内容は保持されています。"
+  },
+  "다시 제출": {
+    "en": "Resubmit",
+    "ja": "再提出"
+  },
+  "영상 제목": {
+    "en": "Video title",
+    "ja": "動画タイトル"
+  },
+  "프레임 변경": {
+    "en": "Change frame",
+    "ja": "フレームを変更"
+  },
+  "{0} 프레임 선택": {
+    "en": "Select {0} frame",
+    "ja": "{0}フレームを選択"
+  },
+  "공개 범위": {
+    "en": "Visibility",
+    "ja": "公開範囲"
+  },
+  "전체 공개": {
+    "en": "Public",
+    "ja": "全体公開"
+  },
+  "모든 MOVEr": {
+    "en": "All MOVErs",
+    "ja": "すべてのMOVEr"
+  },
+  "팔로워": {
+    "en": "Followers",
+    "ja": "フォロワー"
+  },
+  "나를 팔로우한 사람": {
+    "en": "People who follow me",
+    "ja": "自分のフォロワー"
+  },
+  "나만 보기": {
+    "en": "Only me",
+    "ja": "自分のみ"
+  },
+  "비공개 보관": {
+    "en": "Private",
+    "ja": "非公開"
+  },
+  "저장": {
+    "en": "Save",
+    "ja": "保存"
+  },
+  "공유": {
+    "en": "Share",
+    "ja": "共有"
+  },
+  "챌린지 제출": {
+    "en": "Submit challenge",
+    "ja": "チャレンジを提出"
+  },
+  "누구와 함께": {
+    "en": "Who will share",
+    "ja": "誰と一緒に"
+  },
+  "무대에 설까요?": {
+    "en": "your stage?",
+    "ja": "ステージに立ちますか？"
+  },
+  "프레임에 따라 촬영 레이아웃과 효과가 달라져요.": {
+    "en": "Your frame sets the recording layout and effects.",
+    "ja": "フレームにより撮影時の配置と効果が変わります。"
+  },
+  "{0} 프레임": {
+    "en": "{0} frame",
+    "ja": "{0}フレーム"
+  },
+  "선택한 프레임": {
+    "en": "Selected frame",
+    "ja": "選択中のフレーム"
+  },
+  "선택하고 촬영 시작": {
+    "en": "Use frame and start recording",
+    "ja": "選んで撮影を始める"
+  },
+  "권한 설정": {
+    "en": "Permissions",
+    "ja": "権限設定"
+  },
+  "카메라에 접근할 수 없어요": {
+    "en": "Camera unavailable",
+    "ja": "カメラにアクセスできません"
+  },
+  "함께 춤출 준비가 됐나요?": {
+    "en": "Ready to dance?",
+    "ja": "踊る準備はできましたか？"
+  },
+  "기기 설정에서 MOVIA의 카메라와 마이크 권한을 허용한 뒤 다시 시도해 주세요.": {
+    "en": "Allow camera and microphone access in your device settings, then retry.",
+    "ja": "端末設定でカメラとマイクへのアクセスを許可して再試行してください。"
+  },
+  "내 모습을 촬영하고 음악에 맞춰 녹화하려면 카메라와 마이크 접근이 필요해요.": {
+    "en": "Camera and microphone access is needed to record your dance and sound.",
+    "ja": "ダンスと音声を録画するため、カメラとマイクの許可が必要です。"
+  },
+  "카메라": {
+    "en": "Camera",
+    "ja": "カメラ"
+  },
+  "내 댄스 영상을 촬영해요": {
+    "en": "Record your dance",
+    "ja": "ダンスを撮影します"
+  },
+  "마이크": {
+    "en": "Microphone",
+    "ja": "マイク"
+  },
+  "현장 사운드를 영상에 담아요": {
+    "en": "Capture sound around you",
+    "ja": "周囲の音を録音します"
+  },
+  "촬영 전에는 어떤 영상도 저장되지 않아요.": {
+    "en": "Nothing is saved before you start recording.",
+    "ja": "撮影前に動画が保存されることはありません。"
+  },
+  "기기 설정": {
+    "en": "Device settings",
+    "ja": "端末設定"
+  },
+  "카메라 켜기": {
+    "en": "Turn on camera",
+    "ja": "カメラをオン"
+  },
+  "권한 다시 확인": {
+    "en": "Check permissions again",
+    "ja": "権限を再確認"
+  },
+  "카메라 접근 허용": {
+    "en": "Allow camera access",
+    "ja": "カメラへのアクセスを許可"
+  },
+  "다른 프레임 선택": {
+    "en": "Choose another frame",
+    "ja": "別のフレームを選ぶ"
+  },
+  "나중에 하기": {
+    "en": "Maybe later",
+    "ja": "あとで"
+  },
+  "가이드 영상과 음악": {
+    "en": "Guide video and music",
+    "ja": "ガイド動画と音楽"
+  },
+  "프레임 영상을 불러오는 중이에요.": {
+    "en": "Loading frame video.",
+    "ja": "フレーム動画を読み込んでいます。"
+  },
+  "프레임 영상 다시 불러오기": {
+    "en": "Reload frame video",
+    "ja": "フレーム動画を再読み込み"
+  },
+  "스텝 데모 프레임이 자동으로 적용됐어요.": {
+    "en": "Step demo applied automatically.",
+    "ja": "ステップのお手本を自動で適用しました。"
+  },
+  "선택한 프레임 영상이 자동으로 적용됐어요.": {
+    "en": "Selected frame video applied automatically.",
+    "ja": "選択したフレーム動画を自動で適用しました。"
+  },
+  "가이드 영상·음악 변경": {
+    "en": "Change guide or music",
+    "ja": "ガイド動画・音楽を変更"
+  },
+  "가이드 영상 선택": {
+    "en": "Choose guide video",
+    "ja": "ガイド動画を選択"
+  },
+  "기본 프레임으로 되돌리기": {
+    "en": "Restore default frame",
+    "ja": "既定のフレームに戻す"
+  },
+  "음악 파일 선택": {
+    "en": "Choose music",
+    "ja": "音楽ファイルを選択"
+  },
+  "음악 제거": {
+    "en": "Remove music",
+    "ja": "音楽を削除"
+  },
+  "합성 배경음량": {
+    "en": "Export audio volume",
+    "ja": "合成時の音量"
+  },
+  "배경음량": {
+    "en": "Background volume",
+    "ja": "背景音量"
+  },
+  "합성본에 배경음 포함": {
+    "en": "Include background audio",
+    "ja": "合成動画に背景音を含める"
+  },
+  "음악 켜기": {
+    "en": "Music on",
+    "ja": "音楽をオン"
+  },
+  "음악 끄기": {
+    "en": "Music off",
+    "ja": "音楽をオフ"
+  },
+  "{0} 프레임 · 촬영 시작에 맞춰 재생": {
+    "en": "{0} frame · Plays when recording starts",
+    "ja": "{0}フレーム · 撮影開始時に再生"
+  },
+  "선택한": {
+    "en": "Selected",
+    "ja": "選択した"
+  },
+  "선택한 가이드·음악과 함께 촬영": {
+    "en": "Record with your guide and music",
+    "ja": "選択したガイド・音楽と撮影"
+  },
+  "마이크 소리와 카메라 원본을 녹화해요": {
+    "en": "Record camera video and microphone audio",
+    "ja": "カメラ映像とマイク音声を録画"
+  },
+  "초 제한": {
+    "en": "s limit",
+    "ja": "秒まで"
+  },
+  "가이드 일시정지": {
+    "en": "Pause guide",
+    "ja": "ガイドを一時停止"
+  },
+  "가이드 재생": {
+    "en": "Play guide",
+    "ja": "ガイドを再生"
+  },
+  "가이드": {
+    "en": "Guide",
+    "ja": "ガイド"
+  },
+  "녹화 종료": {
+    "en": "Stop recording",
+    "ja": "録画を停止"
+  },
+  "녹화 시작": {
+    "en": "Start recording",
+    "ja": "録画を開始"
+  },
+  "전환": {
+    "en": "Switch",
+    "ja": "切替"
+  },
+  "최대 60초 · 종료 후 자동 보관 · 저장 영상은 좌우 반전되지 않아요": {
+    "en": "Up to 60 seconds · Saved automatically · Recordings aren't mirrored",
+    "ja": "最大60秒 · 終了後に自動保存 · 保存動画は左右反転しません"
+  },
+  "촬영을 준비하세요": {
+    "en": "Get ready",
+    "ja": "撮影の準備"
+  },
+  "촬영 원본을 보관하고 있어요": {
+    "en": "Saving your original recording",
+    "ja": "元動画を保存中"
+  },
+  "영상을 제출하고 있어요": {
+    "en": "Submitting your video",
+    "ja": "動画を提出中"
+  },
+  "완료 후 MY에서 게시 기록을 확인할 수 있어요.": {
+    "en": "Find your post in MY when finished.",
+    "ja": "完了後にMYで投稿記録を確認できます。"
+  },
+  "앱을 닫지 말고 잠시만 기다려 주세요.": {
+    "en": "Keep the app open for a moment.",
+    "ja": "アプリを閉じずにお待ちください。"
+  },
+  "제출 취소하고 편집으로": {
+    "en": "Cancel and return to editing",
+    "ja": "提出をキャンセルして編集に戻る"
+  },
+  "대시보드": {
+    "en": "Dashboard",
+    "ja": "ダッシュボード"
+  },
+  "진행 중": {
+    "en": "Active",
+    "ja": "開催中"
+  },
+  "챌린지 제목을 입력해 주세요.": {
+    "en": "Enter a challenge title.",
+    "ja": "チャレンジ名を入力してください。"
+  },
+  "공개하지 못했어요. 다시 시도해 주세요.": {
+    "en": "Couldn't publish. Try again.",
+    "ja": "公開できませんでした。再試行してください。"
+  },
+  "촬영 준비": {
+    "en": "Prepare to record",
+    "ja": "撮影の準備"
+  },
+  "{0} {1} 공식 영상": {
+    "en": "{0} {1} official video",
+    "ja": "{0} {1}の公式動画"
+  },
+  "영상 일시정지": {
+    "en": "Pause video",
+    "ja": "動画を一時停止"
+  },
+  "영상 재생": {
+    "en": "Play video",
+    "ja": "動画を再生"
+  },
+  "재생": {
+    "en": "Play",
+    "ja": "再生"
+  },
+  "참여": {
+    "en": "Join",
+    "ja": "参加"
+  },
+  "안무 포인트": {
+    "en": "Choreography tips",
+    "ja": "振付のポイント"
+  },
+  "참여 중인 MOVEr": {
+    "en": "Participating MOVErs",
+    "ja": "参加中のMOVEr"
+  },
+  "지금 1,248명이 도전 중이에요": {
+    "en": "1,248 dancers are taking part",
+    "ja": "現在1,248人が挑戦中"
+  },
+  "공식 프레임으로 촬영": {
+    "en": "Record with the official frame",
+    "ja": "公式フレームで撮影"
+  },
+  "촬영 프레임 준비 중": {
+    "en": "Frame coming soon",
+    "ja": "撮影フレームを準備中"
+  },
+  "트렌딩 챌린지": {
+    "en": "Trending challenges",
+    "ja": "トレンドのチャレンジ"
+  },
+  "조회수 기준": {
+    "en": "By views",
+    "ja": "再生数順"
+  },
+  "아직 등록된 챌린지가 없어요.": {
+    "en": "No challenges yet.",
+    "ja": "登録されたチャレンジはありません。"
+  },
+  "주목받는 크리에이터": {
+    "en": "Creators to watch",
+    "ja": "注目のクリエイター"
+  },
+  "팔로워 수 기준": {
+    "en": "By followers",
+    "ja": "フォロワー数順"
+  },
+  "아직 등록된 크리에이터가 없어요.": {
+    "en": "No creators yet.",
+    "ja": "登録されたクリエイターはいません。"
+  },
+  "기본 설정": {
+    "en": "Preferences",
+    "ja": "基本設定"
+  },
+  "어디에서": {
+    "en": "Where are you",
+    "ja": "どこで"
+  },
+  "춤추고 있나요?": {
+    "en": "dancing?",
+    "ja": "踊っていますか？"
+  },
+  "내 지역의 인기 챌린지와 크리에이터를 먼저 보여드릴게요.": {
+    "en": "Discover popular challenges and creators in your area.",
+    "ja": "地域で人気のチャレンジとクリエイターを紹介します。"
+  },
+  "선호 언어": {
+    "en": "Preferred language",
+    "ja": "言語"
+  },
+  "앱 언어": {
+    "en": "App language",
+    "ja": "アプリの言語"
+  },
+  "MOVIA 시작하기": {
+    "en": "Start MOVIA",
+    "ja": "MOVIAを始める"
+  },
+  "국가와 선호 언어는 MY에서 변경할 수 있어요.": {
+    "en": "Change your country and language in MY.",
+    "ja": "国と言語はMYで変更できます。"
+  },
+  "월": {
+    "en": "Mon",
+    "ja": "月"
+  },
+  "화": {
+    "en": "Tue",
+    "ja": "火"
+  },
+  "수": {
+    "en": "Wed",
+    "ja": "水"
+  },
+  "목": {
+    "en": "Thu",
+    "ja": "木"
+  },
+  "금": {
+    "en": "Fri",
+    "ja": "金"
+  },
+  "토": {
+    "en": "Sat",
+    "ja": "土"
+  },
+  "일": {
+    "en": "Sun",
+    "ja": "日"
+  },
+  "종료": {
+    "en": "Ended",
+    "ja": "終了"
+  },
+  "팬 모드": {
+    "en": "Fan mode",
+    "ja": "ファンモード"
+  },
+  "리워드": {
+    "en": "Rewards",
+    "ja": "リワード"
+  },
+  "이번 주 팬 참여가": {
+    "en": "Fan participation is up",
+    "ja": "今週のファン参加率が"
+  },
+  "늘었어요": {
+    "en": "this week",
+    "ja": "増えました"
+  },
+  "총 참여자": {
+    "en": "Total participants",
+    "ja": "総参加者数"
+  },
+  "총 재생": {
+    "en": "Total plays",
+    "ja": "総再生数"
+  },
+  "완주율": {
+    "en": "Completion rate",
+    "ja": "完走率"
+  },
+  "미지원": {
+    "en": "Unavailable",
+    "ja": "未対応"
+  },
+  "참여 추이": {
+    "en": "Participation trend",
+    "ja": "参加の推移"
+  },
+  "챌린지 기간을 설정했어요.": {
+    "en": "Challenge period set.",
+    "ja": "チャレンジ期間を設定しました。"
+  },
+  "7일": {
+    "en": "7 days",
+    "ja": "7日"
+  },
+  "인기 프레임": {
+    "en": "Popular frames",
+    "ja": "人気フレーム"
+  },
+  "전체보기": {
+    "en": "View all",
+    "ja": "すべて見る"
+  },
+  "회 사용": {
+    "en": " uses",
+    "ja": "回使用"
+  },
+  "챌린지 관리": {
+    "en": "Manage challenges",
+    "ja": "チャレンジ管理"
+  },
+  "새 챌린지": {
+    "en": "New challenge",
+    "ja": "新しいチャレンジ"
+  },
+  "예약": {
+    "en": "Scheduled",
+    "ja": "予約"
+  },
+  "예약된 챌린지가 없어요.": {
+    "en": "No scheduled challenges.",
+    "ja": "予約されたチャレンジはありません。"
+  },
+  "진행 중 보기": {
+    "en": "Show active challenges",
+    "ja": "開催中を表示"
+  },
+  "표시할 챌린지가 없어요.": {
+    "en": "No challenges to display.",
+    "ja": "表示するチャレンジはありません。"
+  },
+  "영상": {
+    "en": "Videos",
+    "ja": "動画"
+  },
+  "수정": {
+    "en": "Edit",
+    "ja": "編集"
+  },
+  "재개": {
+    "en": "Resume",
+    "ja": "再開"
+  },
+  "프레임 관리": {
+    "en": "Manage frames",
+    "ja": "フレーム管理"
+  },
+  "공식 프레임 업로드를 시작했어요.": {
+    "en": "Official frame upload started.",
+    "ja": "公式フレームのアップロードを開始しました。"
+  },
+  "업로드": {
+    "en": "Upload",
+    "ja": "アップロード"
+  },
+  "K회 사용 · 전환율": {
+    "en": "K uses · Conversion",
+    "ja": "千回使用 · 転換率"
+  },
+  "{0} 관리 화면을 열었어요.": {
+    "en": "Opened management for {0}.",
+    "ja": "{0}の管理画面を開きました。"
+  },
+  "관리": {
+    "en": "Manage",
+    "ja": "管理"
+  },
+  "리워드는 현재 지원하지 않아요": {
+    "en": "Rewards aren't available yet",
+    "ja": "リワードは現在利用できません"
+  },
+  "제공 여부와 지급 기준이 정해지면 안내할게요.": {
+    "en": "We'll share availability and reward details when decided.",
+    "ja": "提供内容と条件が決まり次第お知らせします。"
+  },
+  "챌린지 생성": {
+    "en": "Create challenge",
+    "ja": "チャレンジ作成"
+  },
+  "챌린지 재생": {
+    "en": "Play challenge",
+    "ja": "チャレンジを再生"
+  },
+  "팔로잉": {
+    "en": "Following",
+    "ja": "フォロー中"
+  },
+  "팔로우": {
+    "en": "Follow",
+    "ja": "フォロー"
+  },
+  "메시지": {
+    "en": "Message",
+    "ja": "メッセージ"
+  },
+  "아직 등록한 챌린지가 없어요.": {
+    "en": "No challenges yet.",
+    "ja": "登録したチャレンジはありません。"
+  },
+  "{0} 공식 프레임": {
+    "en": "{0} official frame",
+    "ja": "{0}の公式フレーム"
+  },
+  "프레임 사용": {
+    "en": "Use frame",
+    "ja": "フレームを使う"
+  },
+  "크리에이터 검색": {
+    "en": "Search creators",
+    "ja": "クリエイターを検索"
+  },
+  "챌린지, 크리에이터, 음악 검색": {
+    "en": "Search challenges, creators or music",
+    "ja": "チャレンジ、クリエイター、音楽を検索"
+  },
+  "검색어 지우기": {
+    "en": "Clear search",
+    "ja": "検索をクリア"
+  },
+  "탐색 방식": {
+    "en": "Explore by",
+    "ja": "検索方法"
+  },
+  "실시간 트렌드": {
+    "en": "Live trends",
+    "ja": "リアルタイムトレンド"
+  },
+  "새 알림 3개를 모두 확인했어요.": {
+    "en": "Marked all 3 new notifications as read.",
+    "ja": "新着通知3件を既読にしました。"
+  },
+  "알림": {
+    "en": "Notifications",
+    "ja": "通知"
+  },
+  "추천 챌린지": {
+    "en": "Recommended challenges",
+    "ja": "おすすめチャレンジ"
+  },
+  "등록된 챌린지가 없어요": {
+    "en": "No challenges yet",
+    "ja": "登録されたチャレンジはありません"
+  },
+  "새로운 챌린지가 등록되면 여기에서 볼 수 있어요.": {
+    "en": "New challenges will appear here.",
+    "ja": "新しいチャレンジはここに表示されます。"
+  },
+  "새로고침": {
+    "en": "Refresh",
+    "ja": "更新"
+  },
+  "구독한 크리에이터의 최신 영상": {
+    "en": "Latest from creators you follow",
+    "ja": "フォロー中のクリエイターの新着動画"
+  },
+  "구독 정보를 불러오지 못했어요. 내 활동 동기화 후 다시 확인해 주세요.": {
+    "en": "Couldn't load subscriptions. Sync your activity and retry.",
+    "ja": "フォロー情報を読み込めません。アクティビティを同期して再試行してください。"
+  },
+  "아직 구독한 크리에이터가 없어요": {
+    "en": "You aren't following any creators yet",
+    "ja": "フォロー中のクリエイターはいません"
+  },
+  "좋아하는 크리에이터를 팔로우하면 최신 영상을 여기에서 볼 수 있어요.": {
+    "en": "Follow creators to see their latest videos here.",
+    "ja": "クリエイターをフォローすると新着動画が表示されます。"
+  },
+  "크리에이터 찾아보기": {
+    "en": "Find creators",
+    "ja": "クリエイターを探す"
+  },
+  "즐겨찾기": {
+    "en": "Favorites",
+    "ja": "お気に入り"
+  },
+  "보관함": {
+    "en": "Library",
+    "ja": "ライブラリ"
+  },
+  "이 기기에 보관된 영상을 삭제할까요? 삭제한 영상은 복구할 수 없어요.": {
+    "en": "Delete this video from this device? This can't be undone.",
+    "ja": "この端末から動画を削除しますか？元に戻せません。"
+  },
+  "초안을 삭제하지 못했어요.": {
+    "en": "Couldn't delete the draft.",
+    "ja": "下書きを削除できませんでした。"
+  },
+  "촬영 원본은 이 브라우저에 자동 보관되며 제출 후에도 유지됩니다. 브라우저 데이터를 지우면 삭제됩니다.": {
+    "en": "Recordings stay in this browser after submission. Clearing browser data deletes them.",
+    "ja": "撮影した元動画は提出後もこのブラウザに保存されます。ブラウザデータを消去すると削除されます。"
+  },
+  "아직 보관한 영상이 없어요": {
+    "en": "No videos saved yet",
+    "ja": "保存された動画はありません"
+  },
+  "촬영 후 초안을 저장하거나 챌린지를 제출해 보세요.": {
+    "en": "Record and save a draft or submit a challenge.",
+    "ja": "撮影して下書きを保存するか、チャレンジを提出してください。"
+  },
+  "제출 원본": {
+    "en": "Submitted original",
+    "ja": "提出済みの元動画"
+  },
+  "초안": {
+    "en": "Draft",
+    "ja": "下書き"
+  },
+  "원본 재생": {
+    "en": "Play original",
+    "ja": "元動画を再生"
+  },
+  "합성본 재생": {
+    "en": "Play export",
+    "ja": "合成版を再生"
+  },
+  "새 제출로 편집": {
+    "en": "Edit as a new submission",
+    "ja": "新しい投稿として編集"
+  },
+  "원본 삭제": {
+    "en": "Delete original",
+    "ja": "元動画を削除"
+  },
+  "초안 삭제": {
+    "en": "Delete draft",
+    "ja": "下書きを削除"
+  },
+  "초안 미리보기": {
+    "en": "Draft preview",
+    "ja": "下書きプレビュー"
+  },
+  "영상 파일 저장": {
+    "en": "Download video",
+    "ja": "動画ファイルを保存"
+  },
+  "미리보기 닫기": {
+    "en": "Close preview",
+    "ja": "プレビューを閉じる"
+  },
+  "챌린지 보기": {
+    "en": "View challenge",
+    "ja": "チャレンジを見る"
+  },
+  "아직 즐겨찾기가 없어요": {
+    "en": "No favorites yet",
+    "ja": "お気に入りはありません"
+  },
+  "마음에 드는 챌린지를 좋아요하거나 저장하면": {
+    "en": "Like or save a challenge",
+    "ja": "チャレンジにいいねするか保存すると"
+  },
+  "여기에서 빠르게 찾아볼 수 있어요.": {
+    "en": "to find it here.",
+    "ja": "ここですぐに見つかります。"
+  },
+  "내 영상 둘러보기": {
+    "en": "Browse my videos",
+    "ja": "自分の動画を見る"
+  },
+  "춤으로 연결되는": {
+    "en": "A new world",
+    "ja": "ダンスでつながる"
+  },
+  "새로운 세계": {
+    "en": "connected by dance",
+    "ja": "新しい世界"
+  },
+  "간편하게 시작하고 나만의 무대를 만들어보세요.": {
+    "en": "Get started and create your own stage.",
+    "ja": "気軽に始めて、自分だけのステージを作りましょう。"
+  },
+  "Apple로 계속하기": {
+    "en": "Continue with Apple",
+    "ja": "Appleで続ける"
+  },
+  "Google로 계속하기": {
+    "en": "Continue with Google",
+    "ja": "Googleで続ける"
+  },
+  "또는": {
+    "en": "or",
+    "ja": "または"
+  },
+  "국가": {
+    "en": "Country",
+    "ja": "国"
+  },
+  "선택한 언어는 이 기기에 저장돼요.": {
+    "en": "Your language is saved on this device.",
+    "ja": "言語設定はこの端末に保存されます。"
+  },
+  "크리에이터 계정으로 데모 시작": {
+    "en": "Start creator demo",
+    "ja": "クリエイターのデモを開始"
+  },
+  "계속하면 MOVIA의": {
+    "en": "By continuing, you agree to MOVIA’s",
+    "ja": "続行するとMOVIAの"
+  },
+  "이용약관": {
+    "en": "Terms of Service",
+    "ja": "利用規約"
+  },
+  "및": {
+    "en": "and",
+    "ja": "および"
+  },
+  "개인정보처리방침": {
+    "en": "Privacy Policy",
+    "ja": "プライバシーポリシー"
+  },
+  "에 동의하게 됩니다.": {
+    "en": ".",
+    "ja": "に同意したことになります。"
+  },
+  "멤버십": {
+    "en": "Membership",
+    "ja": "メンバーシップ"
+  },
+  "마일리지": {
+    "en": "Mileage",
+    "ja": "マイレージ"
+  },
+  "마일리지는 현재 지원하지 않아요": {
+    "en": "Mileage isn't currently supported",
+    "ja": "マイレージは現在利用できません"
+  },
+  "제공 여부와 적립 기준이 정해지면 안내할게요.": {
+    "en": "We'll announce earning rules when available.",
+    "ja": "提供内容と獲得条件が決まり次第お知らせします。"
+  },
+  "설정": {
+    "en": "Settings",
+    "ja": "設定"
+  },
+  "국가와 선호 언어": {
+    "en": "Country and language",
+    "ja": "国と言語"
+  },
+  "설정 저장": {
+    "en": "Save settings",
+    "ja": "設定を保存"
+  },
+  "설정을 저장했어요.": {
+    "en": "Settings saved.",
+    "ja": "設定を保存しました。"
+  },
+  "내 프로필": {
+    "en": "My profile",
+    "ja": "マイプロフィール"
+  },
+  "프로필 수정": {
+    "en": "Edit profile",
+    "ja": "プロフィールを編集"
+  },
+  "프로필 편집을 열었어요.": {
+    "en": "Profile editor opened.",
+    "ja": "プロフィール編集を開きました。"
+  },
+  "명": {
+    "en": " people",
+    "ja": "人"
+  },
+  "팔로워 수를 확인할 수 없어요": {
+    "en": "Follower count unavailable",
+    "ja": "フォロワー数を確認できません"
+  },
+  "팔로워 {0}명": {
+    "en": "{0} followers",
+    "ja": "フォロワー{0}人"
+  },
+  "내 활동": {
+    "en": "My activity",
+    "ja": "マイアクティビティ"
+  },
+  "내 챌린지": {
+    "en": "My challenges",
+    "ja": "マイチャレンジ"
+  },
+  "이번 주 랭킹": {
+    "en": "This week's ranking",
+    "ja": "今週のランキング"
+  },
+  "영상·프레임 보관함": {
+    "en": "Video and frame library",
+    "ja": "動画・フレームライブラリ"
+  },
+  "크리에이터 스튜디오로 전환": {
+    "en": "Switch to creator studio",
+    "ja": "クリエイタースタジオに切り替える"
+  },
+  "세상의 모든": {
+    "en": "Every move",
+    "ja": "世界のダンスを"
+  },
+  "움직임을 한눈에": {
+    "en": "in one place",
+    "ja": "ひと目で"
+  },
+  "서울부터 뉴욕까지, 지금 가장 뜨거운 댄스 챌린지를 발견하세요.": {
+    "en": "Discover trending dance challenges from Seoul to New York.",
+    "ja": "ソウルからニューヨークまで、人気のダンスチャレンジを見つけましょう。"
+  },
+  "최애와 같은": {
+    "en": "Share the frame",
+    "ja": "推しと同じ"
+  },
+  "프레임 속에서": {
+    "en": "with your favorite dancer",
+    "ja": "フレームで"
+  },
+  "크리에이터의 공식 프레임을 선택하고 함께 춤추는 순간을 완성하세요.": {
+    "en": "Choose an official creator frame and capture your dance together.",
+    "ja": "公式フレームを選んでクリエイターと一緒に踊りましょう。"
+  },
+  "당신의 무대는": {
+    "en": "Your stage",
+    "ja": "あなたのステージは"
+  },
+  "바로 지금": {
+    "en": "starts now",
+    "ja": "今ここから"
+  },
+  "한 번의 촬영으로 참여하고 공유하며 전 세계 댄서들과 연결되세요.": {
+    "en": "Record, share and connect with dancers around the world.",
+    "ja": "撮影してシェアし、世界中のダンサーとつながりましょう。"
+  },
+  "건너뛰기": {
+    "en": "Skip",
+    "ja": "スキップ"
+  },
+  "시작하기": {
+    "en": "Get started",
+    "ja": "始める"
+  },
+  "다음": {
+    "en": "Next",
+    "ja": "次へ"
+  },
+  "글로벌": {
+    "en": "Global",
+    "ja": "グローバル"
+  },
+  "주간": {
+    "en": "Weekly",
+    "ja": "週間"
+  },
+  "월간": {
+    "en": "Monthly",
+    "ja": "月間"
+  },
+  "랭킹": {
+    "en": "Rankings",
+    "ja": "ランキング"
+  },
+  "이번 시즌의": {
+    "en": "This season's",
+    "ja": "今シーズンの"
+  },
+  "가장 뜨거운 MOVEr": {
+    "en": "hottest MOVErs",
+    "ja": "注目のMOVEr"
+  },
+  "전체 순위": {
+    "en": "Full rankings",
+    "ja": "総合順位"
+  },
+  "매주 월요일 업데이트": {
+    "en": "Updated every Monday",
+    "ja": "毎週月曜日に更新"
+  },
+  "게시 요청 식별자를 확인해 주세요.": {
+    "en": "Check the post request identifier.",
+    "ja": "投稿リクエストの識別子を確認してください。"
+  },
+  "전체": {
+    "en": "All",
+    "ja": "すべて"
+  },
+  "요청을 처리하지 못했어요. 다시 시도해 주세요.": {
+    "en": "Couldn't complete the request. Try again.",
+    "ja": "リクエストを処理できません。再試行してください。"
+  },
+  "요청이 취소됐어요.": {
+    "en": "Request cancelled.",
+    "ja": "リクエストをキャンセルしました。"
+  },
+  "HTTPS 백엔드 API 주소를 확인해 주세요.": {
+    "en": "Check the HTTPS API address.",
+    "ja": "HTTPSのAPIアドレスを確認してください。"
+  },
+  "리디렉션 목적지를 안전하게 확인하지 못했어요.": {
+    "en": "Couldn't verify the redirect destination.",
+    "ja": "リダイレクト先を安全に確認できません。"
+  },
+  "로그인이 필요해요.": {
+    "en": "Sign in to continue.",
+    "ja": "ログインしてください。"
+  },
+  "서버에 연결하지 못했어요. 다시 시도해 주세요.": {
+    "en": "Couldn't reach the server. Try again.",
+    "ja": "サーバーに接続できません。再試行してください。"
+  },
+  "서버 응답 형식을 확인하지 못했어요.": {
+    "en": "Unexpected server response.",
+    "ja": "サーバーの応答形式を確認できません。"
+  },
+  "목록 응답 형식을 확인하지 못했어요.": {
+    "en": "Unexpected list response.",
+    "ja": "一覧の応答形式を確認できません。"
+  },
+  "한 번에 1~50개를 요청할 수 있어요.": {
+    "en": "Request 1–50 items at a time.",
+    "ja": "1回に1～50件を指定してください。"
+  },
+  "변경 내용을 저장하지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요.": {
+    "en": "Couldn't save changes. Check storage and retry.",
+    "ja": "変更を保存できません。空き容量を確認して再試行してください。"
+  },
+  "올바른 지연 시간을 지정해 주세요.": {
+    "en": "Enter a valid delay.",
+    "ja": "正しい待ち時間を指定してください。"
+  },
+  "데이터를 불러오지 못했어요. 다시 시도해 주세요.": {
+    "en": "Couldn't load data. Try again.",
+    "ja": "データを読み込めません。再試行してください。"
+  },
+  "로그인이 만료됐어요. 다시 로그인해 주세요.": {
+    "en": "Session expired. Sign in again.",
+    "ja": "ログインの有効期限が切れました。再ログインしてください。"
+  },
+  "영상 제출에 실패했어요. 초안을 유지한 채 다시 시도할 수 있어요.": {
+    "en": "Submission failed. Your draft is saved; please retry.",
+    "ja": "提出できません。下書きを保持したまま再試行できます。"
+  },
+  "목록 요청 범위를 확인해 주세요.": {
+    "en": "Check the requested range.",
+    "ja": "一覧の取得範囲を確認してください。"
+  },
+  "제목은 1~40자로 입력해 주세요.": {
+    "en": "Enter a title of 1–40 characters.",
+    "ja": "タイトルは1～40文字で入力してください。"
+  },
+  "챌린지를 찾을 수 없어요.": {
+    "en": "Challenge not found.",
+    "ja": "チャレンジが見つかりません。"
+  },
+  "사용자 설정을 확인해 주세요.": {
+    "en": "Check your preferences.",
+    "ja": "ユーザー設定を確認してください。"
+  },
+  "제출 요청 식별자를 확인해 주세요.": {
+    "en": "Check the submission identifier.",
+    "ja": "提出リクエストの識別子を確認してください。"
+  },
+  "100MB 이하의 MP4, WebM 또는 Ogg 영상을 선택해 주세요.": {
+    "en": "Choose an MP4, WebM or Ogg video up to 100 MB.",
+    "ja": "100 MB以下のMP4、WebM、Ogg動画を選んでください。"
+  },
+  "공개 범위를 확인해 주세요.": {
+    "en": "Check the visibility setting.",
+    "ja": "公開範囲を確認してください。"
+  },
+  "다른 제출에 사용된 요청 식별자예요. 새 제출을 시작해 주세요.": {
+    "en": "This identifier was used for another submission. Start a new one.",
+    "ja": "別の提出に使用した識別子です。新しい提出を開始してください。"
+  },
+  "제출 정보를 확인하지 못했어요. 새 제출을 시작해 주세요.": {
+    "en": "Submission details unavailable. Start a new submission.",
+    "ja": "提出情報を確認できません。新しく提出してください。"
+  },
+  "보상은 0 이상의 정수로 입력해 주세요.": {
+    "en": "Enter a nonnegative whole number for rewards.",
+    "ja": "報酬には0以上の整数を入力してください。"
+  },
+  "MOVIA 앱을 설치했어요.": {
+    "en": "MOVIA installed.",
+    "ja": "MOVIAをインストールしました。"
+  },
+  "오프라인 기능을 준비하지 못했어요. 연결 상태를 확인한 뒤 다시 열어 주세요.": {
+    "en": "Offline mode unavailable. Check your connection and reopen the app.",
+    "ja": "オフライン機能を準備できません。接続を確認して開き直してください。"
+  },
+  "브라우저 메뉴에서도 앱을 설치할 수 있어요.": {
+    "en": "You can also install MOVIA from the browser menu.",
+    "ja": "ブラウザのメニューからもインストールできます。"
+  },
+  "설치 창을 열지 못했어요. 브라우저 메뉴에서 앱 설치를 선택해 주세요.": {
+    "en": "Couldn't open the installer. Choose Install app in the browser menu.",
+    "ja": "インストール画面を開けません。ブラウザのメニューからインストールしてください。"
+  },
+  "아직 동기화하지 못한 변경 사항이 있어요.": {
+    "en": "Some changes haven't synced yet.",
+    "ja": "未同期の変更があります。"
+  },
+  "내 활동을 불러오지 못했어요.": {
+    "en": "Couldn't load your activity.",
+    "ja": "アクティビティを読み込めません。"
+  },
+  "내 활동을 저장하지 못했어요.": {
+    "en": "Couldn't save your activity.",
+    "ja": "アクティビティを保存できません。"
+  },
+  "이 기기의 변경 사항을 아직 동기화하지 못했어요.": {
+    "en": "Changes on this device haven't synced yet.",
+    "ja": "この端末の変更はまだ同期されていません。"
+  },
+  "내 활동 다시 동기화": {
+    "en": "Sync my activity again",
+    "ja": "アクティビティを再同期"
+  },
+  "이 브라우저에서는 초안을 보관할 수 없어요. 기기에 영상을 저장해 주세요.": {
+    "en": "This browser can't save drafts. Download your video.",
+    "ja": "このブラウザでは下書きを保存できません。動画を端末に保存してください。"
+  },
+  "브라우저 보관함에 접근할 수 없어요. 저장 공간과 브라우저 설정을 확인해 주세요.": {
+    "en": "Can't access the library. Check storage and browser settings.",
+    "ja": "ライブラリにアクセスできません。空き容量とブラウザ設定を確認してください。"
+  },
+  "다른 MOVIA 탭을 닫은 뒤 초안 보관을 다시 시도해 주세요.": {
+    "en": "Close other MOVIA tabs and try saving the draft again.",
+    "ja": "他のMOVIAタブを閉じて、下書きの保存を再試行してください。"
+  },
+  "초안을 보관하지 못했어요. 저장 공간과 브라우저 설정을 확인해 주세요.": {
+    "en": "Couldn't save the draft. Check storage and browser settings.",
+    "ja": "下書きを保存できません。空き容量とブラウザ設定を確認してください。"
+  },
+  "초안을 보관하지 못했어요. 브라우저 저장 공간을 확인하고 다시 시도해 주세요.": {
+    "en": "Couldn't save the draft. Check browser storage and retry.",
+    "ja": "下書きを保存できません。ブラウザの空き容量を確認して再試行してください。"
+  },
+  "촬영한 영상이 없어 초안을 저장할 수 없어요.": {
+    "en": "No recording available to save as a draft.",
+    "ja": "撮影した動画がないため下書きを保存できません。"
+  },
+  "DEMO DATA": {
+    "en": "DEMO DATA",
+    "ja": "デモデータ"
+  },
+  "plays": {
+    "en": "plays",
+    "ja": "回再生"
+  },
+  "HOT": {
+    "en": "HOT",
+    "ja": "注目"
+  },
+  "Bounce": {
+    "en": "Bounce",
+    "ja": "バウンス"
+  },
+  "Turn": {
+    "en": "Turn",
+    "ja": "ターン"
+  },
+  "Pose": {
+    "en": "Pose",
+    "ja": "ポーズ"
+  },
+  "YOUR MOVIA": {
+    "en": "YOUR MOVIA",
+    "ja": "あなたのMOVIA"
+  },
+  "CREATOR STUDIO": {
+    "en": "CREATOR STUDIO",
+    "ja": "クリエイタースタジオ"
+  },
+  "WEEKLY GROWTH": {
+    "en": "WEEKLY GROWTH",
+    "ja": "週間の成長"
+  },
+  "FAN PARTICIPATION": {
+    "en": "FAN PARTICIPATION",
+    "ja": "ファン参加"
+  },
+  "MY CHALLENGES": {
+    "en": "MY CHALLENGES",
+    "ja": "マイチャレンジ"
+  },
+  "OFFICIAL FRAMES": {
+    "en": "OFFICIAL FRAMES",
+    "ja": "公式フレーム"
+  },
+  "Choreographer · Dancer": {
+    "en": "Choreographer · Dancer",
+    "ja": "振付師・ダンサー"
+  },
+  "OFFICIAL": {
+    "en": "OFFICIAL",
+    "ja": "公式"
+  },
+  "Duo Frame": {
+    "en": "Duo Frame",
+    "ja": "デュオフレーム"
+  },
+  "FOR YOU": {
+    "en": "FOR YOU",
+    "ja": "おすすめ"
+  },
+  "FOLLOWING": {
+    "en": "FOLLOWING",
+    "ja": "フォロー中"
+  },
+  "WELCOME TO MOVIA": {
+    "en": "WELCOME TO MOVIA",
+    "ja": "MOVIAへようこそ"
+  },
+  "LEVEL 08 · MOVER": {
+    "en": "LEVEL 08 · MOVER",
+    "ja": "レベル08 · MOVER"
+  },
+  "CREATOR MODE": {
+    "en": "CREATOR MODE",
+    "ja": "クリエイターモード"
+  },
+  "GLOBAL TREND": {
+    "en": "GLOBAL TREND",
+    "ja": "世界のトレンド"
+  },
+  "LEAGUE": {
+    "en": "LEAGUE",
+    "ja": "リーグ"
+  },
+  "MY RANK": {
+    "en": "MY RANK",
+    "ja": "自分の順位"
+  },
+  "TOP 8%": {
+    "en": "TOP 8%",
+    "ja": "上位8%"
+  },
+  "PUBLISHED": {
+    "en": "PUBLISHED",
+    "ja": "公開済み"
+  },
+  "PREVIEW": {
+    "en": "PREVIEW",
+    "ja": "プレビュー"
+  },
+  "K plays": {
+    "en": "K plays",
+    "ja": "千回再生"
+  },
+  "Coming Soon": {
+    "en": "Coming Soon",
+    "ja": "近日公開"
+  },
+  "POST SAVED": {
+    "en": "POST SAVED",
+    "ja": "投稿を保存しました"
+  },
+  "KEEP MOVING": {
+    "en": "KEEP MOVING",
+    "ja": "次のチャレンジ"
+  },
+  "FINAL TOUCH": {
+    "en": "FINAL TOUCH",
+    "ja": "仕上げ"
+  },
+  "· OFFICIAL": {
+    "en": "· OFFICIAL",
+    "ja": "· 公式"
+  },
+  "PREMIUM": {
+    "en": "PREMIUM",
+    "ja": "プレミアム"
+  },
+  "YOU": {
+    "en": "YOU",
+    "ja": "あなた"
+  },
+  "UPLOADING YOUR MOVE": {
+    "en": "UPLOADING YOUR MOVE",
+    "ja": "動画を提出中"
+  },
+  "Dance Studio": {
+    "en": "Dance Studio",
+    "ja": "ダンススタジオ"
+  },
+  "CAMERA BLOCKED": {
+    "en": "CAMERA BLOCKED",
+    "ja": "カメラへのアクセスが拒否されました"
+  },
+  "ONE-TIME PERMISSION": {
+    "en": "ONE-TIME PERMISSION",
+    "ja": "初回の権限設定"
+  },
+  "STEP DEMO": {
+    "en": "STEP DEMO",
+    "ja": "ステップのお手本"
+  },
+  "FRAME": {
+    "en": "FRAME",
+    "ja": "フレーム"
+  },
+  "READY": {
+    "en": "READY",
+    "ja": "準備完了"
+  },
+  "FREE": {
+    "en": "FREE",
+    "ja": "無料"
+  },
+  "MOVE THE WORLD": {
+    "en": "MOVE THE WORLD",
+    "ja": "世界を動かそう"
+  },
+  "DANCE TOGETHER": {
+    "en": "DANCE TOGETHER",
+    "ja": "一緒に踊ろう"
+  },
+  "YOUR STAGE": {
+    "en": "YOUR STAGE",
+    "ja": "あなたのステージ"
+  },
+  "{0}의 리듬에 맞춰 기본 스텝부터 연습해 보세요. {1}의 가이드를 참고하고 마지막 포즈에서 시선을 카메라에 고정하세요.": {
+    "en": "Practice the basic steps to the beat of {0}. Follow {1}’s guide and look at the camera for the final pose.",
+    "ja": "{0}のリズムに合わせて基本ステップを練習しましょう。{1}のガイドを参考に、最後のポーズでカメラを見ましょう。"
+  },
+  "{0}와 함께 움직여보세요.": {
+    "en": "Dance along with {0}.",
+    "ja": "{0}と一緒に踊りましょう。"
+  },
+  "나란히 서서 {0}와 함께 춤춰요": {
+    "en": "Dance side by side with {0}.",
+    "ja": "{0}と並んで踊ろう。"
+  },
+  "{0}의 게시 기록을 이 기기에 저장했어요.": {
+    "en": "Your post for {0} was saved on this device.",
+    "ja": "{0}の投稿記録をこの端末に保存しました。"
+  },
+  "챌린지 변경 사항을 소개해 주세요": {
+    "en": "Describe your changes",
+    "ja": "チャレンジの変更内容を紹介してください"
+  },
+  "새 챌린지를 소개해 주세요": {
+    "en": "Introduce your new challenge",
+    "ja": "新しいチャレンジを紹介してください"
+  }
+}

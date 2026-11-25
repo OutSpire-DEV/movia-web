@@ -5,6 +5,7 @@ import { CreatorRow } from "../components/CreatorRow";
 import { Header } from "../components/Header";
 import { RequestState } from "../components/RequestState";
 import { useChallenges, useCreators } from "../hooks/useCatalogQueries";
+import { useLanguage } from "../i18n/language";
 import type { Challenge, Creator } from "../types";
 
 const boardLimit = 3;
@@ -31,6 +32,7 @@ export function ChallengesPage({
   onOpenProfile: (creator: Creator) => void;
   onJoin: (challenge: Challenge) => void;
 }) {
+  const { t } = useLanguage();
   const board = useChallenges({ sort: "popular", limit: boardLimit });
   const creators = useCreators();
   const [watchingId, setWatchingId] = useState<string | null>(null);
@@ -38,11 +40,11 @@ export function ChallengesPage({
   useBoardRefresh(creators);
   return (
     <main className="app-page challenge-board-page">
-      <Header title="챌린지" />
+      <Header title={t("챌린지")} />
       <section aria-labelledby="trending-challenges">
         <div className="board-heading">
-          <h2 id="trending-challenges">트렌딩 챌린지</h2>
-          <span>조회수 기준</span>
+          <h2 id="trending-challenges">{t("트렌딩 챌린지")}</h2>
+          <span>{t("조회수 기준")}</span>
         </div>
         <RequestState
           loading={board.loading && !board.data}
@@ -61,13 +63,13 @@ export function ChallengesPage({
           ))}
         </div>
         {!board.loading && !board.error && !board.items.length && (
-          <p className="request-state">아직 등록된 챌린지가 없어요.</p>
+          <p className="request-state">{t("아직 등록된 챌린지가 없어요.")}</p>
         )}
       </section>
       <section aria-labelledby="featured-creators">
         <div className="board-heading">
-          <h2 id="featured-creators">주목받는 크리에이터</h2>
-          <span>팔로워 수 기준</span>
+          <h2 id="featured-creators">{t("주목받는 크리에이터")}</h2>
+          <span>{t("팔로워 수 기준")}</span>
         </div>
         <RequestState
           loading={creators.loading && !creators.data}
@@ -80,7 +82,7 @@ export function ChallengesPage({
           ))}
         </div>
         {!creators.loading && !creators.error && !creators.creators.length && (
-          <p className="request-state">아직 등록된 크리에이터가 없어요.</p>
+          <p className="request-state">{t("아직 등록된 크리에이터가 없어요.")}</p>
         )}
       </section>
     </main>

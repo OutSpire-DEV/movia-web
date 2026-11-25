@@ -2,9 +2,11 @@ import { Check, ChevronDown, ChevronRight, Languages } from "lucide-react";
 
 import { Header } from "../components/Header";
 import { countries } from "../data/countries";
+import { languages, useLanguage } from "../i18n/language";
 import { useViewer } from "../state/ViewerProvider";
 
 export function CountrySetup({ onDone }: { onDone: () => void }) {
+  const { t } = useLanguage();
   const { preferences, updatePreferences } = useViewer();
   const { country, language } = preferences;
   return (
@@ -12,15 +14,15 @@ export function CountrySetup({ onDone }: { onDone: () => void }) {
       <div className="setup-progress">
         <i />
       </div>
-      <Header title="기본 설정" right={<span className="flow-step">1 / 1</span>} />
+      <Header title={t("기본 설정")} right={<span className="flow-step">1 / 1</span>} />
       <section className="setup-copy">
-        <p className="eyebrow">YOUR MOVIA</p>
+        <p className="eyebrow">{t("YOUR MOVIA")}</p>
         <h1>
-          어디에서
+          {t("어디에서")}
           <br />
-          춤추고 있나요?
+          {t("춤추고 있나요?")}
         </h1>
-        <p>내 지역의 인기 챌린지와 크리에이터를 먼저 보여드릴게요.</p>
+        <p>{t("내 지역의 인기 챌린지와 크리에이터를 먼저 보여드릴게요.")}</p>
       </section>
       <div className="country-options">
         {countries.map((item) => (
@@ -33,7 +35,7 @@ export function CountrySetup({ onDone }: { onDone: () => void }) {
           >
             <span>{item.flag}</span>
             <div>
-              <b>{item.name}</b>
+              <b>{t(item.name)}</b>
               <small>{item.trend}</small>
             </div>
             {country === item.name ? <Check size={17} /> : <ChevronRight size={17} />}
@@ -43,27 +45,27 @@ export function CountrySetup({ onDone }: { onDone: () => void }) {
       <label className="setup-language">
         <Languages size={18} />
         <span>
-          <small>선호 언어</small>
+          <small>{t("선호 언어")}</small>
           <b>{language}</b>
         </span>
         <select
-          aria-label="앱 언어"
+          aria-label={t("앱 언어")}
           value={language}
           onChange={(event) =>
             void updatePreferences({ ...preferences, language: event.target.value })
           }
         >
-          <option>한국어</option>
-          <option>English</option>
-          <option>日本語</option>
+          {Object.keys(languages).map((name) => (
+            <option key={name}>{name}</option>
+          ))}
         </select>
         <ChevronDown size={16} />
       </label>
       <div className="setup-action">
         <button type="button" className="primary-cta" onClick={onDone}>
-          MOVIA 시작하기 <ChevronRight size={18} />
+          {t("MOVIA 시작하기")} <ChevronRight size={18} />
         </button>
-        <p>국가와 선호 언어는 MY에서 변경할 수 있어요. 현재 화면은 한국어로 제공해요.</p>
+        <p>{t("국가와 선호 언어는 MY에서 변경할 수 있어요.")}</p>
       </div>
     </main>
   );

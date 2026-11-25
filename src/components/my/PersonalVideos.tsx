@@ -3,10 +3,12 @@ import { useState } from "react";
 import type { VideoDraft } from "../../features/capture";
 import { useChallengesByIds, useSubmissions } from "../../hooks/useCatalogQueries";
 import { useLocalDrafts } from "../../hooks/useLocalDrafts";
+import { useLanguage } from "../../i18n/language";
 import { RequestState } from "../RequestState";
 import { PersonalVideoCard } from "./PersonalVideoCard";
 
 export function PersonalVideos({ onEdit }: { onEdit: (draft: VideoDraft) => void }) {
+  const { t } = useLanguage();
   const drafts = useLocalDrafts();
   const submissions = useSubmissions();
   const [playingId, setPlayingId] = useState<string | null>(null);
@@ -37,8 +39,8 @@ export function PersonalVideos({ onEdit }: { onEdit: (draft: VideoDraft) => void
   return (
     <div className="my-collection-content">
       <RequestState loading={drafts.loading} error={drafts.error} onRetry={drafts.reload} />
-      <section aria-label="완료한 영상">
-        <h3>완료한 영상</h3>
+      <section aria-label={t("완료한 영상")}>
+        <h3>{t("완료한 영상")}</h3>
         <RequestState
           loading={submissions.loading}
           error={submissions.error}
@@ -59,15 +61,17 @@ export function PersonalVideos({ onEdit }: { onEdit: (draft: VideoDraft) => void
           !submissions.loading &&
           !drafts.error &&
           !submissions.error &&
-          !completed.length && <p className="collection-empty">아직 제출한 영상이 없어요.</p>}
+          !completed.length && (
+            <p className="collection-empty">{t("아직 제출한 영상이 없어요.")}</p>
+          )}
       </section>
-      <section aria-label="임시저장">
-        <h3>임시저장</h3>
+      <section aria-label={t("임시저장")}>
+        <h3>{t("임시저장")}</h3>
         {pending.map((draft) => (
           <PersonalVideoCard key={draft.id} draft={draft} onEdit={onEdit} />
         ))}
         {!drafts.loading && !drafts.error && !pending.length && (
-          <p className="collection-empty">편집 중인 영상이 여기에 보관돼요.</p>
+          <p className="collection-empty">{t("편집 중인 영상이 여기에 보관돼요.")}</p>
         )}
       </section>
     </div>

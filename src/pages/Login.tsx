@@ -3,9 +3,11 @@ import { ChevronDown, ChevronRight, Globe2, Languages, Sparkles } from "lucide-r
 import { Logo } from "../components/Logo";
 import { photos } from "../data/assets";
 import { countries } from "../data/countries";
+import { languages, useLanguage } from "../i18n/language";
 import { useViewer } from "../state/ViewerProvider";
 
 export function Login({ onDone, onCreator }: { onDone: () => void; onCreator: () => void }) {
+  const { t } = useLanguage();
   const { preferences, updatePreferences } = useViewer();
   const { country, language } = preferences;
   return (
@@ -24,36 +26,38 @@ export function Login({ onDone, onCreator }: { onDone: () => void; onCreator: ()
         <Logo />
       </div>
       <section className="login-panel">
-        <p className="eyebrow">WELCOME TO MOVIA</p>
+        <p className="eyebrow">{t("WELCOME TO MOVIA")}</p>
         <h1>
-          춤으로 연결되는
+          {t("춤으로 연결되는")}
           <br />
-          새로운 세계
+          {t("새로운 세계")}
         </h1>
-        <p className="muted">간편하게 시작하고 나만의 무대를 만들어보세요.</p>
+        <p className="muted">{t("간편하게 시작하고 나만의 무대를 만들어보세요.")}</p>
         <div className="social-stack">
           <button type="button" className="social apple" onClick={onDone}>
-            <b>●</b> Apple로 계속하기
+            <b>●</b> {t("Apple로 계속하기")}
           </button>
           <button type="button" className="social google" onClick={onDone}>
-            <span>G</span> Google로 계속하기
+            <span>G</span> {t("Google로 계속하기")}
           </button>
         </div>
         <div className="or">
           <span />
-          또는
+          {t("또는")}
           <span />
         </div>
         <div className="settings-row">
           <label>
             <Globe2 size={17} />
             <select
-              aria-label="국가"
+              aria-label={t("국가")}
               value={country}
               onChange={(e) => void updatePreferences({ ...preferences, country: e.target.value })}
             >
               {countries.map(({ name }) => (
-                <option key={name}>{name}</option>
+                <option key={name} value={name}>
+                  {t(name)}
+                </option>
               ))}
             </select>
             <ChevronDown size={15} />
@@ -61,25 +65,24 @@ export function Login({ onDone, onCreator }: { onDone: () => void; onCreator: ()
           <label>
             <Languages size={17} />
             <select
-              aria-label="선호 언어"
+              aria-label={t("선호 언어")}
               value={language}
               onChange={(e) => void updatePreferences({ ...preferences, language: e.target.value })}
             >
-              <option>한국어</option>
-              <option>English</option>
-              <option>日本語</option>
+              {Object.keys(languages).map((name) => (
+                <option key={name}>{name}</option>
+              ))}
             </select>
             <ChevronDown size={15} />
           </label>
         </div>
-        <p className="mt-2 text-xs text-[var(--muted)]">
-          선호 언어를 저장합니다. 현재 화면은 한국어로 제공해요.
-        </p>
+        <p className="mt-2 text-xs text-[var(--muted)]">{t("선택한 언어는 이 기기에 저장돼요.")}</p>
         <button type="button" className="creator-login" onClick={onCreator}>
-          <Sparkles size={16} /> 크리에이터 계정으로 데모 시작 <ChevronRight size={15} />
+          <Sparkles size={16} /> {t("크리에이터 계정으로 데모 시작")} <ChevronRight size={15} />
         </button>
         <p className="legal">
-          계속하면 MOVIA의 <u>이용약관</u> 및 <u>개인정보처리방침</u>에 동의하게 됩니다.
+          {t("계속하면 MOVIA의")} <u>{t("이용약관")}</u> {t("및")} <u>{t("개인정보처리방침")}</u>
+          {t("에 동의하게 됩니다.")}
         </p>
       </section>
     </main>

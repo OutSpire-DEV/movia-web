@@ -23,6 +23,7 @@ import { PlusIcon } from "../components/PlusIcon";
 import { RequestState } from "../components/RequestState";
 import { useChallengeFeed, useFrames } from "../hooks/useCatalogQueries";
 import { useCreatorDashboard } from "../hooks/useCreatorDashboard";
+import { useLanguage } from "../i18n/language";
 import type { CreatorTab } from "../types";
 
 const weeklyParticipation = [
@@ -36,6 +37,7 @@ const weeklyParticipation = [
 ];
 
 export function CreatorDashboard({ onExit }: { onExit: () => void }) {
+  const { t, locale } = useLanguage();
   const frameResource = useFrames();
   const { frames: studioFrames } = frameResource;
   const challenges = useChallengeFeed({ artist: "MISO", sort: "latest" });
@@ -72,14 +74,14 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
       <header className="creator-header">
         <div>
           <p>
-            CREATOR STUDIO <DemoBadge />
+            {t("CREATOR STUDIO")} <DemoBadge />
           </p>
           <h1>
             MISO <i className="verified">✓</i>
           </h1>
         </div>
         <button type="button" onClick={onExit}>
-          <UserRound size={17} /> 팬 모드
+          <UserRound size={17} /> {t("팬 모드")}
         </button>
       </header>
       <nav className="creator-tabs">
@@ -90,7 +92,7 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
             className={tab === item ? "active" : ""}
             onClick={() => setTab(item)}
           >
-            {item}
+            {t(item)}
           </button>
         ))}
       </nav>
@@ -98,11 +100,11 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
         <>
           <section className="creator-welcome">
             <div>
-              <p className="eyebrow">WEEKLY GROWTH</p>
+              <p className="eyebrow">{t("WEEKLY GROWTH")}</p>
               <h2>
-                이번 주 팬 참여가
+                {t("이번 주 팬 참여가")}
                 <br />
-                <b>24.8%</b> 늘었어요
+                <b>24.8%</b> {t("늘었어요")}
               </h2>
             </div>
             <BarChart3 size={47} />
@@ -114,7 +116,7 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
               </span>
               <b>284K</b>
               <small>
-                총 참여자 <em>+12%</em>
+                {t("총 참여자")} <em>+12%</em>
               </small>
             </div>
             <div>
@@ -123,7 +125,7 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
               </span>
               <b>8.2M</b>
               <small>
-                총 재생 <em>+18%</em>
+                {t("총 재생")} <em>+18%</em>
               </small>
             </div>
             <div>
@@ -132,25 +134,25 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
               </span>
               <b>67.4%</b>
               <small>
-                완주율 <em>+4%</em>
+                {t("완주율")} <em>+4%</em>
               </small>
             </div>
             <div>
               <span>
                 <Wallet size={17} />
               </span>
-              <b>미지원</b>
-              <small>리워드</small>
+              <b>{t("미지원")}</b>
+              <small>{t("리워드")}</small>
             </div>
           </div>
           <section className="analytics-card">
             <div className="section-row">
               <div>
-                <p className="eyebrow">FAN PARTICIPATION</p>
-                <h2>참여 추이</h2>
+                <p className="eyebrow">{t("FAN PARTICIPATION")}</p>
+                <h2>{t("참여 추이")}</h2>
               </div>
               <button type="button" onClick={() => notify("챌린지 기간을 설정했어요.")}>
-                7일 <ChevronDown size={14} />
+                {t("7일")} <ChevronDown size={14} />
               </button>
             </div>
             <div className="simple-chart">
@@ -162,15 +164,15 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
             </div>
             <div className="chart-labels">
               {weeklyParticipation.map(({ day }) => (
-                <span key={day}>{day}</span>
+                <span key={day}>{t(day)}</span>
               ))}
             </div>
           </section>
           <section className="frame-analytics">
             <div className="section-row">
-              <h2>인기 프레임</h2>
+              <h2>{t("인기 프레임")}</h2>
               <button type="button" onClick={() => setTab("프레임")}>
-                전체보기
+                {t("전체보기")}
               </button>
             </div>
             {studioFrames.slice(0, 2).map((frame, index) => (
@@ -179,7 +181,10 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
                 <img src={frame.image} alt="" />
                 <span>
                   <strong>{frame.name}</strong>
-                  <small>{index === 0 ? "148K" : "92K"}회 사용</small>
+                  <small>
+                    {index === 0 ? "148K" : "92K"}
+                    {t("회 사용")}
+                  </small>
                 </span>
                 <em>{index === 0 ? "52%" : "31%"}</em>
               </div>
@@ -191,11 +196,11 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
         <section className="creator-manage">
           <div className="manage-title">
             <div>
-              <p className="eyebrow">MY CHALLENGES</p>
-              <h2>챌린지 관리</h2>
+              <p className="eyebrow">{t("MY CHALLENGES")}</p>
+              <h2>{t("챌린지 관리")}</h2>
             </div>
             <button type="button" onClick={() => startWizard()}>
-              <PlusIcon /> 새 챌린지
+              <PlusIcon /> {t("새 챌린지")}
             </button>
           </div>
           <div className="manage-filters">
@@ -206,7 +211,7 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
                 className={manageFilter === item ? "active" : ""}
                 onClick={() => setManageFilter(item)}
               >
-                {item}{" "}
+                {t(item)}{" "}
                 {[Math.max(0, challenges.total - endedIds.length), 0, endedIds.length][index]}
               </button>
             ))}
@@ -219,15 +224,15 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
           {manageFilter === "예약" ? (
             <div className="creator-filter-state">
               <CalendarDays size={22} />
-              <b>예약된 챌린지가 없어요.</b>
+              <b>{t("예약된 챌린지가 없어요.")}</b>
               <button type="button" onClick={() => setManageFilter("진행 중")}>
-                진행 중 보기
+                {t("진행 중 보기")}
               </button>
             </div>
           ) : (
             <>
               {!challenges.loading && !challenges.error && !managed.length && (
-                <p className="request-state">표시할 챌린지가 없어요.</p>
+                <p className="request-state">{t("표시할 챌린지가 없어요.")}</p>
               )}
               {managed.map((challenge) => (
                 <article
@@ -236,24 +241,24 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
                 >
                   <div className="manage-thumb">
                     <img src={challenge.image} alt="" />
-                    <span>{endedIds.includes(challenge.id) ? "종료" : "LIVE"}</span>
+                    <span>{endedIds.includes(challenge.id) ? t("종료") : "LIVE"}</span>
                   </div>
                   <div className="manage-info">
                     <small>
-                      {new Date(challenge.publishedAt).toLocaleDateString("ko-KR", {
+                      {new Date(challenge.publishedAt).toLocaleDateString(locale, {
                         timeZone: "Asia/Seoul",
                       })}
                     </small>
                     <h3>{challenge.title}</h3>
                     <p>
-                      <Eye size={13} /> {challenge.views} 재생
+                      <Eye size={13} /> {challenge.views} {t("재생")}
                     </p>
                     <div>
                       <button type="button" onClick={() => setParticipants(true)}>
-                        <Video size={14} /> 영상
+                        <Video size={14} /> {t("영상")}
                       </button>
                       <button type="button" onClick={() => editChallenge(challenge)}>
-                        <Edit3 size={14} /> 수정
+                        <Edit3 size={14} /> {t("수정")}
                       </button>
                       <button type="button" onClick={() => toggleEnded(challenge.id)}>
                         {endedIds.includes(challenge.id) ? (
@@ -261,7 +266,7 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
                         ) : (
                           <X size={14} />
                         )}
-                        {endedIds.includes(challenge.id) ? "재개" : "종료"}
+                        {endedIds.includes(challenge.id) ? t("재개") : t("종료")}
                       </button>
                     </div>
                   </div>
@@ -269,7 +274,7 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
               ))}
               {challenges.hasMore && (
                 <button type="button" disabled={challenges.loading} onClick={challenges.loadMore}>
-                  챌린지 더 보기
+                  {t("챌린지 더 보기")}
                 </button>
               )}
             </>
@@ -280,11 +285,11 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
         <section className="creator-manage">
           <div className="manage-title">
             <div>
-              <p className="eyebrow">OFFICIAL FRAMES</p>
-              <h2>프레임 관리</h2>
+              <p className="eyebrow">{t("OFFICIAL FRAMES")}</p>
+              <h2>{t("프레임 관리")}</h2>
             </div>
             <button type="button" onClick={() => notify("공식 프레임 업로드를 시작했어요.")}>
-              <Upload size={15} /> 업로드
+              <Upload size={15} /> {t("업로드")}
             </button>
           </div>
           <RequestState
@@ -297,14 +302,18 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
               <article key={frame.id}>
                 <div>
                   <img src={frame.image} alt="" />
-                  <span>{frame.premium ? "PREMIUM" : "FREE"}</span>
+                  <span>{frame.premium ? t("PREMIUM") : t("FREE")}</span>
                 </div>
                 <h3>{frame.name}</h3>
                 <p>
-                  {148 - index * 39}K회 사용 · 전환율 {52 - index * 9}%
+                  {148 - index * 39}
+                  {t("K회 사용 · 전환율")} {52 - index * 9}%
                 </p>
-                <button type="button" onClick={() => notify(`${frame.name} 관리 화면을 열었어요.`)}>
-                  <Edit3 size={14} /> 관리
+                <button
+                  type="button"
+                  onClick={() => notify(t("{0} 관리 화면을 열었어요.", frame.name))}
+                >
+                  <Edit3 size={14} /> {t("관리")}
                 </button>
               </article>
             ))}
@@ -313,22 +322,22 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
       )}
       {tab === "리워드" && (
         <section className="empty-state">
-          <h2>리워드는 현재 지원하지 않아요</h2>
-          <p>제공 여부와 지급 기준이 정해지면 안내할게요.</p>
+          <h2>{t("리워드는 현재 지원하지 않아요")}</h2>
+          <p>{t("제공 여부와 지급 기준이 정해지면 안내할게요.")}</p>
         </section>
       )}
       <button
         type="button"
         className="creator-fab"
         onClick={() => startWizard()}
-        aria-label="챌린지 생성"
+        aria-label={t("챌린지 생성")}
       >
         <PlusIcon />
       </button>
       {notice && (
         <div className="studio-toast">
           <Check size={15} />
-          {notice}
+          {t(notice)}
         </div>
       )}
     </main>

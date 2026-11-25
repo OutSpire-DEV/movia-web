@@ -4,8 +4,10 @@ import { useState } from "react";
 import { DemoBadge } from "../components/DemoBadge";
 import { Header } from "../components/Header";
 import { flags, photos } from "../data/assets";
+import { useLanguage } from "../i18n/language";
 
 export function RankingPage({ onBack }: { onBack: () => void }) {
+  const { t } = useLanguage();
   const [scope, setScope] = useState<"글로벌" | "대한민국">("글로벌");
   const [period, setPeriod] = useState<"주간" | "월간">("주간");
   const rankers = [
@@ -17,7 +19,7 @@ export function RankingPage({ onBack }: { onBack: () => void }) {
   ];
   return (
     <main className="sub-page">
-      <Header title="랭킹" back={onBack} right={<DemoBadge />} />
+      <Header title={t("랭킹")} back={onBack} right={<DemoBadge />} />
       <div className="dual-filter">
         <div>
           {(["글로벌", "대한민국"] as const).map((item) => (
@@ -28,7 +30,7 @@ export function RankingPage({ onBack }: { onBack: () => void }) {
               onClick={() => setScope(item)}
             >
               {item === "글로벌" ? "🌐 " : "🇰🇷 "}
-              {item}
+              {t(item)}
             </button>
           ))}
         </div>
@@ -40,19 +42,19 @@ export function RankingPage({ onBack }: { onBack: () => void }) {
               className={period === item ? "active" : ""}
               onClick={() => setPeriod(item)}
             >
-              {item}
+              {t(item)}
             </button>
           ))}
         </div>
       </div>
       <section className="rank-hero">
         <p className="eyebrow">
-          {scope.toUpperCase()} · {period} LEAGUE
+          {t(scope.toUpperCase())} · {t(period)} {t("LEAGUE")}
         </p>
         <h1>
-          이번 시즌의
+          {t("이번 시즌의")}
           <br />
-          가장 뜨거운 MOVEr
+          {t("가장 뜨거운 MOVEr")}
         </h1>
         <div className="rank-podium">
           {[rankers[1], rankers[0], rankers[2]].map((person, index) => {
@@ -74,19 +76,19 @@ export function RankingPage({ onBack }: { onBack: () => void }) {
       <div className="my-rank">
         <span>
           <b>128</b>
-          <small>MY RANK</small>
+          <small>{t("MY RANK")}</small>
         </span>
         <img src={photos.dance2} alt="" />
         <div>
           <b>Hana Kim</b>
           <small>↑ 24 · 12,450 P</small>
         </div>
-        <span className="rank-up">TOP 8%</span>
+        <span className="rank-up">{t("TOP 8%")}</span>
       </div>
       <section className="ranking-list">
         <div className="section-row">
-          <h2>전체 순위</h2>
-          <small>매주 월요일 업데이트</small>
+          <h2>{t("전체 순위")}</h2>
+          <small>{t("매주 월요일 업데이트")}</small>
         </div>
         {rankers.slice(3).map((person, index) => (
           <div className="rank-row" key={person.name}>

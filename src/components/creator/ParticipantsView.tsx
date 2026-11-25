@@ -1,6 +1,7 @@
 import { Check, Play, SlidersHorizontal } from "lucide-react";
 
 import { useChallenges } from "../../hooks/useCatalogQueries";
+import { useLanguage } from "../../i18n/language";
 import { Header } from "../Header";
 import { IconButton } from "../IconButton";
 import { RequestState } from "../RequestState";
@@ -12,15 +13,16 @@ type ParticipantsViewProps = {
 };
 
 export function ParticipantsView({ onBack, notice, onNotify }: ParticipantsViewProps) {
+  const { t } = useLanguage();
   const resource = useChallenges();
   const challenges = resource.items;
   return (
     <main className="sub-page">
       <Header
-        title="참여자 영상"
+        title={t("참여자 영상")}
         back={onBack}
         right={
-          <IconButton label="필터">
+          <IconButton label={t("필터")}>
             <SlidersHorizontal size={19} />
           </IconButton>
         }
@@ -28,9 +30,9 @@ export function ParticipantsView({ onBack, notice, onNotify }: ParticipantsViewP
       <div className="participant-summary">
         <div>
           <p className="eyebrow">MAGNETIC MOVE</p>
-          <h1>284K 참여 영상</h1>
+          <h1>{t("284K 참여 영상")}</h1>
         </div>
-        <span>완주율 67.4%</span>
+        <span>{t("완주율 67.4%")}</span>
       </div>
       <RequestState loading={resource.loading} error={resource.error} onRetry={resource.reload} />
       <div className="participant-grid">
@@ -42,7 +44,10 @@ export function ParticipantsView({ onBack, notice, onNotify }: ParticipantsViewP
             </div>
             <span>
               <b>@mover_{index + 18}</b>
-              <small>{18 + index * 7}K plays</small>
+              <small>
+                {18 + index * 7}
+                {t("K plays")}
+              </small>
             </span>
           </button>
         ))}
@@ -50,7 +55,7 @@ export function ParticipantsView({ onBack, notice, onNotify }: ParticipantsViewP
       {notice && (
         <div className="studio-toast">
           <Check size={15} />
-          {notice}
+          {t(notice)}
         </div>
       )}
     </main>

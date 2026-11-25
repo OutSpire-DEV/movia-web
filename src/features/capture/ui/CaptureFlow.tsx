@@ -3,6 +3,7 @@ import { type ReactElement, useMemo } from "react";
 import { Header } from "../../../components/Header";
 import { RequestState } from "../../../components/RequestState";
 import { useChallenges, useFrames } from "../../../hooks/useCatalogQueries";
+import { useLanguage } from "../../../i18n/language";
 import type { StudioFrame } from "../../../types";
 import { useCaptureFlow } from "../hooks/useCaptureFlow";
 import type { CaptureFlowProps } from "../model/contracts";
@@ -15,6 +16,7 @@ import { StudioStep } from "./StudioStep";
 import { SubmittingStep } from "./SubmittingStep";
 
 export function CaptureFlow(props: CaptureFlowProps) {
+  const { t } = useLanguage();
   const catalog = useFrames();
   const frames = useMemo(
     () => framesForChallenge(props.challenge, catalog.frames),
@@ -24,10 +26,10 @@ export function CaptureFlow(props: CaptureFlowProps) {
   if (!initialFrame)
     return (
       <div className="capture-flow">
-        <Header title="프레임 선택" back={props.onClose} />
+        <Header title={t("프레임 선택")} back={props.onClose} />
         <RequestState loading={catalog.loading} error={catalog.error} onRetry={catalog.reload} />
         {!catalog.loading && !catalog.error && (
-          <p className="request-state">사용할 수 있는 촬영 프레임이 없어요.</p>
+          <p className="request-state">{t("사용할 수 있는 촬영 프레임이 없어요.")}</p>
         )}
       </div>
     );

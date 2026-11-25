@@ -20,7 +20,7 @@ export const DEFAULT_VIEWER: ViewerState = {
   likedChallengeIds: [],
   savedChallengeIds: [],
   followedCreatorNames: [],
-  preferences: { country: "대한민국", language: "한국어" },
+  preferences: { country: "대한민국", language: "English" },
 };
 const ACCOUNT_KEY = "movia.mock.account.v1";
 const CATALOG_KEY = "movia.mock.challenges.v1";

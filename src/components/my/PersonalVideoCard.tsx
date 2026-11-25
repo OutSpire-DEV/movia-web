@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import type { VideoDraft } from "../../features/capture";
 import { useObjectUrl } from "../../hooks/useObjectUrl";
+import { useLanguage } from "../../i18n/language";
 import type { Submission } from "../../types/api";
 
 export function PersonalVideoCard({
@@ -20,12 +21,13 @@ export function PersonalVideoCard({
   onTogglePlay?: () => void;
   onEdit: (draft: VideoDraft) => void;
 }) {
-  const title = submission?.title || draft?.title || "제목 없는 영상";
+  const { locale, t } = useLanguage();
+  const title = submission?.title || draft?.title || t("제목 없는 영상");
   const completed = Boolean(submission || draft?.submissionId);
   const url = useObjectUrl(draft?.outputVideo ?? draft?.video ?? null);
   const [failedUrl, setFailedUrl] = useState("");
-  const views = submission?.viewCount?.toLocaleString("ko-KR") ?? "—";
-  const likes = submission?.likeCount?.toLocaleString("ko-KR") ?? "—";
+  const views = submission?.viewCount?.toLocaleString(locale) ?? "—";
+  const likes = submission?.likeCount?.toLocaleString(locale) ?? "—";
   return (
     <article aria-label={title} className="my-video-card">
       <div className="my-video-row">
@@ -36,11 +38,11 @@ export function PersonalVideoCard({
             preload="metadata"
             muted
             playsInline
-            aria-label={`${title} 썸네일`}
+            aria-label={t("{0} 썸네일", title)}
             onError={() => setFailedUrl(url)}
           />
         ) : cover ? (
-          <img className="my-thumbnail" src={cover} alt="챌린지 표지" />
+          <img className="my-thumbnail" src={cover} alt={t("챌린지 표지")} />
         ) : (
           <span className="my-thumbnail">
             <Film size={20} />
@@ -48,17 +50,17 @@ export function PersonalVideoCard({
         )}
         <div className="my-video-info">
           <h4>{title}</h4>
-          {submission && <small>게시 완료</small>}
+          {submission && <small>{t("게시 완료")}</small>}
           {completed && (
             <div className="my-video-stats">
               <span>
                 <Eye size={13} aria-hidden="true" />
-                <span className="sr-only">조회수 </span>
+                <span className="sr-only">{t("조회수")} </span>
                 {views}
               </span>
               <span>
                 <Heart size={13} aria-hidden="true" />
-                <span className="sr-only">좋아요 </span>
+                <span className="sr-only">{t("좋아요")} </span>
                 {likes}
               </span>
             </div>
@@ -72,33 +74,36 @@ export function PersonalVideoCard({
             aria-expanded={playing}
             onClick={onTogglePlay}
           >
-            {playing ? "시청 닫기" : "시청"}
+            {playing ? t("시청 닫기") : t("시청")}
           </button>
         ) : (
           draft && (
             <button className="my-video-action" type="button" onClick={() => onEdit(draft)}>
-              이어서 편집
+              {t("이어서 편집")}
             </button>
           )
         )}
       </div>
-      {completed && !draft && <p className="my-video-note">이 기기에 보관된 영상 파일이 없어요.</p>}
+      {completed && !draft && (
+        <p className="my-video-note">{t("이 기기에 보관된 영상 파일이 없어요.")}</p>
+      )}
       {playing && url && <LocalPlayer key={url} url={url} title={title} />}
     </article>
   );
 }
 
 function LocalPlayer({ url, title }: { url: string; title: string }) {
+  const { t } = useLanguage();
   const [failed, setFailed] = useState(false);
   return failed ? (
     <p role="alert" className="my-video-note">
-      이 기기에서 영상을 재생할 수 없어요.
+      {t("이 기기에서 영상을 재생할 수 없어요.")}
     </p>
   ) : (
     // biome-ignore lint/a11y/useMediaCaption: Local recordings have no caption track available.
     <video
       className="my-video-player"
-      aria-label={`${title} 재생`}
+      aria-label={t("{0} 재생", title)}
       src={url}
       controls
       autoPlay

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { Header } from "../../../components/Header";
+import { useLanguage } from "../../../i18n/language";
 import type { EditStepProps } from "../model/contracts";
 import { ReferencePicker } from "./ReferencePicker";
 
@@ -54,10 +55,15 @@ export function EditStep({
   cancelExport,
   saveOriginal,
 }: EditStepProps) {
+  const { t } = useLanguage();
   return (
     <div className="capture-flow edit-screen">
-      <Header title="영상 편집" back={leave} right={<span className="flow-step">3 / 4</span>} />
-      <section className="result-preview" aria-label={`${challenge.title} 촬영 결과`}>
+      <Header
+        title={t("영상 편집")}
+        back={leave}
+        right={<span className="flow-step">3 / 4</span>}
+      />
+      <section className="result-preview" aria-label={t("{0} 촬영 결과", challenge.title)}>
         {recordedUrl ? (
           <video
             ref={editVideoRef}
@@ -72,12 +78,12 @@ export function EditStep({
             onError={onPreviewError}
           />
         ) : (
-          <img src={selectedFrame.image} alt="촬영 결과" />
+          <img src={selectedFrame.image} alt={t("촬영 결과")} />
         )}
         <button
           type="button"
           className="preview-play"
-          aria-label={previewPlaying ? "미리보기 일시정지" : "미리보기 재생"}
+          aria-label={previewPlaying ? t("미리보기 일시정지") : t("미리보기 재생")}
           onClick={togglePreview}
         >
           {previewPlaying ? <Pause size={18} /> : <Play size={18} fill="white" />}
@@ -85,29 +91,34 @@ export function EditStep({
       </section>
       <p className="mx-5 my-3 text-xs leading-relaxed text-[var(--text-secondary)]">
         {hasOutput
-          ? "합성본 미리보기입니다. 저장·공유·제출에 이 합성본을 사용하며 원본도 보존됩니다."
-          : "촬영 원본 미리보기입니다. 재생 바에서 소리를 켜고 원하는 구간을 확인하세요. 프레임을 적용하려면 합성본을 만들어 주세요."}
+          ? t("합성본 미리보기입니다. 저장·공유·제출에 이 합성본을 사용하며 원본도 보존됩니다.")
+          : t(
+              "촬영 원본 미리보기입니다. 재생 바에서 소리를 켜고 원하는 구간을 확인하세요. 프레임을 적용하려면 합성본을 만들어 주세요.",
+            )}
       </p>
       <section className="edit-tools">
         {previewFailed && (
           <p className="media-error" role="alert">
-            재생할 수 없는 영상이에요. 제출을 중단했으며 원본은 보관됩니다. 파일로 저장하거나
-            재촬영해 주세요.
+            {t(
+              "재생할 수 없는 영상이에요. 제출을 중단했으며 원본은 보관됩니다. 파일로 저장하거나 재촬영해 주세요.",
+            )}
           </p>
         )}
         <div className="edit-heading">
           <div>
-            <p className="eyebrow">FINAL TOUCH</p>
-            <h1>마지막으로 다듬어볼까요?</h1>
+            <p className="eyebrow">{t("FINAL TOUCH")}</p>
+            <h1>{t("마지막으로 다듬어볼까요?")}</h1>
           </div>
           <button type="button" onClick={retry} disabled={savingDraft || exportBusy}>
-            <RotateCcw size={15} /> 재촬영
+            <RotateCcw size={15} /> {t("재촬영")}
           </button>
         </div>
         {draftError && (
           <p className="media-error" role="alert">
-            {draftError} 영상은 화면에 유지됩니다. 기기에 저장하거나 저장 공간을 확보한 뒤 다시
-            시도해 주세요.
+            {t(draftError)}{" "}
+            {t(
+              "영상은 화면에 유지됩니다. 기기에 저장하거나 저장 공간을 확보한 뒤 다시 시도해 주세요.",
+            )}
           </p>
         )}
         <div className="media-export-panel">
@@ -118,16 +129,21 @@ export function EditStep({
             disabled={exportBusy}
             preview
           />
-          <p>합성 모드: {mode.toUpperCase()} · 720 × 1280 · MOVIA 프레임</p>
-          <p>가이드·음악·프레임을 바꾸면 합성본을 다시 만들어 주세요. 원본은 자동 보관됩니다.</p>
+          <p>
+            {t("합성 모드:")} {mode.toUpperCase()} {t("· 720 × 1280 · MOVIA 프레임")}
+          </p>
+          <p>
+            {t("가이드·음악·프레임을 바꾸면 합성본을 다시 만들어 주세요. 원본은 자동 보관됩니다.")}
+          </p>
           {exportBusy ? (
             <div className="media-export-progress">
-              <progress aria-label="영상 합성 진행률" max="1" value={exportProgress} />
+              <progress aria-label={t("영상 합성 진행률")} max="1" value={exportProgress} />
               <output>
-                합성 중 {Math.round(exportProgress * 100)}% · 이 화면을 유지해 주세요.
+                {t("합성 중")} {Math.round(exportProgress * 100)}
+                {t("% · 이 화면을 유지해 주세요.")}
               </output>
               <button type="button" onClick={cancelExport}>
-                합성 취소
+                {t("합성 취소")}
               </button>
             </div>
           ) : (
@@ -141,17 +157,17 @@ export function EditStep({
                   (!reference.videoUrl || reference.videoLoading || Boolean(reference.videoError)))
               }
             >
-              합성본 만들기
+              {t("합성본 만들기")}
             </button>
           )}
           {hasOutput && (
             <button type="button" onClick={saveOriginal}>
-              원본 파일 저장
+              {t("원본 파일 저장")}
             </button>
           )}
           {exportError && (
             <p className="media-error" role="alert">
-              {exportError}
+              {t(exportError)}
             </p>
           )}
         </div>
@@ -161,32 +177,33 @@ export function EditStep({
           onClick={saveCurrentDraft}
           disabled={savingDraft || exportBusy}
         >
-          {savingDraft ? "초안 저장 중" : "초안 저장"}
+          {savingDraft ? t("초안 저장 중") : t("초안 저장")}
         </button>
         <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-          초안은 이 브라우저에만 보관됩니다. 다른 기기에는 표시되지 않으며 브라우저 데이터를 지우면
-          삭제됩니다.
+          {t(
+            "초안은 이 브라우저에만 보관됩니다. 다른 기기에는 표시되지 않으며 브라우저 데이터를 지우면 삭제됩니다.",
+          )}
         </p>
         {submissionError && (
           <div role="alert" className="mt-3 rounded-xl border border-rose-400/40 p-3 text-sm">
-            <p>{submissionError}</p>
-            <p className="my-2">촬영한 영상과 입력 내용은 유지되어 있어요.</p>
+            <p>{t(submissionError)}</p>
+            <p className="my-2">{t("촬영한 영상과 입력 내용은 유지되어 있어요.")}</p>
             <button
               type="button"
               onClick={submit}
               disabled={savingDraft}
               className="rounded-lg bg-violet-600 px-3 py-2 text-white"
             >
-              다시 제출
+              {t("다시 제출")}
             </button>
           </div>
         )}
         <label className="edit-field">
-          <span>영상 제목</span>
+          <span>{t("영상 제목")}</span>
           <div>
             <input
               disabled={exportBusy}
-              aria-label="영상 제목"
+              aria-label={t("영상 제목")}
               value={title}
               maxLength={40}
               onChange={(event) => onTitleChange(event.target.value)}
@@ -195,13 +212,13 @@ export function EditStep({
           </div>
         </label>
         <div className="edit-field">
-          <span>프레임 변경</span>
+          <span>{t("프레임 변경")}</span>
           <div className="frame-picker">
             {captureFrames.map((frame) => (
               <button
                 type="button"
                 key={frame.id}
-                aria-label={`${frame.name} 프레임 선택`}
+                aria-label={t("{0} 프레임 선택", frame.name)}
                 aria-pressed={selectedFrame.id === frame.id}
                 disabled={exportBusy}
                 className={selectedFrame.id === frame.id ? "active" : ""}
@@ -215,7 +232,7 @@ export function EditStep({
           </div>
         </div>
         <div className="edit-field">
-          <span>공개 범위</span>
+          <span>{t("공개 범위")}</span>
           <div className="privacy-options">
             <button
               type="button"
@@ -224,8 +241,8 @@ export function EditStep({
               onClick={() => onPrivacyChange("public")}
             >
               <Globe2 size={16} />
-              <b>전체 공개</b>
-              <small>모든 MOVEr</small>
+              <b>{t("전체 공개")}</b>
+              <small>{t("모든 MOVEr")}</small>
             </button>
             <button
               type="button"
@@ -234,8 +251,8 @@ export function EditStep({
               onClick={() => onPrivacyChange("followers")}
             >
               <Users size={16} />
-              <b>팔로워</b>
-              <small>나를 팔로우한 사람</small>
+              <b>{t("팔로워")}</b>
+              <small>{t("나를 팔로우한 사람")}</small>
             </button>
             <button
               type="button"
@@ -244,8 +261,8 @@ export function EditStep({
               onClick={() => onPrivacyChange("private")}
             >
               <EyeOff size={16} />
-              <b>나만 보기</b>
-              <small>비공개 보관</small>
+              <b>{t("나만 보기")}</b>
+              <small>{t("비공개 보관")}</small>
             </button>
           </div>
         </div>
@@ -253,11 +270,11 @@ export function EditStep({
       <div className="edit-actions">
         <button type="button" onClick={saveVideo} disabled={exportBusy}>
           <Download size={20} />
-          <small>저장</small>
+          <small>{t("저장")}</small>
         </button>
         <button type="button" onClick={shareVideo} disabled={exportBusy}>
           <Upload size={20} />
-          <small>공유</small>
+          <small>{t("공유")}</small>
         </button>
         <button
           type="button"
@@ -265,12 +282,12 @@ export function EditStep({
           onClick={submit}
           disabled={!title.trim() || savingDraft || exportBusy || previewFailed}
         >
-          챌린지 제출 <Send size={18} />
+          {t("챌린지 제출")} <Send size={18} />
         </button>
       </div>
       {feedback && (
         <div className="studio-toast">
-          <Check size={15} /> {feedback}
+          <Check size={15} /> {t(feedback)}
         </div>
       )}
     </div>

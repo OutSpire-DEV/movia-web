@@ -1,3 +1,5 @@
+import { useLanguage } from "../i18n/language";
 export function DemoBadge() {
-  return <span className="demo-badge">DEMO DATA</span>;
+  const { t } = useLanguage();
+  return <span className="demo-badge">{t("DEMO DATA")}</span>;
 }
