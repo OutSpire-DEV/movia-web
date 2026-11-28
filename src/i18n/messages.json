@@ -1187,17 +1187,13 @@
     "en": "Preferred language",
     "ja": "言語"
   },
-  "앱 언어": {
-    "en": "App language",
-    "ja": "アプリの言語"
-  },
   "MOVIA 시작하기": {
     "en": "Start MOVIA",
     "ja": "MOVIAを始める"
   },
-  "국가와 선호 언어는 MY에서 변경할 수 있어요.": {
-    "en": "Change your country and language in MY.",
-    "ja": "国と言語はMYで変更できます。"
+  "국가는 MY에서 변경할 수 있어요.": {
+    "en": "Change your country in MY.",
+    "ja": "国はMYで変更できます。"
   },
   "월": {
     "en": "Mon",
@@ -1615,9 +1611,9 @@
     "en": "Settings",
     "ja": "設定"
   },
-  "국가와 선호 언어": {
-    "en": "Country and language",
-    "ja": "国と言語"
+  "국가 설정": {
+    "en": "Country settings",
+    "ja": "国の設定"
   },
   "설정 저장": {
     "en": "Save settings",

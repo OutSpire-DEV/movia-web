@@ -21,7 +21,7 @@ import { ThemePicker } from "../components/ThemePicker";
 import { photos } from "../data/assets";
 import { countries } from "../data/countries";
 import type { VideoDraft } from "../features/capture";
-import { languages, useLanguage } from "../i18n/language";
+import { useLanguage } from "../i18n/language";
 import { useViewer } from "../state/ViewerProvider";
 import type { Challenge, MyCollection, Screen } from "../types";
 
@@ -43,7 +43,7 @@ export function MyPage({
   const { locale, t } = useLanguage();
   const viewer = useViewer();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [draftPreferences, setDraftPreferences] = useState(viewer.preferences);
+  const [draftCountry, setDraftCountry] = useState(viewer.preferences.country);
   const [settingsSaved, setSettingsSaved] = useState(false);
   const [notice, setNotice] = useState("");
   const following = viewer.followedCreatorNames.length.toLocaleString(locale);
@@ -62,7 +62,7 @@ export function MyPage({
             expanded={settingsOpen}
             controls="my-settings"
             onClick={() => {
-              setDraftPreferences(viewer.preferences);
+              setDraftCountry(viewer.preferences.country);
               setSettingsSaved(false);
               setSettingsOpen((open) => !open);
             }}
@@ -78,14 +78,14 @@ export function MyPage({
           </h2>
           <ThemePicker />
           <PwaSettings />
-          <h3 className="settings-subtitle">{t("국가와 선호 언어")}</h3>
+          <h3 className="settings-subtitle">{t("국가 설정")}</h3>
           <label className="mb-3 grid gap-2 text-sm">
             {t("국가")}
             <select
               className="settings-select"
-              value={draftPreferences.country}
+              value={draftCountry}
               onChange={(event) => {
-                setDraftPreferences((previous) => ({ ...previous, country: event.target.value }));
+                setDraftCountry(event.target.value);
                 setSettingsSaved(false);
               }}
             >
@@ -96,30 +96,14 @@ export function MyPage({
               ))}
             </select>
           </label>
-          <label className="mb-3 grid gap-2 text-sm">
-            {t("선호 언어")}
-            <select
-              className="settings-select"
-              value={draftPreferences.language}
-              onChange={(event) => {
-                const language = event.target.value;
-                setDraftPreferences((previous) => ({ ...previous, language }));
-                void viewer.updatePreferences({ ...viewer.preferences, language });
-                setSettingsSaved(false);
-              }}
-            >
-              {Object.keys(languages).map((language) => (
-                <option key={language}>{language}</option>
-              ))}
-            </select>
-          </label>
-          <p className="settings-description mb-3">{t("선택한 언어는 이 기기에 저장돼요.")}</p>
           <button
             type="button"
             className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
             disabled={viewer.pending}
             onClick={async () => {
-              setSettingsSaved(await viewer.updatePreferences(draftPreferences));
+              setSettingsSaved(
+                await viewer.updatePreferences({ ...viewer.preferences, country: draftCountry }),
+              );
             }}
           >
             {t("설정 저장")}

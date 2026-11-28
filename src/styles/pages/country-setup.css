@@ -77,40 +77,6 @@
 .country-options button.active > svg {
   color: var(--primary-text);
 }
-.setup-language {
-  min-height: 57px;
-  margin: 13px 20px;
-  padding: 9px 13px;
-  display: grid;
-  grid-template-columns: 25px 1fr auto 17px;
-  align-items: center;
-  gap: 7px;
-  color: var(--primary-text);
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  background: var(--card);
-}
-.setup-language span {
-  display: grid;
-  gap: 4px;
-}
-.setup-language small {
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-.setup-language b {
-  color: var(--text);
-  font-size: 14px;
-}
-.setup-language select {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-.setup-language > svg:last-child {
-  color: var(--muted);
-}
 .setup-action {
   position: fixed;
   z-index: 10;

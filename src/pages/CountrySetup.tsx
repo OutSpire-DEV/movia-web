@@ -1,14 +1,14 @@
-import { Check, ChevronDown, ChevronRight, Languages } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 
 import { Header } from "../components/Header";
 import { countries } from "../data/countries";
-import { languages, useLanguage } from "../i18n/language";
+import { useLanguage } from "../i18n/language";
 import { useViewer } from "../state/ViewerProvider";
 
 export function CountrySetup({ onDone }: { onDone: () => void }) {
   const { t } = useLanguage();
   const { preferences, updatePreferences } = useViewer();
-  const { country, language } = preferences;
+  const { country } = preferences;
   return (
     <main className="country-setup">
       <div className="setup-progress">
@@ -42,30 +42,11 @@ export function CountrySetup({ onDone }: { onDone: () => void }) {
           </button>
         ))}
       </div>
-      <label className="setup-language">
-        <Languages size={18} />
-        <span>
-          <small>{t("선호 언어")}</small>
-          <b>{language}</b>
-        </span>
-        <select
-          aria-label={t("앱 언어")}
-          value={language}
-          onChange={(event) =>
-            void updatePreferences({ ...preferences, language: event.target.value })
-          }
-        >
-          {Object.keys(languages).map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-        <ChevronDown size={16} />
-      </label>
       <div className="setup-action">
         <button type="button" className="primary-cta" onClick={onDone}>
           {t("MOVIA 시작하기")} <ChevronRight size={18} />
         </button>
-        <p>{t("국가와 선호 언어는 MY에서 변경할 수 있어요.")}</p>
+        <p>{t("국가는 MY에서 변경할 수 있어요.")}</p>
       </div>
     </main>
   );
