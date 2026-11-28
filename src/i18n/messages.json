@@ -627,9 +627,9 @@
     "en": "This browser can't export videos. Save the original or use another browser.",
     "ja": "このブラウザでは動画を合成できません。元動画を保存するか別のブラウザをお使いください。"
   },
-  "DUO·OVERLAY 합성에는 가이드 영상이 필요해요.": {
-    "en": "DUO and OVERLAY require a guide video.",
-    "ja": "DUO・OVERLAYの合成にはガイド動画が必要です。"
+  "OVERLAY 미리보기에는 가이드 영상이 필요해요.": {
+    "en": "OVERLAY previews require a guide video.",
+    "ja": "OVERLAYのプレビューにはガイド動画が必要です。"
   },
   "영상 파일을 읽는 데 시간이 너무 오래 걸려요.": {
     "en": "Reading the media file timed out.",
@@ -731,13 +731,13 @@
     "en": "Play preview",
     "ja": "プレビューを再生"
   },
-  "합성본 미리보기입니다. 저장·공유·제출에 이 합성본을 사용하며 원본도 보존됩니다.": {
-    "en": "Previewing the export. This version will be saved, shared or submitted. Your original is kept.",
-    "ja": "合成版のプレビューです。保存・共有・提出にこの動画を使用し、元動画も保持します。"
+  "기기 미리보기입니다. 저장·공유에 사용할 수 있으며 제출에는 카메라 원본을 사용해요.": {
+    "en": "This device preview can be downloaded or shared. Only the original camera recording is submitted.",
+    "ja": "この端末のプレビューは保存・共有できます。提出にはカメラの元動画を使用します。"
   },
-  "촬영 원본 미리보기입니다. 재생 바에서 소리를 켜고 원하는 구간을 확인하세요. 프레임을 적용하려면 합성본을 만들어 주세요.": {
-    "en": "Previewing the original. Use the player to check sound and timing. Export to apply the frame.",
-    "ja": "元動画のプレビューです。再生バーで音とタイミングを確認できます。フレームを適用するには合成してください。"
+  "촬영 원본 미리보기입니다. 재생 바에서 소리를 켜고 원하는 구간을 확인하세요.": {
+    "en": "Previewing the original camera recording. Use the player to check sound and timing.",
+    "ja": "カメラの元動画のプレビューです。再生バーで音とタイミングを確認できます。"
   },
   "재생할 수 없는 영상이에요. 제출을 중단했으며 원본은 보관됩니다. 파일로 저장하거나 재촬영해 주세요.": {
     "en": "This video can't be played or submitted. Download the original or record again.",
@@ -763,9 +763,9 @@
     "en": "· 720 × 1280 · MOVIA frame",
     "ja": "· 720 × 1280 · MOVIAフレーム"
   },
-  "가이드·음악·프레임을 바꾸면 합성본을 다시 만들어 주세요. 원본은 자동 보관됩니다.": {
-    "en": "Export again after changing the guide, music or frame. The original is saved automatically.",
-    "ja": "ガイド・音楽・フレームを変更したら再度合成してください。元動画は自動保存されます。"
+  "기기에서 고른 가이드·음악은 미리보기용이며 서버로 전송하지 않아요.": {
+    "en": "Guide and music files selected on this device are for preview only and are not uploaded.",
+    "ja": "この端末で選んだガイドと音楽はプレビュー用で、サーバーには送信しません。"
   },
   "영상 합성 진행률": {
     "en": "Export progress",
@@ -783,9 +783,9 @@
     "en": "Cancel export",
     "ja": "合成をキャンセル"
   },
-  "합성본 만들기": {
-    "en": "Export video",
-    "ja": "合成動画を作成"
+  "기기 미리보기 만들기": {
+    "en": "Create device preview",
+    "ja": "端末用プレビューを作成"
   },
   "원본 파일 저장": {
     "en": "Download original",
@@ -2114,5 +2114,17 @@
   "새 챌린지를 소개해 주세요": {
     "en": "Introduce your new challenge",
     "ja": "新しいチャレンジを紹介してください"
+  },
+  "OVERLAY는 촬영 원본을 업로드한 뒤 서버에서 프레임을 합성해요.": {
+    "en": "OVERLAY uploads the original recording, then combines it with the frame on the server.",
+    "ja": "OVERLAYは撮影した元動画をアップロードし、サーバーでフレームを合成します。"
+  },
+  "SOLO는 프레임을 겹치지 않고 촬영 원본 그대로 게시해요.": {
+    "en": "SOLO publishes the original recording without a frame overlay.",
+    "ja": "SOLOはフレームを重ねず、撮影した元動画をそのまま投稿します。"
+  },
+  "기기 미리보기를 재생하지 못했어요. 촬영 원본은 그대로 제출할 수 있어요.": {
+    "en": "The device preview could not play. You can still submit the original camera recording.",
+    "ja": "端末のプレビューを再生できません。カメラの元動画はそのまま提出できます。"
   }
 }

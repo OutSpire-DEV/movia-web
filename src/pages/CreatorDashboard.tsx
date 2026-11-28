@@ -7,6 +7,7 @@ import {
   Eye,
   Play,
   RefreshCw,
+  SlidersHorizontal,
   Upload,
   UserCheck,
   UserRound,
@@ -17,11 +18,11 @@ import {
 } from "lucide-react";
 
 import { ChallengeWizard } from "../components/creator/ChallengeWizard";
-import { ParticipantsView } from "../components/creator/ParticipantsView";
 import { DemoBadge } from "../components/DemoBadge";
-import { PlusIcon } from "../components/PlusIcon";
+import { Header } from "../components/Header";
+import { IconButton } from "../components/IconButton";
 import { RequestState } from "../components/RequestState";
-import { useChallengeFeed, useFrames } from "../hooks/useCatalogQueries";
+import { useChallengeFeed, useChallenges, useFrames } from "../hooks/useCatalogQueries";
 import { useCreatorDashboard } from "../hooks/useCreatorDashboard";
 import { useLanguage } from "../i18n/language";
 import type { CreatorTab } from "../types";
@@ -200,7 +201,7 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
               <h2>{t("챌린지 관리")}</h2>
             </div>
             <button type="button" onClick={() => startWizard()}>
-              <PlusIcon /> {t("새 챌린지")}
+              <span className="plus-icon">+</span> {t("새 챌린지")}
             </button>
           </div>
           <div className="manage-filters">
@@ -332,8 +333,64 @@ export function CreatorDashboard({ onExit }: { onExit: () => void }) {
         onClick={() => startWizard()}
         aria-label={t("챌린지 생성")}
       >
-        <PlusIcon />
+        <span className="plus-icon">+</span>
       </button>
+      {notice && (
+        <div className="studio-toast">
+          <Check size={15} />
+          {t(notice)}
+        </div>
+      )}
+    </main>
+  );
+}
+
+type ParticipantsViewProps = {
+  onBack: () => void;
+  notice: string;
+  onNotify: (message: string) => void;
+};
+
+function ParticipantsView({ onBack, notice, onNotify }: ParticipantsViewProps) {
+  const { t } = useLanguage();
+  const resource = useChallenges();
+  const challenges = resource.items;
+  return (
+    <main className="sub-page">
+      <Header
+        title={t("참여자 영상")}
+        back={onBack}
+        right={
+          <IconButton label={t("필터")}>
+            <SlidersHorizontal size={19} />
+          </IconButton>
+        }
+      />
+      <div className="participant-summary">
+        <div>
+          <p className="eyebrow">MAGNETIC MOVE</p>
+          <h1>{t("284K 참여 영상")}</h1>
+        </div>
+        <span>{t("완주율 67.4%")}</span>
+      </div>
+      <RequestState loading={resource.loading} error={resource.error} onRetry={resource.reload} />
+      <div className="participant-grid">
+        {challenges.slice(0, 4).map((item, index) => (
+          <button type="button" key={item.id} onClick={() => onNotify("참여 영상을 불러왔어요.")}>
+            <img src={item.image} alt="" />
+            <div>
+              <Play size={16} fill="white" />
+            </div>
+            <span>
+              <b>@mover_{index + 18}</b>
+              <small>
+                {18 + index * 7}
+                {t("K plays")}
+              </small>
+            </span>
+          </button>
+        ))}
+      </div>
       {notice && (
         <div className="studio-toast">
           <Check size={15} />

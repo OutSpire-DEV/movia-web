@@ -11,7 +11,9 @@ type User = ReturnType<typeof userEvent.setup>;
 async function startCreatorWizard(user: User) {
   render(<App />);
   await user.click(screen.getByRole("button", { name: "건너뛰기" }));
-  await user.click(screen.getByRole("button", { name: /크리에이터 계정으로 데모 시작/ }));
+  await user.click(screen.getByRole("button", { name: /Google로 계속하기/ }));
+  await user.click(screen.getByRole("button", { name: "MY" }));
+  await user.click(screen.getByRole("button", { name: /크리에이터 스튜디오로 전환/ }));
   await user.click(screen.getByRole("button", { name: "챌린지" }));
   await user.click(screen.getByRole("button", { name: /새 챌린지/ }));
   expect(screen.getByRole("heading", { name: "챌린지 만들기" })).toBeInTheDocument();

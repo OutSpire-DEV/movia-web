@@ -9,7 +9,6 @@ test.beforeEach(async ({ page }) => {
 
 async function enterAppFromLogin(page: Page) {
   await page.getByRole("button", { name: /Google로 계속하기/ }).click();
-  await page.getByRole("button", { name: "MOVIA 시작하기" }).click();
 }
 
 async function enterApp(page: Page) {
@@ -215,7 +214,9 @@ test("목록이 비어 있어도 빈 상태를 표시한다", async ({ page }) =
 
 test("크리에이터 수정은 같은 항목을 갱신하고 새로고침 후에도 유지된다", async ({ page }) => {
   async function enterCreator() {
-    await page.getByRole("button", { name: /크리에이터 계정으로 데모 시작/ }).click();
+    await enterAppFromLogin(page);
+    await page.getByRole("button", { name: "MY", exact: true }).click();
+    await page.getByRole("button", { name: /크리에이터 스튜디오로 전환/ }).click();
     await page.getByRole("button", { name: "챌린지", exact: true }).click();
   }
   await page.goto("/");

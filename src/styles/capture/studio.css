@@ -79,15 +79,6 @@
   z-index: 2;
   overflow: hidden;
 }
-.virtual-dancer.duo {
-  background: #1a1225;
-}
-.virtual-dancer.duo.paused::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(10, 10, 15, 0.38);
-}
 .virtual-dancer > span {
   position: absolute;
   z-index: 2;

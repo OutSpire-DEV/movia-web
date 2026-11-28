@@ -1,4 +1,4 @@
-import type { DraftInput, VideoDraft } from "../features/capture/model/types";
+import { type DraftInput, normalizeStudioMode, type VideoDraft } from "../features/capture/model";
 
 const DATABASE = "movia-drafts";
 const STORE = "videos";
@@ -78,7 +78,12 @@ async function transaction<T>(
 export async function saveDraft(input: DraftInput): Promise<VideoDraft> {
   if (!input.video.size) throw new Error("촬영한 영상이 없어 초안을 저장할 수 없어요.");
   const now = new Date().toISOString();
-  const draft: VideoDraft = { ...input, createdAt: input.createdAt ?? now, updatedAt: now };
+  const draft: VideoDraft = {
+    ...input,
+    mode: normalizeStudioMode(input.mode),
+    createdAt: input.createdAt ?? now,
+    updatedAt: now,
+  };
   await transaction("readwrite", (store) => store.put(draft));
   listeners.forEach((listener) => {
     listener();
@@ -88,11 +93,14 @@ export async function saveDraft(input: DraftInput): Promise<VideoDraft> {
 
 export async function listDrafts(): Promise<VideoDraft[]> {
   const drafts = await transaction<VideoDraft[]>("readonly", (store) => store.getAll());
-  return drafts.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return drafts
+    .map((draft) => ({ ...draft, mode: normalizeStudioMode(draft.mode) }))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
 export async function getDraft(id: string): Promise<VideoDraft | undefined> {
-  return transaction("readonly", (store) => store.get(id));
+  const draft = await transaction<VideoDraft | undefined>("readonly", (store) => store.get(id));
+  return draft ? { ...draft, mode: normalizeStudioMode(draft.mode) } : undefined;
 }
 
 export async function deleteDraft(id: string): Promise<void> {

@@ -12,7 +12,7 @@ import * as draftsStore from "../storage/drafts";
 async function openMy() {
   const user = userEvent.setup();
   render(<App />);
-  for (const name of ["건너뛰기", /Google로 계속하기/, "MOVIA 시작하기", "MY"]) {
+  for (const name of ["건너뛰기", /Google로 계속하기/, "MY"]) {
     await user.click(screen.getByRole("button", { name }));
   }
   return user;
@@ -35,7 +35,7 @@ it("완료 영상은 제출 ID로 합성본을 찾아 재생하고 미제출 초
   const input = {
     challengeId: "magnetic",
     frameId: "magnetic",
-    mode: "duo",
+    mode: "overlay",
     privacy: "private",
     duration: 5,
     video,

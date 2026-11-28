@@ -65,3 +65,78 @@ for (const method of ["getMe", "loginGoogle"] as const) {
     });
   }
 }
+
+test("서명 URL로 Blob을 전송할 때 API 토큰과 쿠키를 제외하고 ETag를 읽는다", async ({
+  page,
+  context,
+}) => {
+  await page.route("https://images.unsplash.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "image/svg+xml", body: "<svg/>" }),
+  );
+  await page.route("https://fonts.googleapis.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "text/css", body: "" }),
+  );
+  await context.addCookies([
+    {
+      name: "storage-session",
+      value: "private-cookie",
+      url: "https://storage.movia.test",
+      secure: true,
+      sameSite: "None",
+    },
+  ]);
+  const requests: {
+    method: string;
+    body: string | null;
+    authorization?: string;
+    cookie?: string;
+    contentType?: string;
+  }[] = [];
+  await page.route("https://storage.movia.test/**", async (route) => {
+    const request = route.request();
+    const headers = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "PUT, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Expose-Headers": "ETag",
+      ETag: '"storage-etag"',
+    };
+    if (request.method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers });
+      return;
+    }
+    const requestHeaders = await request.allHeaders();
+    requests.push({
+      method: request.method(),
+      body: request.postData(),
+      authorization: requestHeaders.authorization,
+      cookie: requestHeaders.cookie,
+      contentType: requestHeaders["content-type"],
+    });
+    await route.fulfill({ status: 200, headers, body: "" });
+  });
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const moduleUrl = "/src/services/apiClient/index.ts";
+    const { createApiClient } = await import(moduleUrl);
+    const client = createApiClient({
+      baseUrl: "https://api.movia.test/api/v1",
+      getAccessToken: () => "api-access-token",
+    });
+    return client.putUpload(
+      "https://storage.movia.test/camera?signature=abc",
+      new Blob(["camera-pixels"], { type: "video/webm" }),
+      { headers: { "Content-Type": "video/webm" } },
+    );
+  });
+  expect(result).toEqual({ etag: '"storage-etag"' });
+  expect(requests).toEqual([
+    {
+      method: "PUT",
+      body: "camera-pixels",
+      contentType: "video/webm",
+      authorization: undefined,
+      cookie: undefined,
+    },
+  ]);
+});

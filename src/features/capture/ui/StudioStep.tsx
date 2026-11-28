@@ -1,14 +1,4 @@
-import {
-  Music2,
-  Pause,
-  Play,
-  RefreshCw,
-  UserRound,
-  Users,
-  Volume2,
-  VolumeX,
-  X,
-} from "lucide-react";
+import { Music2, Pause, Play, RefreshCw, UserRound, Volume2, VolumeX, X } from "lucide-react";
 
 import { IconButton } from "../../../components/IconButton";
 import { useLanguage } from "../../../i18n/language";
@@ -21,7 +11,7 @@ import {
 } from "../media/compositionLayout";
 import { formatTime } from "../media/formatTime";
 import { MAX_RECORDING_SECONDS } from "../media/recording";
-import type { StudioStepProps } from "../model/contracts";
+import type { StudioStepProps } from "../model";
 import { ReferencePicker } from "./ReferencePicker";
 
 export function StudioStep({
@@ -134,7 +124,7 @@ export function StudioStep({
         </small>
       </div>
       <div className="mode-switcher">
-        {(["duo", "overlay", "solo"] as StudioMode[]).map((item) => (
+        {(["overlay", "solo"] as StudioMode[]).map((item) => (
           <button
             type="button"
             key={item}
@@ -147,7 +137,7 @@ export function StudioStep({
             }
             onClick={() => onModeChange(item)}
           >
-            {item === "duo" ? <Users size={15} /> : <UserRound size={15} />}
+            <UserRound size={15} />
             {item.toUpperCase()}
           </button>
         ))}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { saveDraft } from "../../../storage/drafts";
-import type { DraftContent, VideoDraft } from "../model/types";
+import type { DraftContent, VideoDraft } from "../model";
 
 function newId() {
   return (

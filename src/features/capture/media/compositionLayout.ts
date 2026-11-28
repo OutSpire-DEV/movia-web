@@ -6,17 +6,12 @@ export const compositionSize = { width: 720, height: 1280 };
 type VideoRegion = { x: number; y: number; width: number; height: number };
 
 const fullFrame = { x: 0, y: 0, ...compositionSize };
-const halfWidth = compositionSize.width / 2;
 
 export const compositionLayout: Record<
   StudioMode,
   { camera: VideoRegion; dancer: VideoRegion | null }
 > = {
   solo: { camera: fullFrame, dancer: null },
-  duo: {
-    camera: { ...fullFrame, width: halfWidth },
-    dancer: { ...fullFrame, x: halfWidth, width: halfWidth },
-  },
   overlay: { camera: fullFrame, dancer: { x: 360, y: 160, width: 330, height: 920 } },
 };
 

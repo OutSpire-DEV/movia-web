@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  captureReducer,
-  type CaptureState,
-  initialCaptureState,
-} from "../features/capture/model/state";
+import { captureReducer, type CaptureState, initialCaptureState } from "../features/capture/model";
 import type { Submission } from "../types/api";
 
 const recording = { video: new Blob(["video"], { type: "video/webm" }), duration: 8 };

@@ -11,7 +11,6 @@ async function enterApp() {
   render(<App />);
   await user.click(screen.getByRole("button", { name: "건너뛰기" }));
   await user.click(screen.getByRole("button", { name: /Google로 계속하기/ }));
-  await user.click(screen.getByRole("button", { name: "MOVIA 시작하기" }));
   return user;
 }
 
@@ -27,7 +26,7 @@ describe("조회 실패의 화면 경계", () => {
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("프레임 조회 실패");
     await user.click(within(alert).getByRole("button", { name: "다시 시도" }));
-    expect(await screen.findByRole("heading", { name: "Magnetic Duo" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Magnetic Overlay" })).toBeInTheDocument();
     expect(frames).toHaveBeenCalledTimes(2);
   });
 

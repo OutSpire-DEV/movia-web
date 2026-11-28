@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { useReferenceMedia } from "../features/capture/hooks/useReferenceMedia";
-import type { VideoDraft } from "../features/capture/model/types";
+import type { VideoDraft } from "../features/capture/model";
 import { deferred } from "./media";
 
 const initialFrame = {

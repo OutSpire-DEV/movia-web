@@ -5,19 +5,23 @@ import { beforeEach, describe, expect, it } from "vitest";
 import App from "../App";
 
 describe("소개 화면", () => {
-  it("로그인에서 선택한 프랑스를 기본 설정과 MY에 표시하고 재로그인 시 복원한다", async () => {
+  it("로그인 직후 홈을 열고 MY에서 선택한 국가를 재로그인 후에도 복원한다", async () => {
     const user = userEvent.setup();
     const view = render(<App />);
     await user.click(screen.getByRole("button", { name: "건너뛰기" }));
-    await user.selectOptions(screen.getByRole("combobox", { name: "국가" }), "프랑스");
     await user.click(screen.getByRole("button", { name: /Google로 계속하기/ }));
-    expect(screen.getByRole("button", { name: /프랑스/ })).toHaveAttribute("aria-pressed", "true");
-    await user.click(screen.getByRole("button", { name: "MOVIA 시작하기" }));
+    expect(screen.getByRole("heading", { level: 1, name: "추천 챌린지" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "MY" }));
     await user.click(screen.getByRole("button", { name: "설정" }));
-    expect(screen.getByRole("combobox", { name: "국가" })).toHaveValue("프랑스");
+    await user.selectOptions(screen.getByRole("combobox", { name: "국가" }), "프랑스");
+    await user.click(screen.getByRole("button", { name: "설정 저장" }));
+    expect(await screen.findByText("설정을 저장했어요.")).toBeInTheDocument();
     view.unmount();
     render(<App />);
+    await user.click(screen.getByRole("button", { name: /Google로 계속하기/ }));
+    expect(screen.getByRole("heading", { level: 1, name: "추천 챌린지" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "MY" }));
+    await user.click(screen.getByRole("button", { name: "설정" }));
     expect(screen.getByRole("combobox", { name: "국가" })).toHaveValue("프랑스");
   });
 
@@ -52,7 +56,6 @@ describe("화면 이동", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: "건너뛰기" }));
     await user.click(screen.getByRole("button", { name: /Google로 계속하기/ }));
-    await user.click(screen.getByRole("button", { name: "MOVIA 시작하기" }));
     expect(screen.getByRole("heading", { level: 1, name: "추천 챌린지" })).toBeInTheDocument();
   });
 
@@ -124,7 +127,7 @@ describe("화면 이동", () => {
     expect(screen.getByRole("heading", { name: "프레임 선택" })).toBeInTheDocument();
     expect(screen.getByText("TOKYO DRIFT STEP · OFFICIAL")).toBeInTheDocument();
     expect(
-      screen.getByRole("img", { name: "Tokyo Drift Step Magnetic Duo 프레임" }),
+      screen.getByRole("img", { name: "Tokyo Drift Step Magnetic Overlay 프레임" }),
     ).toBeInTheDocument();
   });
 

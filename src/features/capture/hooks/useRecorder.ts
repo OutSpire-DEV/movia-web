@@ -2,7 +2,7 @@ import { type RefObject, useCallback, useEffect, useRef, useState } from "react"
 
 import { useLanguage } from "../../../i18n/language";
 import { createRecorder, MAX_RECORDING_BYTES, MAX_RECORDING_SECONDS } from "../media/recording";
-import type { RecordedVideo } from "../model/types";
+import type { RecordedVideo } from "../model";
 
 type RecorderState =
   | { status: "idle" }

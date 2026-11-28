@@ -1,3 +1,2 @@
-export type { CaptureCompleteAction, CaptureFlowProps } from "./model/contracts";
-export type { VideoDraft } from "./model/types";
-export { CaptureFlow } from "./ui/CaptureFlow";
+export type { CaptureCompleteAction, CaptureFlowProps, VideoDraft } from "./model";
+export { CaptureById, CaptureFlow } from "./ui/CaptureFlow";

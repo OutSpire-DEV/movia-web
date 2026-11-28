@@ -1,0 +1,72 @@
+.frame-vertical {
+  aspect-ratio: 9 / 16;
+}
+.result-preview {
+  width: min(212px, 54vw);
+  height: auto;
+  aspect-ratio: 9 / 16;
+}
+.video-card {
+  width: 145px;
+  height: auto;
+  aspect-ratio: 9 / 16;
+}
+.explore-grid .video-card {
+  height: auto;
+  aspect-ratio: 9 / 16;
+}
+.app-shell,
+.capture-flow,
+.sub-page,
+.creator-page,
+.creator-wizard {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+button,
+[role="button"],
+select,
+input {
+  touch-action: manipulation;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #b89cff;
+  outline-offset: 2px;
+}
+.app-shell > main,
+.app-shell > .sub-page,
+.app-shell > .creator-page {
+  animation: screenEnter var(--reduced-motion-duration, 0.28s) cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+@keyframes screenEnter {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+    --reduced-motion-duration: 0.01ms;
+    --reduced-motion-iterations: 1;
+  }
+}
+.request-state {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 40px 24px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+.request-state button {
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--text);
+}

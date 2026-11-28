@@ -9,7 +9,7 @@ export type HttpClientOptions = {
   fetch?: typeof globalThis.fetch;
 };
 type HttpRequest = RequestOptions & {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   query?: Record<string, string | number | undefined>;
   body?: unknown;
   credentialsInBody?: boolean;

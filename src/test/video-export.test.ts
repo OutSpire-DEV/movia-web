@@ -16,7 +16,7 @@ it("복원한 합성본은 자동 로딩으로 입력이 바뀌어도 유지하�
     mode: "overlay",
     artist: "MISO",
     title: "Magnetic Move",
-    frameName: "Magnetic Duo",
+    frameName: "Magnetic Overlay",
     referenceMuted: false,
     referenceVolume: 0.7,
   };

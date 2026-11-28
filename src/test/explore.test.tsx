@@ -12,7 +12,6 @@ describe("탐색 검색과 필터", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: "건너뛰기" }));
     await user.click(screen.getByRole("button", { name: /Google로 계속하기/ }));
-    await user.click(screen.getByRole("button", { name: "MOVIA 시작하기" }));
     await user.click(screen.getByRole("button", { name: "탐색" }));
     expect(screen.getByRole("heading", { level: 1, name: "탐색" })).toBeInTheDocument();
   });

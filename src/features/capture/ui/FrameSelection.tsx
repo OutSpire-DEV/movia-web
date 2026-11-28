@@ -1,8 +1,8 @@
-import { Check, ChevronRight, Crown, UserRound } from "lucide-react";
+import { Check, ChevronRight, Crown } from "lucide-react";
 
 import { Header } from "../../../components/Header";
 import { useLanguage } from "../../../i18n/language";
-import type { FrameSelectionProps } from "../model/contracts";
+import type { FrameSelectionProps } from "../model";
 
 export function FrameSelection({
   challenge,
@@ -47,12 +47,6 @@ export function FrameSelection({
                 <span className="premium-label">
                   <Crown size={11} fill="currentColor" /> {t("PREMIUM")}
                 </span>
-              )}
-              {frame.mode === "DUO" && (
-                <div className="frame-user-slot">
-                  <UserRound size={25} />
-                  <small>{t("YOU")}</small>
-                </div>
               )}
               <div className="frame-brand">MOVIA × {frame.creator}</div>
               {selectedFrame.id === frame.id && (

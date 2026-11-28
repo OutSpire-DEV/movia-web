@@ -1,12 +1,10 @@
-import { Bell, Check } from "lucide-react";
+import { Bell, Check, Eye, Heart, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Header } from "../components/Header";
-import { HomeChallengeCard } from "../components/home/HomeChallengeCard";
-import { SubscribedVideos } from "../components/home/SubscribedVideos";
 import { IconButton } from "../components/IconButton";
 import { RequestState } from "../components/RequestState";
-import { useChallenges } from "../hooks/useCatalogQueries";
+import { useChallengeFeed, useChallenges } from "../hooks/useCatalogQueries";
 import { useLanguage } from "../i18n/language";
 import { useViewer } from "../state/ViewerProvider";
 import type { Challenge } from "../types";
@@ -96,5 +94,111 @@ export function Home({
         </output>
       )}
     </main>
+  );
+}
+
+function HomeChallengeCard({
+  challenge,
+  onOpenDetail,
+  featured = false,
+  showPublishedAt = false,
+}: {
+  challenge: Challenge;
+  onOpenDetail: (challenge: Challenge) => void;
+  featured?: boolean;
+  showPublishedAt?: boolean;
+}) {
+  const { locale, t } = useLanguage();
+  const { likedChallengeIds, toggleLike } = useViewer();
+  const liked = likedChallengeIds.includes(challenge.id);
+  const likes = (challenge.likeCount + Number(liked)).toLocaleString(locale);
+  return (
+    <article
+      className={featured ? "home-challenge-card hero-card" : "home-challenge-card"}
+      aria-label={t("{0} 챌린지", challenge.title)}
+    >
+      <button
+        type="button"
+        className="home-card-link"
+        aria-label={t("{0} 챌린지 보기", challenge.title)}
+        onClick={() => onOpenDetail(challenge)}
+      >
+        <span className="home-card-thumbnail">
+          <img
+            src={challenge.image}
+            alt={t("{0} 챌린지", challenge.title)}
+            loading={featured ? "eager" : "lazy"}
+          />
+          <span className="home-card-play">
+            <Play size={18} fill="currentColor" aria-hidden="true" />
+          </span>
+        </span>
+        <span className="home-card-creator">{challenge.artist}</span>
+        <h3>{challenge.title}</h3>
+      </button>
+      <div className="home-card-stats">
+        <span>
+          <Eye size={13} aria-hidden="true" />
+          <span className="sr-only">{t("조회수")} </span>
+          {challenge.views}
+        </span>
+        <button
+          type="button"
+          aria-label={t("{0} 좋아요 {1}개", challenge.title, likes)}
+          aria-pressed={liked}
+          onClick={() => void toggleLike(challenge.id)}
+        >
+          <Heart size={13} fill={liked ? "currentColor" : "none"} aria-hidden="true" />
+          {likes}
+        </button>
+      </div>
+      {showPublishedAt && (
+        <time dateTime={challenge.publishedAt}>
+          {new Date(challenge.publishedAt).toLocaleDateString(locale, { timeZone: "Asia/Seoul" })}
+        </time>
+      )}
+    </article>
+  );
+}
+
+function SubscribedVideos({
+  artistNames,
+  onOpenDetail,
+}: {
+  artistNames: string[];
+  onOpenDetail: (challenge: Challenge) => void;
+}) {
+  const { t } = useLanguage();
+  const feed = useChallengeFeed({ artists: artistNames, sort: "latest", limit: 4 });
+  return (
+    <>
+      <RequestState loading={feed.loading} error={feed.error} onRetry={feed.reload} />
+      <div className="home-card-grid">
+        {feed.items.map((challenge) => (
+          <HomeChallengeCard
+            key={challenge.id}
+            challenge={challenge}
+            onOpenDetail={onOpenDetail}
+            showPublishedAt
+          />
+        ))}
+      </div>
+      {!feed.loading && !feed.error && !feed.items.length && (
+        <div className="home-empty">
+          <h3>{t("아직 올라온 영상이 없어요")}</h3>
+          <p>{t("구독한 크리에이터의 새로운 영상을 기다려 주세요.")}</p>
+        </div>
+      )}
+      {feed.hasMore && (
+        <button
+          type="button"
+          className="home-load-more"
+          onClick={feed.loadMore}
+          disabled={feed.loading}
+        >
+          {t("구독 영상 더 보기")}
+        </button>
+      )}
+    </>
   );
 }

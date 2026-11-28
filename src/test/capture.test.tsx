@@ -69,7 +69,6 @@ describe("촬영 권한과 녹화 생명주기", () => {
     );
     await user.click(screen.getByRole("button", { name: "건너뛰기" }));
     await user.click(screen.getByRole("button", { name: /Google로 계속하기/ }));
-    await user.click(screen.getByRole("button", { name: "MOVIA 시작하기" }));
     await user.click(screen.getByRole("button", { name: "촬영" }));
     await user.click(screen.getByRole("button", { name: /선택하고 촬영 시작/ }));
     expect(screen.getByRole("button", { name: "카메라 접근 허용" })).toBeInTheDocument();
@@ -141,7 +140,7 @@ describe("촬영 권한과 녹화 생명주기", () => {
     expect(screen.getByRole("button", { name: "OVERLAY" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it.each(["DUO", "OVERLAY"])(
+  it.each(["OVERLAY"])(
     "%s 프레임 재생을 시작할 수 없으면 카운트다운과 녹화를 시작하지 않는다",
     async (mode) => {
       const user = userEvent.setup();

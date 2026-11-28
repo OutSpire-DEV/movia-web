@@ -7,6 +7,8 @@ import { deferred } from "./media";
 
 const input: SubmitVideoInput = {
   challengeId: "magnetic",
+  frameId: "magnetic",
+  mode: "overlay",
   title: "초안",
   privacy: "private",
   video: new Blob(["video"], { type: "video/webm" }),

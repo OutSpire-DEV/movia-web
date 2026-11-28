@@ -12,7 +12,7 @@ import { ViewerProvider } from "../state/ViewerProvider";
 it("챌린지 보드에서 영상을 시청하고 참여하거나 크리에이터를 방문한다", async () => {
   const user = userEvent.setup();
   render(<App />);
-  for (const name of ["건너뛰기", /Google로 계속하기/, "MOVIA 시작하기", "챌린지"]) {
+  for (const name of ["건너뛰기", /Google로 계속하기/, "챌린지"]) {
     await user.click(screen.getByRole("button", { name }));
   }
   const board = await screen.findByRole("region", { name: "트렌딩 챌린지" });

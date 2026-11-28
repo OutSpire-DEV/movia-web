@@ -1,4 +1,4 @@
-import type { Challenge, Creator, StudioFrame } from "./index";
+import type { Challenge, Creator, StudioFrame, StudioMode } from "./index";
 
 export type ApiErrorCode =
   | "NETWORK"
@@ -41,8 +41,12 @@ export type Submission = {
 };
 export type SubmitVideoInput = {
   challengeId: string;
+  frameId: string;
+  mode: StudioMode;
+  durationMs?: number;
   title: string;
   privacy: Submission["privacy"];
+  /** Unmodified camera recording. Browser preview exports must never be uploaded here. */
   video: Blob;
   idempotencyKey: string;
 };

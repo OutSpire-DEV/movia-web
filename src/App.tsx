@@ -2,21 +2,18 @@ import { useState } from "react";
 
 import { BottomNav } from "./components/BottomNav";
 import { PwaStatus } from "./components/PwaStatus";
-import type { CaptureCompleteAction, VideoDraft } from "./features/capture";
+import { CaptureById, type CaptureCompleteAction, type VideoDraft } from "./features/capture";
 import { useChallenges, useFrames } from "./hooks/useCatalogQueries";
 import { useNavigation } from "./hooks/useNavigation";
-import { CaptureById } from "./pages/CaptureFlow";
+import { MembershipPage, MileagePage } from "./pages/BenefitsPage";
 import { ChallengeDetail } from "./pages/ChallengeDetail";
 import { ChallengesPage } from "./pages/ChallengesPage";
-import { CountrySetup } from "./pages/CountrySetup";
 import { CreatorDashboard } from "./pages/CreatorDashboard";
 import { CreatorProfile } from "./pages/CreatorProfile";
 import { Explore } from "./pages/Explore";
 import { Home } from "./pages/Home";
 import { LibraryPage } from "./pages/LibraryPage";
 import { Login } from "./pages/Login";
-import { MembershipPage } from "./pages/MembershipPage";
-import { MileagePage } from "./pages/MileagePage";
 import { MyPage } from "./pages/MyPage";
 import { Onboarding } from "./pages/Onboarding";
 import { RankingPage } from "./pages/RankingPage";
@@ -80,10 +77,7 @@ function Application() {
     <div className="app-shell">
       <PwaStatus />
       {screen === "onboarding" && <Onboarding onDone={finishOnboarding} />}
-      {screen === "login" && (
-        <Login onDone={() => reset("setup")} onCreator={() => reset("creator")} />
-      )}
-      {screen === "setup" && <CountrySetup onDone={() => reset("home")} />}
+      {screen === "login" && <Login onDone={() => reset("home")} />}
       {screen === "home" && (
         <Home
           onFindCreators={() => {

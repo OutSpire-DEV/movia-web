@@ -11,13 +11,12 @@ async function openStudio(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "건너뛰기" }).click();
   await page.getByRole("button", { name: /Google로 계속하기/ }).click();
-  await page.getByRole("button", { name: "MOVIA 시작하기" }).click();
   await page.getByRole("button", { name: "촬영", exact: true }).click();
   await page.getByRole("button", { name: /선택하고 촬영 시작/ }).click();
   await page.getByRole("button", { name: "카메라 접근 허용" }).click();
 }
 
-async function record(page: Page, mode?: "DUO") {
+async function record(page: Page, mode?: "OVERLAY") {
   await openStudio(page);
   if (mode) await page.getByRole("button", { name: mode, exact: true }).click();
   await page.getByRole("button", { name: "녹화 시작", exact: true }).click();
@@ -161,16 +160,16 @@ test("원본을 자동 저장하고 제출 후에도 보관함에서 재생한�
 });
 
 test("가이드와 음악을 실제 합성하고 원본과 완성본을 함께 보관한다", async ({ page }) => {
-  await record(page, "DUO");
+  await record(page, "OVERLAY");
   await page
     .getByLabel("가이드 영상 선택", { exact: true })
     .setInputFiles({ name: "guide.webm", mimeType: "video/webm", buffer: await guideFile(page) });
   await page
     .getByLabel("음악 파일 선택", { exact: true })
     .setInputFiles({ name: "music.wav", mimeType: "audio/wav", buffer: musicFile() });
-  await expect(page.getByText(/합성 모드: DUO/)).toBeVisible();
-  await page.getByRole("button", { name: "합성본 만들기" }).click();
-  await expect(page.getByText(/합성본 미리보기입니다/)).toBeVisible();
+  await expect(page.getByText(/합성 모드: OVERLAY/)).toBeVisible();
+  await page.getByRole("button", { name: "기기 미리보기 만들기" }).click();
+  await expect(page.getByText(/기기 미리보기입니다/)).toBeVisible();
   const video = page.locator(".result-preview video");
   await expect(video).toHaveJSProperty("videoWidth", 720);
   await expect(video).toHaveJSProperty("videoHeight", 1280);
@@ -269,8 +268,8 @@ test("프레임 영상을 자동으로 겹쳐 표시하고 촬영 시작에 맞�
   await expect(page.getByRole("heading", { name: "영상 편집" })).toBeVisible();
   await expect.poll(async () => (await drafts(page))[0]?.guideBytes).toBeGreaterThan(0);
   await expect(page.getByText(/합성 모드: OVERLAY/)).toBeVisible();
-  await page.getByRole("button", { name: "합성본 만들기" }).click();
-  await expect(page.getByText(/합성본 미리보기입니다/)).toBeVisible();
+  await page.getByRole("button", { name: "기기 미리보기 만들기" }).click();
+  await expect(page.getByText(/기기 미리보기입니다/)).toBeVisible();
   const output = page.locator(".result-preview video");
   await expect(output).toHaveJSProperty("videoWidth", 720);
   const edges = await output.evaluate((video: HTMLVideoElement, box) => {
@@ -317,12 +316,12 @@ test("프레임 불러오기에 실패하면 촬영을 막고 재시도로 복�
 test("합성을 취소해도 원본을 유지하고 다시 합성할 수 있다", async ({ page }) => {
   await record(page);
   const bytes = (await drafts(page))[0].bytes;
-  await page.getByRole("button", { name: "합성본 만들기" }).click();
+  await page.getByRole("button", { name: "기기 미리보기 만들기" }).click();
   await page.getByRole("button", { name: "합성 취소" }).click();
   await expect(page.getByRole("alert")).toContainText("취소");
   expect((await drafts(page))[0].bytes).toBe(bytes);
-  await page.getByRole("button", { name: "합성본 만들기" }).click();
-  await expect(page.getByText(/합성본 미리보기입니다/)).toBeVisible();
+  await page.getByRole("button", { name: "기기 미리보기 만들기" }).click();
+  await expect(page.getByText(/기기 미리보기입니다/)).toBeVisible();
 });
 
 test("지원하지 않는 프레임도 SOLO를 선택하면 촬영하고 합성할 수 있다", async ({ page }) => {
@@ -337,8 +336,8 @@ test("지원하지 않는 프레임도 SOLO를 선택하면 촬영하고 합성�
   await expect(page.getByText("REC 00:01", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "녹화 종료", exact: true }).click();
   await expect(page.getByRole("heading", { name: "영상 편집" })).toBeVisible();
-  await page.getByRole("button", { name: "합성본 만들기" }).click();
-  await expect(page.getByText(/합성본 미리보기입니다/)).toBeVisible();
+  await page.getByRole("button", { name: "기기 미리보기 만들기" }).click();
+  await expect(page.getByText(/기기 미리보기입니다/)).toBeVisible();
 });
 
 test("가이드와 음악을 실제 재생하고 촬영 시작에 맞춰 다시 시작한다", async ({ page }) => {

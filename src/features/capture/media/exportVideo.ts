@@ -30,7 +30,7 @@ export async function exportVideo(
     );
   }
   if (input.mode !== "solo" && !input.referenceVideo)
-    throw new Error("DUO·OVERLAY 합성에는 가이드 영상이 필요해요.");
+    throw new Error("OVERLAY 미리보기에는 가이드 영상이 필요해요.");
   signal.throwIfAborted();
   const audioContext = new AudioContext();
   const resume = audioContext.resume();
@@ -112,10 +112,6 @@ export async function exportVideo(
       context.fillRect(0, 0, canvas.width, canvas.height);
       videoFit.draw(context, original, layout.camera);
       if (reference && layout.dancer) videoFit.draw(context, reference, layout.dancer);
-      if (input.mode === "duo") {
-        context.fillStyle = "#b99cff";
-        context.fillRect(layout.camera.width - 2, 0, 4, canvas.height);
-      }
       const gradient = context.createLinearGradient(0, 1080, 0, 1280);
       gradient.addColorStop(0, "transparent");
       gradient.addColorStop(1, "rgba(11,11,18,0.85)");

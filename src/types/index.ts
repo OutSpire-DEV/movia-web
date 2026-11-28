@@ -5,7 +5,6 @@ export type MyCollection = "mine" | "saved";
 export type Screen =
   | "onboarding"
   | "login"
-  | "setup"
   | "home"
   | "explore"
   | "capture"
@@ -45,13 +44,13 @@ export type Route =
 
 export type CreatorTab = "대시보드" | "챌린지" | "프레임" | "리워드";
 
-export type StudioMode = "duo" | "overlay" | "solo";
+export type StudioMode = "overlay" | "solo";
 
 export type StudioFrame = {
   id: string;
   name: string;
   creator: string;
-  mode: "DUO" | "OVERLAY" | "SOLO";
+  mode: "OVERLAY" | "SOLO";
   premium: boolean;
   image: string;
   videoUrl?: string;

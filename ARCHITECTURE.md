@@ -6,12 +6,13 @@
 ```text
 src/
 ├── App.tsx                  # Provider·화면 구성과 화면 간 콜백 연결
-├── pages/                   # 각 화면과 기능 연결; CaptureFlow는 촬영 기능의 진입점
-├── components/              # Header, BottomNav, VideoCard 등 공유 UI
-│   └── creator/             # 챌린지 생성 폼과 참여자 화면
+├── pages/                   # 각 화면·전용 카드/목록·기능 연결; BenefitsPage는 혜택 안내
+├── components/              # Header, BottomNav, CreatorRow 등 공유 UI
+│   ├── creator/             # 챌린지 생성 폼
+│   └── my/                  # MY 영상 목록·설정·프리미엄 안내
 ├── features/capture/
 │   ├── index.ts             # 외부에서 사용하는 촬영 화면·타입
-│   ├── model/               # 단계 전이·영상/초안 모델·명시적 UI props 계약
+│   ├── model.ts             # 단계 전이·프레임 모드·영상/초안 모델·명시적 UI props 계약
 │   ├── hooks/               # 촬영·가이드/음원·초안·제출·미리보기·합성 작업
 │   ├── media/               # 녹화 제한·코덱·Canvas/Web Audio 합성·다운로드·공유
 │   └── ui/                  # 촬영 단계 화면과 흐름 구성
@@ -35,15 +36,17 @@ src/
 
 ## 화면과 상태
 
-공유 UI는 `components/`, 기존 화면은 `pages/`에서 관리합니다. 촬영 기능은
-`features/capture`에 관련 모델·훅·UI를 모으며, `pages/CaptureFlow.tsx`가 진입점을 연결합니다.
-다른 기능의 디렉터리 이동은 별도 리팩터링에서 진행합니다.
+공유 UI는 `components/`, 화면과 그 화면에서만 쓰는 카드·목록은 `pages/`에서 관리합니다.
+홈·탐색·챌린지·보관함·Creator 참여자 UI는 해당 화면 파일에 두며, MY 영상 목록과 카드도 함께 관리합니다.
+MY의 테마와 PWA 설정은 `components/my/Settings.tsx`에 있습니다.
+촬영 기능은 `features/capture`에 관련 모델·훅·UI를 모읍니다.
+`ui/CaptureFlow.tsx`의 `CaptureById`가 초안 재개 시 챌린지를 조회하며 외부에서는 `index.ts`로 접근합니다.
 `components/`와 `hooks/`는 `pages/`나 `App`을 import하지 않습니다.
 공유 데이터·타입·서비스는 화면 컴포넌트에 의존하지 않습니다.
 
 홈은 알림·추천 챌린지·구독한 크리에이터의 최신 콘텐츠로 구성합니다.
-`components/home/HomeChallengeCard.tsx`가 제목·크리에이터·조회수·좋아요 수를 표시하고,
-`SubscribedVideos.tsx`가 구독 목록의 최신 콘텐츠를 별도로 조회합니다. 홈에 국가별 트렌드와
+`pages/Home.tsx` 안의 `HomeChallengeCard`가 제목·크리에이터·조회수·좋아요 수를 표시하고,
+`SubscribedVideos`가 구독 목록의 최신 콘텐츠를 별도로 조회합니다. 홈에 국가별 트렌드와
 인기 크리에이터 목록을 표시하지 않으며, 국가별 검색은 탐색에서 제공합니다.
 현재 구독은 `followedCreatorNames`를 뜻하고 유료 멤버십과 구분합니다.
 최신 영상 영역은 등록된 챌린지의 썸네일·메타데이터를 사용하며 선택하면 기존 상세로 이동합니다.
@@ -77,8 +80,10 @@ src/
 생성·수정 요청은 제목·보상만 전달합니다. 설명·국가·난이도·기간·공식 영상·프레임은
 생성 폼의 저장 데이터에 포함되지 않으며 임시저장 버튼은 알림만 표시합니다.
 
-로그인 화면의 소셜 버튼은 다음 화면으로 이동합니다. 로그인 화면과 MY의 크리에이터 진입
-버튼은 Creator 대시보드를 엽니다. 실제 인증·Creator 승인·관리자 기능은 없습니다. 랭킹과 Creator 통계는 데모입니다. MY의 프리미엄은 출시 안내를 표시합니다.
+로그인 화면에서 선택한 언어는 기기에 저장하고 Google 버튼은 홈으로 이동합니다.
+로그인 이후 언어·국가 설정 단계는 없습니다. MY의 크리에이터 진입 버튼은 Creator 대시보드를 엽니다.
+실제 Google 인증은 클라이언트 ID 준비 후 연결합니다. Creator 승인·관리자 기능은 없으며,
+랭킹과 Creator 통계는 데모입니다. MY의 프리미엄은 출시 안내를 표시합니다.
 MY의 ‘내 챌린지’는 제출 기록과 IndexedDB 영상을 제출 ID로 연결합니다. 완료 영상은 제출 시 사용한
 합성본 또는 원본으로 재생하며, 미제출 초안은 편집을 재개합니다. ‘저장’은 북마크한 챌린지만 조회합니다.
 
@@ -91,10 +96,10 @@ MY의 ‘내 챌린지’는 제출 기록과 IndexedDB 영상을 제출 ID로 �
 ## 촬영·초안·제출
 
 `CaptureFlow`는 촬영 프레임을 조회한 뒤 `useCaptureFlow`를 호출하고 단계별 UI를 선택합니다.
-프레임이 없을 때는 촬영 세션을 시작하지 않습니다. UI props는 `model/contracts.ts`에서
+프레임이 없을 때는 촬영 세션을 시작하지 않습니다. UI props는 `model.ts`에서
 정의하며, 훅의 반환 타입을 화면 계약으로 사용하지 않습니다.
 
-`model/state.ts`의 reducer는 허용된 이벤트만 처리합니다. 편집·제출에는 녹화 데이터가,
+같은 `model.ts`의 reducer는 허용된 이벤트만 처리합니다. 편집·제출에는 녹화 데이터가,
 완료에는 접수 결과가 반드시 존재하도록 타입으로 표현합니다. UI는 `setStep` 대신
 촬영 준비·재촬영·제출 액션을 호출합니다. MediaStream·MediaRecorder는 단계 상태에 넣지 않습니다.
 
@@ -114,7 +119,7 @@ MY의 ‘내 챌린지’는 제출 기록과 IndexedDB 영상을 제출 ID로 �
 할당하고 마지막 구독이 해제되면 정리합니다. 중단된 렌더에는 URL을 할당하지 않으며,
 effect에서 URL 상태를 별도로 갱신하지 않습니다.
 
-초안 타입은 `features/capture/model/types.ts`에 있고, `storage/drafts.ts`는 저장 어댑터입니다.
+초안 타입은 `features/capture/model.ts`에 있고, `storage/drafts.ts`는 저장 어댑터입니다.
 초안은 IndexedDB의 `movia-drafts/videos`에
 원본 영상과 제목·공개 범위·프레임 ID·모드·길이, 선택한 가이드·음원·음량 설정,
 생성한 합성본을 함께 저장합니다. Blob URL을 영구 주소로 저장하지 않습니다.
@@ -127,14 +132,15 @@ effect에서 URL 상태를 별도로 갱신하지 않습니다.
 연결하고 원본·합성본을 계속 보관합니다. 연결 저장에 실패해도 원본을 삭제하지 않습니다.
 보관함의 삭제 버튼과 확인을 거쳐 삭제하며, 제출 원본을 다시 편집하면 새 초안 ID를 사용합니다.
 
-`media/exportVideo.ts`는 Canvas·Web Audio·MediaRecorder로 720×1280 합성 영상을 만듭니다.
-DUO는 사용자·가이드를 나란히, OVERLAY는 가이드를 반투명으로 배치하고 SOLO는 사용자
-영상만 사용합니다. 공통 MOVIA 테두리·텍스트와 음원을 합성하며, 선택한 프레임의 이미지 자산을
-직접 합성하거나 가이드의 배경을 제거하지는 않습니다. 가이드·음원은 사용자가 기기에서 선택하며
-챌린지의 공식 영상이 자동으로 연결되지 않습니다. 가이드가 없으면 SOLO를 사용합니다.
+촬영은 OVERLAY와 SOLO만 지원하며 기존 DUO 초안은 원본을 보존해 OVERLAY로 복원합니다.
+선택 프레임의 `videoUrl`을 자동으로 불러오고 목업에서는 챌린지 데모를 대체 영상으로 사용합니다.
+가이드 로딩은 `useReferenceMedia` 내부의 `useFrameVideo`가 담당합니다.
+`media/exportVideo.ts`는 Canvas·Web Audio·MediaRecorder로 720×1280 기기 미리보기를 만듭니다.
+OVERLAY는 가이드를 반투명으로 배치하고 SOLO는 사용자 영상만 사용합니다.
+공통 MOVIA 테두리·텍스트와 선택 음원을 합성하며, 배경 제거는 구현하지 않습니다.
 
-편집 화면의 ‘합성본 만들기’로 명시적으로 생성한 결과를 미리보기·다운로드·공유·제출에 사용하고,
-합성본이 없으면 원본을 사용합니다. 입력을 바꾸면 현재 합성본은 무효화되며 다시 만들어야 합니다.
+기기 미리보기는 미리보기·다운로드·공유에 사용합니다. 제출은 항상 원본 카메라 Blob과
+프레임 ID·모드를 전달합니다. 입력을 바꾸면 현재 미리보기는 무효화되며 다시 만들어야 합니다.
 합성은 영상 재생 시간만큼 걸리고 화면이 숨겨지면 취소합니다. 녹화 제한과 브라우저·실기기 한계는
 [서비스 규칙](docs/service-rules.md)과 [인수 기준](docs/acceptance.md)에 있습니다.
 
@@ -145,7 +151,12 @@ DUO는 사용자·가이드를 나란히, OVERLAY는 가이드를 반투명으�
 
 화면은 fixture를 직접 읽지 않고 API·Provider를 사용합니다. 정적 이미지는 `data/assets.ts`에 둡니다.
 `services/api.ts`의 `ApiClient` 구현을 HTTP 어댑터로 교체하고, 동일한 타입·오류·취소 계약을 유지합니다.
-운영 서버 주소·인증 방식은 아직 연결하지 않았습니다.
+서버 클라이언트의 기본 주소는 `https://movia-api-90jb.onrender.com/api/v1`이며 화면은 아직 목업을 사용합니다.
+`apiClient/endpoints.ts`는 JSON 요청을 모으고 `uploads.ts`는 서명 URL·바이너리 전송을 담당합니다.
+`cameraSubmission.ts`는 OVERLAY 원본을 CAMERA_RAW로 업로드하고 서버 합성을 기다린 뒤 결과 키로
+게시합니다. SOLO는 원본을 POST_VIDEO로 업로드해 직접 게시합니다. 인증·실제 프레임 ID 연결 전에는
+화면에서 이 흐름을 호출하지 않습니다. 서버 타입은 `types/catalog.ts`, `user.ts`, `media.ts`에 모으며
+기존 화면의 목업 타입과 ID·미디어 형식을 섞지 않습니다.
 목업의 `reviewSubmission()`은 테스트용이며 Creator·관리자 화면에서 심사할 수 없습니다.
 실제 인증·소유권·공개 범위 검증과 공식 미디어 등록·배포 API는 후속 구현이 필요합니다.
 
@@ -166,7 +177,7 @@ DUO는 사용자·가이드를 나란히, OVERLAY는 가이드를 반투명으�
 ## 스타일과 검증
 
 `index.css`에서 모든 스타일을 기존 순서로 불러옵니다. 개별 화면의 CSS import는 추가하지 않습니다.
-로딩·요청 오류 등 추가 상태 UI는 `styles/backend-ready.css`에 있습니다.
+최종 미디어 비율·상호작용·동작 줄이기·요청 상태 UI는 `styles/overrides.css`에 있습니다.
 파일 역할과 cascade 규칙은 [스타일 안내](src/styles/README.md)를 참고하세요.
 
 테스트 명령과 실행 한계는 [TESTING.md](TESTING.md)에 있습니다.

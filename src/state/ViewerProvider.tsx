@@ -10,6 +10,7 @@ import {
 
 import {
   isLanguage,
+  type Language,
   LanguageContext,
   languageKey,
   languages,
@@ -78,6 +79,7 @@ type ViewerContextValue = ViewerState & {
   toggleLike: (id: string) => Promise<boolean>;
   toggleSaved: (id: string) => Promise<boolean>;
   toggleFollow: (name: string) => Promise<boolean>;
+  setLanguage: (language: Language) => void;
   updatePreferences: (preferences: Preferences) => Promise<boolean>;
 };
 
@@ -194,7 +196,7 @@ export function ViewerProvider({
               revision === revisionRef.current
             ) {
               const nextState = normalizeViewer(saved);
-              nextState.preferences.language = next.preferences.language;
+              nextState.preferences.language = stateRef.current.preferences.language;
               publishState(nextState);
               failureModeRef.current = null;
               setError(null);
@@ -250,6 +252,20 @@ export function ViewerProvider({
           toggleLike: (id) => toggle("likedChallengeIds", id),
           toggleSaved: (id) => toggle("savedChallengeIds", id),
           toggleFollow: (name) => toggle("followedCreatorNames", name),
+          setLanguage: (language) => {
+            try {
+              localStorage.setItem(languageKey, language);
+            } catch {
+              // The current session still uses the selected language when storage is blocked.
+            }
+            publishState(
+              {
+                ...stateRef.current,
+                preferences: { ...stateRef.current.preferences, language },
+              },
+              dirtyRef.current,
+            );
+          },
           updatePreferences: (preferences) => {
             if (isLanguage(preferences.language)) {
               try {

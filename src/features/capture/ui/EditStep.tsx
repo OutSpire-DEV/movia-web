@@ -14,7 +14,7 @@ import {
 
 import { Header } from "../../../components/Header";
 import { useLanguage } from "../../../i18n/language";
-import type { EditStepProps } from "../model/contracts";
+import type { EditStepProps } from "../model";
 import { ReferencePicker } from "./ReferencePicker";
 
 export function EditStep({
@@ -91,17 +91,22 @@ export function EditStep({
       </section>
       <p className="mx-5 my-3 text-xs leading-relaxed text-[var(--text-secondary)]">
         {hasOutput
-          ? t("합성본 미리보기입니다. 저장·공유·제출에 이 합성본을 사용하며 원본도 보존됩니다.")
-          : t(
-              "촬영 원본 미리보기입니다. 재생 바에서 소리를 켜고 원하는 구간을 확인하세요. 프레임을 적용하려면 합성본을 만들어 주세요.",
-            )}
+          ? t("기기 미리보기입니다. 저장·공유에 사용할 수 있으며 제출에는 카메라 원본을 사용해요.")
+          : t("촬영 원본 미리보기입니다. 재생 바에서 소리를 켜고 원하는 구간을 확인하세요.")}
+      </p>
+      <p className="mx-5 my-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+        {mode === "overlay"
+          ? t("OVERLAY는 촬영 원본을 업로드한 뒤 서버에서 프레임을 합성해요.")
+          : t("SOLO는 프레임을 겹치지 않고 촬영 원본 그대로 게시해요.")}
       </p>
       <section className="edit-tools">
         {previewFailed && (
           <p className="media-error" role="alert">
-            {t(
-              "재생할 수 없는 영상이에요. 제출을 중단했으며 원본은 보관됩니다. 파일로 저장하거나 재촬영해 주세요.",
-            )}
+            {hasOutput
+              ? t("기기 미리보기를 재생하지 못했어요. 촬영 원본은 그대로 제출할 수 있어요.")
+              : t(
+                  "재생할 수 없는 영상이에요. 제출을 중단했으며 원본은 보관됩니다. 파일로 저장하거나 재촬영해 주세요.",
+                )}
           </p>
         )}
         <div className="edit-heading">
@@ -132,9 +137,7 @@ export function EditStep({
           <p>
             {t("합성 모드:")} {mode.toUpperCase()} {t("· 720 × 1280 · MOVIA 프레임")}
           </p>
-          <p>
-            {t("가이드·음악·프레임을 바꾸면 합성본을 다시 만들어 주세요. 원본은 자동 보관됩니다.")}
-          </p>
+          <p>{t("기기에서 고른 가이드·음악은 미리보기용이며 서버로 전송하지 않아요.")}</p>
           {exportBusy ? (
             <div className="media-export-progress">
               <progress aria-label={t("영상 합성 진행률")} max="1" value={exportProgress} />
@@ -157,7 +160,7 @@ export function EditStep({
                   (!reference.videoUrl || reference.videoLoading || Boolean(reference.videoError)))
               }
             >
-              {t("합성본 만들기")}
+              {t("기기 미리보기 만들기")}
             </button>
           )}
           {hasOutput && (
@@ -280,7 +283,7 @@ export function EditStep({
           type="button"
           className="primary-cta"
           onClick={submit}
-          disabled={!title.trim() || savingDraft || exportBusy || previewFailed}
+          disabled={!title.trim() || savingDraft || exportBusy || (previewFailed && !hasOutput)}
         >
           {t("챌린지 제출")} <Send size={18} />
         </button>

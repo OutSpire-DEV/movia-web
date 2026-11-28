@@ -13,6 +13,8 @@ import type { SubmitVideoInput } from "../types/api";
 function videoInput(overrides: Partial<SubmitVideoInput> = {}): SubmitVideoInput {
   return {
     challengeId: "magnetic",
+    frameId: "magnetic",
+    mode: "overlay",
     title: "My Magnetic Move",
     privacy: "private",
     video: new Blob(["encoded video"], { type: "video/webm" }),

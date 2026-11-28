@@ -13,27 +13,27 @@ This is the canonical project structure. Start with task-relevant files below. O
 
 - `src/main.tsx` - React entrypoint; imports `src/index.css` and mounts `src/App.tsx` into the `#root` element
 - `src/App.tsx` - Application composition: selects pages and wires navigation and capture callbacks
-- `src/pages/` - Screen components; start here when changing a particular screen
-- `src/components/` - Shared UI and creator forms in `creator/`
-- `src/components/home/` - Home recommendation cards and the latest catalog feed for followed creators; current video entries open challenge details
+- `src/pages/` - Screen components and their private UI; Home, Explore, ChallengesPage, and LibraryPage keep their cards/lists alongside each screen; BenefitsPage contains the mileage and membership notices
+- `src/components/` - Shared UI, creator forms in `creator/`, and MY collections/settings in `my/`
 - `src/features/capture/` - Capture model, explicit UI contracts, camera/recorder/reference-media/draft/submission/export hooks, and step UI; public entrypoint is `index.ts`
 - `src/features/capture/media/` - Recording limits/codecs, Canvas/Web Audio video composition, downloads, and file sharing
-- `src/pages/CaptureFlow.tsx` - Capture feature entrypoint and independent challenge-ID lookup for draft resumption
+- `src/features/capture/ui/CaptureFlow.tsx` - Capture flow and independent challenge-ID lookup for draft resumption; import through the feature's `index.ts`
+- `src/features/capture/model.ts` - Capture state transitions, frame modes, recording/draft types, and explicit UI contracts
 - `src/hooks/useCatalogQueries.ts` - Independent API queries, cursor feeds, and explicit invalidation
 - `src/hooks/useObjectUrl.ts` - Commit-time Blob URL allocation and subscription cleanup shared by capture and library previews
-- `src/hooks/` - Navigation, exploration form state, creator state, and resource subscriptions
+- `src/hooks/` - Navigation, creator state, and resource subscriptions; screen-only search state stays in its page
 - `src/state/` - API resources, persistent viewer activity/preferences, light/dark theme, and PWA install/update state
 - `src/pwa/service-worker.js` - Service worker source; build injects version and app-shell cache list
 - `src/services/resource.ts` - Shared request snapshots, cancellation, caching, and invalidation without an external query library
 - `src/services/catalogResources.ts` - Typed resources keyed by normalized query/cursor or challenge ID
 - `src/services/api.ts` - Runtime API adapter; currently backed by `src/services/mock.ts`; exports the separately configured backend client factory
-- `src/services/apiClient/` - Domain-specific auth/frames/posts/creators/feeds/users/search request functions; `index.ts` composes `createApiClient`; not yet wired into runtime screens
+- `src/services/apiClient/` - `endpoints.ts` holds JSON endpoint functions; `uploads.ts` handles binary transport and `cameraSubmission.ts` coordinates upload/composition/publishing; `index.ts` composes `createApiClient`; not yet wired into runtime screens
 - `src/services/http.ts` - Shared HTTP client, response envelope/error/auth handling, and cursor validation
-- `src/types/frame.ts`, `post.ts`, `creator.ts`, `user.ts`, `auth.ts`, `feed.ts`, `song.ts`, `search.ts` - Domain contracts; keep their IDs and stacked-alpha media separate from legacy mock models in `types/index.ts`
+- `src/types/catalog.ts`, `user.ts`, `media.ts` - Server catalog, account/notification, and upload/composition/render contracts; keep their IDs and stacked-alpha media separate from legacy mock models in `types/index.ts`
 - `src/types/http.ts` - Shared cursor query/page and response envelope contracts
 - `src/storage/drafts.ts` - IndexedDB video drafts and metadata
 - `src/data/mockData.ts` - Seed catalog used by the mock API; static photos and flags live in `src/data/assets.ts`
-- `src/types/` - Shared domain, navigation, and API types; capture/draft contracts live in `src/features/capture/model/`
+- `src/types/` - Shared domain, navigation, and API types; capture/draft contracts live in `src/features/capture/model.ts`
 - `src/test/` - User-facing integration tests and media test doubles
 - `e2e/` - Playwright desktop/mobile user/media flows and separate production PWA checks
 - `docs/implementation-status.md` - Current implementation versus service feature definition; distinguishes working UI, partial features, demos, and missing features
@@ -67,7 +67,7 @@ Run `pnpm test` for unit/integration coverage, `pnpm test:e2e` for user/media br
 
 The app is a web/PWA prototype using a local mock API. Social login and Fan/Creator switching are demo navigation; real authentication, approved Creator roles, admin workflows, video uploads, and payments are not connected. A configurable backend HTTP client is prepared, but runtime screens still use the mock. Country/difficulty/genre catalog filters, post approval review, and mileage/reward features are excluded or unsupported.
 
-Capture automatically loads a selected frame's optional `videoUrl`, with challenge step demos as mock fallbacks, and also supports user-selected guide/music files. Composition draws a common MOVIA border/text and DUO/SOLO/OVERLAY layouts while preserving source-video transparency; official dancer assets and background removal are not implemented. Originals, reference media, and generated outputs remain in IndexedDB after submission, and submitted originals start a new draft ID when edited again.
+Capture supports OVERLAY and SOLO only. It automatically loads a selected frame's optional `videoUrl`, with challenge step demos as mock fallbacks, and supports user-selected guide/music files for device previews. Submission always uses the original camera Blob plus the selected frame ID and mode, never a browser preview export. The backend client's `submitCameraVideo` uploads OVERLAY originals as CAMERA_RAW, waits for server composition, and publishes the resulting videoKey; SOLO uploads the unchanged original as POST_VIDEO and publishes it directly. Runtime screens still use the mock adapter until real authentication and server frame IDs are connected. Originals, reference media, and device previews remain in IndexedDB after submission; legacy DUO drafts normalize to OVERLAY, and submitted originals start a new draft ID when edited again.
 
 ## Styling
 

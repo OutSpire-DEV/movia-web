@@ -11,7 +11,6 @@ test.beforeEach(async ({ page }) => {
 
 async function enterAppFromLogin(page: Page) {
   await page.getByRole("button", { name: /Google로 계속하기/ }).click();
-  await page.getByRole("button", { name: "MOVIA 시작하기" }).click();
 }
 
 async function enterApp(page: Page) {

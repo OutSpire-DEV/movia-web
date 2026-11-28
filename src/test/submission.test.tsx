@@ -28,7 +28,7 @@ function makeDraft(): VideoDraft {
     id: "draft-test",
     challengeId: "magnetic",
     frameId: "magnetic",
-    mode: "duo",
+    mode: "overlay",
     title: "보관한 영상",
     privacy: "private",
     duration: 8,
@@ -70,7 +70,6 @@ describe("영상 초안과 제출", () => {
   it.each([
     { mode: "solo", failed: true },
     { mode: "solo", failed: false },
-    { mode: "duo", failed: false },
     { mode: "overlay", failed: false },
   ] as const)(
     "$mode 합성 입력에서 실패한 SOLO 참조만 제외한다 (실패: $failed)",
@@ -138,7 +137,7 @@ describe("영상 초안과 제출", () => {
     expect(result.current.rendered.output).toBeUndefined();
   });
 
-  it("[회귀] 프레임 자동 로딩 후에도 복원한 합성본을 미리보기·자동 보관·제출에 사용한다", async () => {
+  it("[회귀] 기기 합성본을 미리보기·보관에 유지해도 제출에는 카메라 원본을 사용한다", async () => {
     const user = userEvent.setup();
     const frame = deferred<Response>();
     vi.mocked(fetch).mockReturnValueOnce(frame.promise);
@@ -156,7 +155,7 @@ describe("영상 초안과 제출", () => {
         <CaptureHarness draft={draft} />
       </CatalogProvider>,
     );
-    await screen.findByText(/합성본 미리보기입니다/);
+    await screen.findByText(/기기 미리보기입니다/);
     await act(async () => {
       frame.resolve(new Response("frame video", { headers: { "Content-Type": "video/webm" } }));
     });
@@ -177,7 +176,8 @@ describe("영상 초안과 제출", () => {
     );
     await user.click(screen.getByRole("button", { name: "챌린지 제출" }));
     await screen.findByRole("heading", { name: "게시 기록을 저장했어요" });
-    expect(submitSpy.mock.calls[0][0].video).toBe(outputVideo);
+    expect(submitSpy.mock.calls[0][0].video).toBe(draft.video);
+    expect(submitSpy.mock.calls[0][0]).toMatchObject({ frameId: draft.frameId, mode: draft.mode });
   });
 
   it.each([
@@ -187,7 +187,7 @@ describe("영상 초안과 제출", () => {
     {
       button: /Tokyo Drift Step/,
       role: "img",
-      destination: "Tokyo Drift Step Magnetic Duo 프레임",
+      destination: "Tokyo Drift Step Magnetic Overlay 프레임",
     },
   ])(
     "보관함에서 제출 후 $button 선택 시 $destination 표시",
@@ -198,7 +198,6 @@ describe("영상 초안과 제출", () => {
       for (const name of [
         "건너뛰기",
         /Google로 계속하기/,
-        "MOVIA 시작하기",
         "MY",
         "저장",
         "영상·프레임 보관함",
@@ -333,7 +332,7 @@ describe("영상 초안과 제출", () => {
     expect(restored).toMatchObject({
       title: original.title,
       privacy: "private",
-      mode: "duo",
+      mode: "overlay",
       duration: 8,
     });
     expect(await restored.video.text()).toBe("encoded video");
@@ -413,6 +412,28 @@ describe("영상 초안과 제출", () => {
     expect(screen.getByRole("button", { name: "챌린지 제출" })).toBeDisabled();
     expect(submitSpy).not.toHaveBeenCalled();
     expect((await getDraft(draft.id))?.video.size).toBe(draft.video.size);
+  });
+
+  it("기기 미리보기만 재생에 실패해도 촬영 원본을 제출한다", async () => {
+    const user = userEvent.setup();
+    const draft = await saveDraft({
+      ...makeDraft(),
+      outputVideo: new NodeBlob(["preview"], { type: "video/webm" }) as unknown as Blob,
+    });
+    const submitSpy = vi.spyOn(api, "submitVideo");
+    const view = render(
+      <CatalogProvider>
+        <CaptureHarness draft={draft} />
+      </CatalogProvider>,
+    );
+    await screen.findByRole("textbox", { name: "영상 제목" });
+    const video = view.container.querySelector(".result-preview video");
+    assert(video, "Expected a device preview");
+    fireEvent.error(video);
+    expect(screen.getByRole("alert")).toHaveTextContent("촬영 원본은 그대로 제출");
+    await user.click(screen.getByRole("button", { name: "챌린지 제출" }));
+    await screen.findByRole("heading", { name: "게시 기록을 저장했어요" });
+    expect(submitSpy.mock.calls[0][0].video).toBe(draft.video);
   });
 
   it("제출 중 중복 클릭해도 API 요청은 한 번만 보낸다", async () => {

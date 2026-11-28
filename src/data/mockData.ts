@@ -90,7 +90,7 @@ export const creators: Creator[] = [
 export const studioFrames: StudioFrame[] = [
   {
     id: "magnetic",
-    name: "Magnetic Duo",
+    name: "Magnetic Overlay",
     creator: "MISO",
     mode: "OVERLAY",
     premium: false,

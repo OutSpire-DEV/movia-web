@@ -1,7 +1,7 @@
 import type { RefCallback } from "react";
 
 import { useLanguage } from "../../../i18n/language";
-import type { ReferenceControls } from "../model/contracts";
+import type { ReferenceControls } from "../model";
 
 export function ReferencePicker({
   reference,

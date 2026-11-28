@@ -11,7 +11,7 @@ import {
 
 import { Header } from "../../../components/Header";
 import { useLanguage } from "../../../i18n/language";
-import type { PermissionStepProps } from "../model/contracts";
+import type { PermissionStepProps } from "../model";
 
 export function PermissionStep({
   step,

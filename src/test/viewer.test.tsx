@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { assert, describe, expect, it } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 
 import { configureMock, createMockApi, readViewerState } from "../services/mock";
 import { useViewer, VIEWER_CACHE_KEY, ViewerProvider } from "../state/ViewerProvider";
@@ -32,11 +32,78 @@ function ViewerControls() {
       >
         설정 변경
       </button>
+      <button type="button" onClick={() => viewer.setLanguage("日本語")}>
+        언어 변경
+      </button>
     </>
   );
 }
 
 describe("공통 사용자 상태", () => {
+  it("로그인 전 언어 선택은 서버 저장 없이 즉시 적용하고 새 Provider에서도 복원한다", async () => {
+    const user = userEvent.setup();
+    const client = createMockApi();
+    const updateViewer = vi.spyOn(client, "updateViewer");
+    const view = render(
+      <ViewerProvider api={client}>
+        <ViewerControls />
+      </ViewerProvider>,
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    configureMock({ scenario: "error" });
+    await user.click(screen.getByRole("button", { name: "언어 변경" }));
+    expect(screen.getByLabelText("설정")).toHaveTextContent("日本語");
+    expect(document.documentElement.lang).toBe("ja");
+    expect(localStorage.getItem("movia.language.v1")).toBe("日本語");
+    expect(updateViewer).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    const cache = localStorage.getItem(VIEWER_CACHE_KEY);
+    assert(cache !== null, "Expected the selected language to be cached");
+    expect(JSON.parse(cache).dirty).toBe(false);
+    view.unmount();
+    configureMock({ scenario: "normal" });
+    render(
+      <ViewerProvider api={client}>
+        <ViewerControls />
+      </ViewerProvider>,
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.getByLabelText("설정")).toHaveTextContent("日本語");
+    expect(updateViewer).not.toHaveBeenCalled();
+  });
+
+  it("활동 저장 중 고른 언어를 늦은 서버 응답이 덮어쓰지 않는다", async () => {
+    const user = userEvent.setup();
+    const pending = deferred<ViewerState>();
+    const client = createMockApi();
+    const saved = { ...readViewerState(), savedChallengeIds: ["tokyo"] };
+    client.updateViewer = () => pending.promise;
+    render(
+      <ViewerProvider api={client}>
+        <ViewerControls />
+      </ViewerProvider>,
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await user.click(screen.getByRole("button", { name: "저장 변경" }));
+    await user.click(screen.getByRole("button", { name: "언어 변경" }));
+    const cache = localStorage.getItem(VIEWER_CACHE_KEY);
+    assert(cache !== null, "Expected the pending activity to remain cached");
+    expect(JSON.parse(cache).dirty).toBe(true);
+    await act(async () => {
+      pending.resolve(saved);
+      await pending.promise;
+    });
+    expect(screen.getByLabelText("저장 목록")).toHaveTextContent("tokyo");
+    expect(screen.getByLabelText("설정")).toHaveTextContent("日本語");
+    expect(document.documentElement.lang).toBe("ja");
+  });
+
   it("조회가 동기적으로 실패해도 오류를 안내하고 재시도할 수 있다", async () => {
     const user = userEvent.setup();
     const client = createMockApi();

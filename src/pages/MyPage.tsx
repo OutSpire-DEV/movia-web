@@ -16,14 +16,14 @@ import { IconButton } from "../components/IconButton";
 import { PersonalVideos } from "../components/my/PersonalVideos";
 import { PremiumTeaser } from "../components/my/PremiumTeaser";
 import { SavedChallenges } from "../components/my/SavedChallenges";
-import { PwaSettings } from "../components/PwaSettings";
-import { ThemePicker } from "../components/ThemePicker";
+import { PwaSettings, ThemePicker } from "../components/my/Settings";
 import { photos } from "../data/assets";
-import { countries } from "../data/countries";
 import type { VideoDraft } from "../features/capture";
 import { useLanguage } from "../i18n/language";
 import { useViewer } from "../state/ViewerProvider";
 import type { Challenge, MyCollection, Screen } from "../types";
+
+const countries = ["대한민국", "미국", "일본", "프랑스"];
 
 export function MyPage({
   collection,
@@ -89,7 +89,7 @@ export function MyPage({
                 setSettingsSaved(false);
               }}
             >
-              {countries.map(({ name }) => (
+              {countries.map((name) => (
                 <option key={name} value={name}>
                   {t(name)}
                 </option>

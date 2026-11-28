@@ -3,7 +3,7 @@ import { Check, ChevronRight, Eye, Sparkles, Trophy, X } from "lucide-react";
 import { Header } from "../../../components/Header";
 import { IconButton } from "../../../components/IconButton";
 import { useLanguage } from "../../../i18n/language";
-import type { CompleteStepProps } from "../model/contracts";
+import type { CompleteStepProps } from "../model";
 
 export function CompleteStep({
   challenge,

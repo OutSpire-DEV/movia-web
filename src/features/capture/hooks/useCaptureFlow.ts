@@ -13,9 +13,16 @@ import { useObjectUrl } from "../../../hooks/useObjectUrl";
 import { useLanguage } from "../../../i18n/language";
 import type { Challenge, StudioFrame, StudioMode } from "../../../types";
 import { downloadVideo, shareVideoFile } from "../media/videoFiles";
-import { frameMode } from "../model/frames";
-import { captureReducer, initialCaptureState } from "../model/state";
-import type { DraftContent, RecordedVideo, VideoDraft, VideoPrivacy } from "../model/types";
+import {
+  captureReducer,
+  type DraftContent,
+  frameMode,
+  initialCaptureState,
+  normalizeStudioMode,
+  type RecordedVideo,
+  type VideoDraft,
+  type VideoPrivacy,
+} from "../model";
 import { useCameraStream } from "./useCameraStream";
 import { useCaptureFeedback } from "./useCaptureFeedback";
 import { useRecorder } from "./useRecorder";
@@ -33,7 +40,9 @@ export function useCaptureFlow(
   const { t } = useLanguage();
   const [state, dispatch] = useReducer(captureReducer, draft, initialCaptureState);
   const [selectedFrame, setSelectedFrame] = useState(initialFrame);
-  const [requestedMode, setMode] = useState<StudioMode>(draft?.mode ?? frameMode(initialFrame));
+  const [requestedMode, setMode] = useState<StudioMode>(
+    draft ? normalizeStudioMode(draft.mode) : frameMode(initialFrame),
+  );
   const [title, setTitle] = useState(draft?.title ?? `${challenge.title} with ${challenge.artist}`);
   const [privacy, setPrivacy] = useState<VideoPrivacy>(draft?.privacy ?? "public");
   const [compositionEdited, setCompositionEdited] = useState(false);
@@ -283,13 +292,13 @@ export function useCaptureFlow(
     if (
       operation.current ||
       rendered.busy ||
-      preview.failed ||
+      (preview.failed && !rendered.output) ||
       state.step !== "edit" ||
       !content ||
       !output
     )
       return;
-    if (!output.size || !title.trim()) {
+    if (!content.video.size || !title.trim()) {
       dispatch({ type: "submissionFailed", message: "촬영한 영상과 제목을 확인해 주세요." });
       return;
     }
@@ -309,9 +318,13 @@ export function useCaptureFlow(
       lastSaved.current = content;
       const result = await submission.submit({
         challengeId: content.challengeId,
+        frameId: content.frameId,
+        mode: content.mode,
+        durationMs: Math.round(content.duration * 1000),
         title: content.title.trim(),
         privacy: content.privacy,
-        video: content.outputVideo ?? content.video,
+        // The server composes OVERLAY from the original camera recording.
+        video: content.video,
         idempotencyKey: drafts.idempotencyKey(),
       });
       if (operation.current !== current || result.status === "cancelled") return;

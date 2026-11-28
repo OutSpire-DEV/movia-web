@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { PwaSettings } from "../components/PwaSettings";
+import { PwaSettings } from "../components/my/Settings";
 import { PwaStatus } from "../components/PwaStatus";
 import { PwaProvider } from "../state/PwaProvider";
 
