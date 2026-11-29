@@ -51,12 +51,13 @@ export function createCameraSubmissionApi(client: Client) {
       !/^[A-Za-z0-9_\-:.]{8,128}$/.test(input.idempotencyKey)
     )
       throw new ApiError("VALIDATION", "촬영 원본과 게시 정보를 확인해 주세요.");
+    const visibility = input.visibility ?? "PRIVATE";
     const requestKey = JSON.stringify([
       input.idempotencyKey,
       input.frameId,
       input.mode,
       input.title,
-      input.visibility ?? "PUBLIC",
+      visibility,
       input.durationMs,
       input.video.type,
       input.video.size,
@@ -131,7 +132,7 @@ export function createCameraSubmissionApi(client: Client) {
         frameId: input.frameId,
         title: input.title.trim(),
         videoKey: checkpoint.videoKey,
-        visibility: input.visibility,
+        visibility,
         durationMs: input.durationMs,
       },
       input.idempotencyKey,

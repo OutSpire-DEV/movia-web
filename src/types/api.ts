@@ -20,14 +20,21 @@ export type ChallengeQuery = {
   cursor?: string;
   limit?: number;
 };
+/** Local display preferences; language is persisted only under movia.language.v1. */
 export type Preferences = { country: string; language: string };
+export const defaultPreferences: Preferences = { country: "인도", language: "English" };
+export type ViewerProfile = { nickname: string; bio: string; avatarUrl?: string | null };
 export type ViewerState = {
+  profile?: ViewerProfile;
   followerCount?: number;
   likedChallengeIds: string[];
   savedChallengeIds: string[];
   followedCreatorNames: string[];
   preferences: Preferences;
 };
+/** API activity/profile data never contains the device's language preference. */
+export type ViewerData = Omit<ViewerState, "preferences"> & { preferences: { country: string } };
+export type ViewerSaveOptions = RequestOptions & { avatar?: Blob };
 type SubmissionStatus = "published";
 export type Submission = {
   viewCount?: number;
@@ -58,12 +65,13 @@ export type CreateChallengeInput = { title: string; reward: number };
 type UpdateChallengeInput = CreateChallengeInput;
 
 export interface ApiClient {
+  readonly submissionTarget: "device" | "server";
   listChallenges(query?: ChallengeQuery, options?: RequestOptions): Promise<Page<Challenge>>;
   getChallenge(id: string, options?: RequestOptions): Promise<Challenge>;
   listCreators(options?: RequestOptions): Promise<Creator[]>;
   listFrames(options?: RequestOptions): Promise<StudioFrame[]>;
-  getViewer(options?: RequestOptions): Promise<ViewerState>;
-  updateViewer(viewer: ViewerState, options?: RequestOptions): Promise<ViewerState>;
+  getViewer(options?: RequestOptions): Promise<ViewerData>;
+  updateViewer(viewer: ViewerData, options?: ViewerSaveOptions): Promise<ViewerData>;
   submitVideo(input: SubmitVideoInput, options?: RequestOptions): Promise<Submission>;
   listSubmissions(options?: RequestOptions): Promise<Submission[]>;
   getWallet(options?: RequestOptions): Promise<Wallet>;

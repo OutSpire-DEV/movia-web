@@ -59,6 +59,9 @@ export function Login({ onDone }: { onDone: () => void }) {
             <span>G</span> {t("Google로 계속하기")}
           </button>
         </div>
+        <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+          {t("현재는 미리보기로 이동합니다. 계정은 생성되지 않으며 영상도 서버로 전송되지 않아요.")}
+        </p>
       </section>
     </main>
   );

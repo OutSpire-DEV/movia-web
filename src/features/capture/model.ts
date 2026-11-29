@@ -190,6 +190,9 @@ export type StudioStepProps = {
 };
 
 export type EditStepProps = {
+  submissionTarget: "device" | "server";
+  uploadConsent: boolean;
+  onUploadConsentChange: (checked: boolean) => void;
   challenge: Challenge;
   captureFrames: readonly StudioFrame[];
   selectedFrame: StudioFrame;

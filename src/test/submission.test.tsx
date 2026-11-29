@@ -67,6 +67,66 @@ beforeEach(async () => {
 });
 
 describe("영상 초안과 제출", () => {
+  it("새 촬영만 나만 보기로 시작하고 기존 초안의 공개 선택은 보존한다", () => {
+    const fresh = renderHook(() => useCaptureFlow(challenges[0], studioFrames[0]), {
+      wrapper: CatalogProvider,
+    });
+    expect(fresh.result.current.privacy).toBe("private");
+    fresh.unmount();
+    const restored = renderHook(
+      () =>
+        useCaptureFlow(challenges[0], studioFrames[0], {
+          ...makeDraft(),
+          privacy: "public",
+        }),
+      { wrapper: CatalogProvider },
+    );
+    expect(restored.result.current.privacy).toBe("public");
+  });
+
+  it("서버 전송 동의가 없으면 제출 액션을 직접 호출해도 원본을 전송하지 않는다", async () => {
+    const client = { ...createMockApi(), submissionTarget: "server" as const };
+    const submit = vi.spyOn(client, "submitVideo");
+    const { result } = renderHook(
+      () => useCaptureFlow(challenges[0], studioFrames[0], makeDraft()),
+      {
+        wrapper: ({ children }) => <CatalogProvider client={client}>{children}</CatalogProvider>,
+      },
+    );
+    await act(async () => {
+      await result.current.actions.submit();
+    });
+    expect(submit).not.toHaveBeenCalled();
+    expect(result.current.state).toMatchObject({
+      step: "edit",
+      error: "원본 영상의 서버 전송에 동의해 주세요.",
+    });
+  });
+
+  it("서버 전송에 동의하면 선택한 공개 범위로 원본을 제출한다", async () => {
+    const user = userEvent.setup();
+    const client = { ...createMockApi(), submissionTarget: "server" as const };
+    const submit = vi.spyOn(client, "submitVideo");
+    const draft = makeDraft();
+    render(
+      <CatalogProvider client={client}>
+        <CaptureHarness draft={draft} />
+      </CatalogProvider>,
+    );
+    const button = await screen.findByRole("button", { name: "챌린지 제출" });
+    expect(button).toBeDisabled();
+    const consent = screen.getByRole("checkbox", {
+      name: /카메라 원본이 합성 및 게시 처리를 위해/,
+    });
+    expect(consent).not.toBeChecked();
+    await user.click(consent);
+    await waitFor(() => expect(button).toBeEnabled());
+    await user.click(button);
+    await screen.findByRole("heading", { name: "게시 기록을 저장했어요" });
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(submit.mock.calls[0][0]).toMatchObject({ privacy: "private", video: draft.video });
+  });
+
   it.each([
     { mode: "solo", failed: true },
     { mode: "solo", failed: false },

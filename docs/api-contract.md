@@ -21,6 +21,15 @@ HTTP 클라이언트를 갱신했습니다. OpenAPI에 응답 스키마나 DTO �
 사용합니다. 기존 화면용 `src/types/index.ts`의 `Creator`와는 import 경로로 구분하며 같은 타입으로
 취급하지 않습니다. 팩토리는 공통 HTTP 클라이언트를 한 번 만들고 JSON 요청과 업로드에 전달합니다.
 
+## 프로필과 언어 설정
+
+프로필 저장은 `updateMyProfile(input, avatar?, options?)`으로도 호출할 수 있습니다.
+사진을 지정하면 AVATAR presign → 원본 PUT → complete → 완료 응답의 key를 `avatarKey`로 PATCH /me에 전달합니다.
+JPEG·PNG·WebP, 최대 5MiB만 허용하며 업로드가 실패하면 PATCH하지 않습니다.
+`updateMe`는 nickname·bio·country·avatarKey 네 필드만 직렬화하며 언어 등 다른 속성은 전송하지 않습니다.
+언어는 `movia.language.v1`에만 저장합니다. 화면용 `ViewerData` 역시 언어가 없는 계약이며,
+이전 활동 캐시의 언어는 전용 로컬 키로 이관합니다. 실제 프로필 서버 연결은 인증을 준비한 뒤 수행합니다.
+
 ## 서버 주소 설정
 
 환경변수 `VITE_API_BASE_URL`로 기본 주소를 덮어쓸 수 있습니다. 로컬 설정은 `.env.example`을
@@ -78,6 +87,8 @@ HTTP 오류에는 `ApiError.details`에 원래 상태, 서버 오류 코드와 `
 | `POST /auth/google`          | `loginGoogle`        | ID 토큰 문자열 또는 `{idToken, guestToken?}` 전달, `linkedGuest?` 응답 |
 | `POST /auth/guest`           | `loginGuest`         | 명시적으로 호출할 때만 계정 생성                                       |
 | `GET /me`                    | `getMe`              | 인증 필수                                                              |
+| `PATCH /me`                  | `updateMe`           | nickname·bio·country(ISO 두 글자, 예: IN)·avatarKey, 인증 필수         |
+| `DELETE /me`                 | `deleteMe`           | `{deleted: true}`, 인증 필수; 현재 화면의 계정 탈퇴와는 미연결         |
 | `GET /frames`                | `listFrames`         | cursor·limit·creator(handle)·tag·maxDifficulty·maxDurationMs           |
 | `GET /frames/:id`            | `getFrame`           | Frame ID                                                               |
 | `GET /creators`              | `listCreators`       | 커서 목록                                                              |
@@ -189,6 +200,8 @@ EDL 편집은 `createEdit` / `updateEdit`로 저장합니다. EDL은 서버 JSON
 - OVERLAY: CAMERA_RAW presign → 원본 PUT → complete → POST /composites → 상태 조회 → DONE의 videoKey로 POST /posts.
 - SOLO: POST_VIDEO presign → 원본 PUT → complete → 해당 원본 key로 POST /posts. 합성 작업은 만들지 않습니다.
 
+촬영 제출의 공개 범위는 생략하면 `PRIVATE`이며 명시적으로 선택한 범위만 반영합니다.
+
 브라우저 MediaRecorder의 MIME에 붙는 codecs 매개변수는 presign의 Content-Type에서 제거하며 원본 Blob 바이트는 바꾸지 않습니다.
 녹화는 95MiB로 제한되어 기본 서버 단일 PUT 한도(100MiB) 안에 들어갑니다. 서버 한도를 더 낮추면
 이 전송 함수의 단일 PUT 흐름 대신 별도 멀티파트 전송 연결이 필요합니다.
@@ -201,6 +214,9 @@ options의 checkpoint는 같은 촬영·같은 게시 요청에서 재사용하�
 
 화면이 사용하는 `api`는 여전히 목업입니다. 인증을 보류한 현재 상태에서 실서버 전송을 활성화하려면
 getAccessToken으로 발급된 토큰을 주입하고 목업 프레임 ID를 실제 서버 Frame ID로 전환해야 합니다.
+실행 화면용 클라이언트는 `submissionTarget`을 필수로 선언합니다. 서버 대상은 원본별 전송 동의가
+있어야 제출하며 기기 대상은 서버로 전송하지 않는다는 안내를 표시합니다. 이 구분은 어댑터 전환을 대신하지 않습니다.
+MY의 국가 이름(예: 인도)과 서버 국가 코드(`IN`)는 별도 계약이며 `updateMe`에 이름을 그대로 보내지 않습니다.
 
 ## 현재 목업과 데이터 보존
 

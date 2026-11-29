@@ -1,26 +1,28 @@
 import { challenges, creators, studioFrames } from "../data/mockData";
 import type { Challenge } from "../types";
-import type {
-  ApiClient,
-  ChallengeQuery,
-  CreateChallengeInput,
-  RequestOptions,
-  Submission,
-  SubmitVideoInput,
-  ViewerState,
-  Wallet,
+import {
+  type ApiClient,
+  type ChallengeQuery,
+  type CreateChallengeInput,
+  defaultPreferences,
+  type RequestOptions,
+  type Submission,
+  type SubmitVideoInput,
+  type ViewerData,
+  type Wallet,
 } from "../types/api";
 import { ApiError } from "./error";
 
 type MockScenario = "normal" | "slow" | "error" | "empty" | "expired" | "upload-error";
 type MockOptions = { scenario?: MockScenario; latencyMs?: number };
 export const VIEWER_STORAGE_KEY = "movia.viewer.v1";
-export const DEFAULT_VIEWER: ViewerState = {
-  followerCount: 8700,
+export const DEFAULT_VIEWER: ViewerData = {
+  followerCount: 0,
+  profile: { nickname: "", bio: "" },
   likedChallengeIds: [],
   savedChallengeIds: [],
   followedCreatorNames: [],
-  preferences: { country: "대한민국", language: "English" },
+  preferences: { country: defaultPreferences.country },
 };
 const ACCOUNT_KEY = "movia.mock.account.v1";
 const CATALOG_KEY = "movia.mock.challenges.v1";
@@ -69,21 +71,30 @@ function write(key: string, value: unknown) {
   }
 }
 
-function isViewer(value: unknown): value is ViewerState {
+function isViewer(value: unknown): value is ViewerData {
   return (
     isObject(value) &&
     isStrings(value.likedChallengeIds) &&
     isStrings(value.savedChallengeIds) &&
     isStrings(value.followedCreatorNames) &&
     isObject(value.preferences) &&
-    typeof value.preferences.country === "string" &&
-    typeof value.preferences.language === "string"
+    typeof value.preferences.country === "string"
   );
 }
 
-export function readViewerState(): ViewerState {
+export function readViewerState(): ViewerData {
   const viewer = read(VIEWER_STORAGE_KEY, isViewer, DEFAULT_VIEWER);
-  return { ...viewer, followerCount: DEFAULT_VIEWER.followerCount };
+  const profile = viewer.profile;
+  return {
+    ...viewer,
+    profile: {
+      nickname: typeof profile?.nickname === "string" ? profile.nickname.trim().slice(0, 20) : "",
+      bio: typeof profile?.bio === "string" ? profile.bio.trim().slice(0, 150) : "",
+      ...(typeof profile?.avatarUrl === "string" ? { avatarUrl: profile.avatarUrl } : {}),
+    },
+    preferences: { country: viewer.preferences.country },
+    followerCount: DEFAULT_VIEWER.followerCount,
+  };
 }
 
 function isSubmission(value: unknown): value is StoredSubmission {
@@ -297,6 +308,7 @@ function validTitle(value: string) {
 
 export function createMockApi(overrides: MockOptions = {}): ApiClient {
   return {
+    submissionTarget: "device",
     async listChallenges(query, options) {
       const current = await gate(options, "public", overrides);
       return pageOf(query, current.scenario === "empty");
@@ -326,10 +338,16 @@ export function createMockApi(overrides: MockOptions = {}): ApiClient {
       if (
         !isViewer(viewer) ||
         !viewer.preferences.country.trim() ||
-        !viewer.preferences.language.trim()
+        (viewer.profile !== undefined &&
+          (!isObject(viewer.profile) ||
+            typeof viewer.profile.nickname !== "string" ||
+            viewer.profile.nickname.length > 20 ||
+            typeof viewer.profile.bio !== "string" ||
+            viewer.profile.bio.length > 150))
       )
         throw new ApiError("VALIDATION", "사용자 설정을 확인해 주세요.");
       const value = copy(viewer);
+      value.preferences = { country: viewer.preferences.country };
       value.followerCount = DEFAULT_VIEWER.followerCount;
       value.likedChallengeIds = [...new Set(value.likedChallengeIds)];
       value.savedChallengeIds = [...new Set(value.savedChallengeIds)];

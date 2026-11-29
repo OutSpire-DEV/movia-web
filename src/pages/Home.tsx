@@ -154,7 +154,7 @@ function HomeChallengeCard({
       </div>
       {showPublishedAt && (
         <time dateTime={challenge.publishedAt}>
-          {new Date(challenge.publishedAt).toLocaleDateString(locale, { timeZone: "Asia/Seoul" })}
+          {new Date(challenge.publishedAt).toLocaleDateString(locale)}
         </time>
       )}
     </article>

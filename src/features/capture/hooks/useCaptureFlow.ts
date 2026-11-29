@@ -44,7 +44,8 @@ export function useCaptureFlow(
     draft ? normalizeStudioMode(draft.mode) : frameMode(initialFrame),
   );
   const [title, setTitle] = useState(draft?.title ?? `${challenge.title} with ${challenge.artist}`);
-  const [privacy, setPrivacy] = useState<VideoPrivacy>(draft?.privacy ?? "public");
+  const [privacy, setPrivacy] = useState<VideoPrivacy>(draft?.privacy ?? "private");
+  const [consentedVideo, setConsentedVideo] = useState<Blob | null>(null);
   const [compositionEdited, setCompositionEdited] = useState(false);
   const editComposition = useCallback(() => setCompositionEdited(true), []);
   const operation = useRef<object | null>(null);
@@ -74,6 +75,7 @@ export function useCaptureFlow(
     mode === "solo" ||
     (Boolean(reference.video) && !reference.videoLoading && !reference.videoError);
   const { client, invalidateSubmissions } = useCatalogActions();
+  const submissionTarget = client.submissionTarget;
   const submission = useVideoSubmission(client);
   const metadata = useMemo(
     () => ({
@@ -302,6 +304,10 @@ export function useCaptureFlow(
       dispatch({ type: "submissionFailed", message: "촬영한 영상과 제목을 확인해 주세요." });
       return;
     }
+    if (submissionTarget === "server" && consentedVideo !== content.video) {
+      dispatch({ type: "submissionFailed", message: "원본 영상의 서버 전송에 동의해 주세요." });
+      return;
+    }
     const current = {};
     operation.current = current;
     dispatch({ type: "submit" });
@@ -350,6 +356,8 @@ export function useCaptureFlow(
     mode,
     title,
     privacy,
+    submissionTarget,
+    uploadConsent: Boolean(recording && consentedVideo === recording.video),
     camera,
     recorder,
     preview,
@@ -375,6 +383,8 @@ export function useCaptureFlow(
       },
       changeTitle: setTitle,
       changePrivacy: setPrivacy,
+      changeUploadConsent: (checked: boolean) =>
+        setConsentedVideo(checked ? (recording?.video ?? null) : null),
       requestPermission,
       cancelCapture,
       retake,

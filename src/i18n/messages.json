@@ -2126,5 +2126,65 @@
   "기기 미리보기를 재생하지 못했어요. 촬영 원본은 그대로 제출할 수 있어요.": {
     "en": "The device preview could not play. You can still submit the original camera recording.",
     "ja": "端末のプレビューを再生できません。カメラの元動画はそのまま提出できます。"
+  },
+  "인도": {
+    "en": "India",
+    "ja": "インド"
+  },
+  "MOVIA 댄서": {
+    "en": "MOVIA dancer",
+    "ja": "MOVIAダンサー"
+  },
+  "닉네임": {
+    "en": "Nickname",
+    "ja": "ニックネーム"
+  },
+  "소개": {
+    "en": "Bio",
+    "ja": "自己紹介"
+  },
+  "닉네임은 20자, 소개는 150자 이내로 입력해 주세요.": {
+    "en": "Use up to 20 characters for your nickname and 150 for your bio.",
+    "ja": "ニックネームは20文字以内、自己紹介は150文字以内で入力してください。"
+  },
+  "현재는 미리보기로 이동합니다. 계정은 생성되지 않으며 영상도 서버로 전송되지 않아요.": {
+    "en": "This is a preview. No account is created and no video is sent to a server.",
+    "ja": "現在はプレビューです。アカウントは作成されず、動画もサーバーに送信されません。"
+  },
+  "현재 미리보기에서는 원본과 제출 기록을 이 브라우저에만 보관하며 서버로 전송하지 않아요.": {
+    "en": "In this preview, originals and submission records stay in this browser. Nothing is uploaded to a server.",
+    "ja": "現在のプレビューでは、元の動画と提出記録はこのブラウザーだけに保存され、サーバーには送信されません。"
+  },
+  "새 촬영은 나만 보기로 시작해요. 전체 공개나 팔로워 공개는 직접 선택할 수 있어요.": {
+    "en": "New recordings start as Only me. You can choose Public or Followers before submitting.",
+    "ja": "新しい撮影は自分のみの公開で始まります。提出前に全体公開またはフォロワー公開を選べます。"
+  },
+  "카메라 원본이 합성 및 게시 처리를 위해 서버로 전송되는 것에 동의합니다.": {
+    "en": "I agree to send the original camera recording to the server for composition and posting.",
+    "ja": "合成と投稿処理のために、撮影した元の動画をサーバーに送信することに同意します。"
+  },
+  "원본 영상의 서버 전송에 동의해 주세요.": {
+    "en": "Please agree to send the original video to the server.",
+    "ja": "元の動画をサーバーに送信することに同意してください。"
+  },
+  "프로필 사진": {
+    "en": "Profile photo",
+    "ja": "プロフィール写真"
+  },
+  "프로필 사진 미리보기": {
+    "en": "Profile photo preview",
+    "ja": "プロフィール写真のプレビュー"
+  },
+  "JPEG·PNG·WebP, 최대 5MB": {
+    "en": "JPEG, PNG or WebP, up to 5 MB",
+    "ja": "JPEG・PNG・WebP、最大5MB"
+  },
+  "프로필 사진은 5MB 이하의 JPEG·PNG·WebP 파일을 선택해 주세요.": {
+    "en": "Choose a JPEG, PNG or WebP profile photo up to 5 MB.",
+    "ja": "5MB以下のJPEG・PNG・WebP形式のプロフィール写真を選択してください。"
+  },
+  "프로필 사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.": {
+    "en": "Could not load the profile photo. Please try another photo.",
+    "ja": "プロフィール写真を読み込めませんでした。別の写真でもう一度お試しください。"
   }
 }

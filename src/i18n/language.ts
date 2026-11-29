@@ -6,6 +6,7 @@ export const languages = { English: "en", 한국어: "ko", 日本語: "ja" } as 
 export type Language = keyof typeof languages;
 export const languageKey = "movia.language.v1";
 export const LanguageContext = createContext<Language | null>(null);
+export const LocaleContext = createContext<string | null>(null);
 export const isLanguage = (value: unknown): value is Language =>
   typeof value === "string" && Object.prototype.hasOwnProperty.call(languages, value);
 
@@ -41,5 +42,6 @@ export const translator = (language: Language) => translators[language];
 
 export function useLanguage() {
   const language = useContext(LanguageContext) ?? storedLanguage() ?? "English";
-  return { t: translator(language), locale: languages[language] };
+  const locale = useContext(LocaleContext) ?? languages[language];
+  return { t: translator(language), locale };
 }

@@ -1,4 +1,6 @@
 export type UserRole = "FAN" | "CREATOR" | "ADMIN";
+export const profilePhotoTypes = ["image/jpeg", "image/png", "image/webp"];
+export const maxProfilePhotoBytes = 5 * 1024 * 1024;
 
 export type MyProfile = {
   id: string;
@@ -20,6 +22,13 @@ export type MyProfile = {
 };
 
 export type GoogleLoginInput = { idToken: string; guestToken?: string };
+export type UpdateMyProfileInput = {
+  nickname?: string;
+  bio?: string;
+  /** ISO 3166-1 alpha-2, e.g. IN; separate from the legacy viewer's country labels. */
+  country?: string;
+  avatarKey?: string;
+};
 
 export type AuthSession = {
   accessToken: string;

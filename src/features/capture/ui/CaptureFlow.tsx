@@ -94,6 +94,9 @@ function CaptureSession({
     case "edit":
       return (
         <EditStep
+          submissionTarget={flow.submissionTarget}
+          uploadConsent={flow.uploadConsent}
+          onUploadConsentChange={actions.changeUploadConsent}
           challenge={challenge}
           captureFrames={captureFrames}
           selectedFrame={flow.selectedFrame}

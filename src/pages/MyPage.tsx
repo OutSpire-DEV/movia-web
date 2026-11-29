@@ -1,15 +1,15 @@
 import {
   ArrowUpRight,
   Award,
-  Check,
   ChevronRight,
   Edit3,
   Layers3,
   Settings,
   Sparkles,
+  UserRound,
   Wallet,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Header } from "../components/Header";
 import { IconButton } from "../components/IconButton";
@@ -17,13 +17,13 @@ import { PersonalVideos } from "../components/my/PersonalVideos";
 import { PremiumTeaser } from "../components/my/PremiumTeaser";
 import { SavedChallenges } from "../components/my/SavedChallenges";
 import { PwaSettings, ThemePicker } from "../components/my/Settings";
-import { photos } from "../data/assets";
 import type { VideoDraft } from "../features/capture";
 import { useLanguage } from "../i18n/language";
 import { useViewer } from "../state/ViewerProvider";
 import type { Challenge, MyCollection, Screen } from "../types";
+import { maxProfilePhotoBytes, profilePhotoTypes } from "../types/user";
 
-const countries = ["대한민국", "미국", "일본", "프랑스"];
+const countries = ["인도", "대한민국", "미국", "일본", "프랑스"];
 
 export function MyPage({
   collection,
@@ -44,14 +44,70 @@ export function MyPage({
   const viewer = useViewer();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [draftCountry, setDraftCountry] = useState(viewer.preferences.country);
+  const [draftProfile, setDraftProfile] = useState(viewer.profile ?? { nickname: "", bio: "" });
   const [settingsSaved, setSettingsSaved] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [photoLoading, setPhotoLoading] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const photoReader = useRef<FileReader | null>(null);
+  const draftAvatar = useRef<Blob | undefined>(undefined);
+  useEffect(
+    () => () => {
+      const reader = photoReader.current;
+      photoReader.current = null;
+      reader?.abort();
+    },
+    [],
+  );
+  const cancelPhoto = () => {
+    const reader = photoReader.current;
+    photoReader.current = null;
+    reader?.abort();
+    setPhotoLoading(false);
+  };
+  const selectPhoto = (file?: File) => {
+    if (!file) return;
+    cancelPhoto();
+    setSettingsSaved(false);
+    if (!file.size || file.size > maxProfilePhotoBytes || !profilePhotoTypes.includes(file.type)) {
+      setPhotoError("프로필 사진은 5MB 이하의 JPEG·PNG·WebP 파일을 선택해 주세요.");
+      return;
+    }
+    setPhotoError("");
+    setPhotoLoading(true);
+    const reader = new FileReader();
+    photoReader.current = reader;
+    reader.onload = () => {
+      if (photoReader.current !== reader) return;
+      photoReader.current = null;
+      setPhotoLoading(false);
+      const avatarUrl = reader.result;
+      if (typeof avatarUrl === "string") {
+        draftAvatar.current = file;
+        setDraftProfile((profile) => ({ ...profile, avatarUrl }));
+      }
+    };
+    reader.onerror = () => {
+      if (photoReader.current !== reader) return;
+      photoReader.current = null;
+      setPhotoLoading(false);
+      setPhotoError("프로필 사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.");
+    };
+    reader.readAsDataURL(file);
+  };
   const following = viewer.followedCreatorNames.length.toLocaleString(locale);
   const followers = viewer.followerCount?.toLocaleString(locale);
-  const notify = (message: string) => {
-    setNotice(message);
-    window.setTimeout(() => setNotice(""), 1500);
+  const openSettings = () => {
+    cancelPhoto();
+    draftAvatar.current = undefined;
+    setPhotoError("");
+    setDraftCountry(viewer.preferences.country);
+    setDraftProfile(viewer.profile ?? { nickname: "", bio: "" });
+    setSettingsSaved(false);
+    setSettingsOpen(true);
   };
+  const countryOptions = countries.includes(draftCountry)
+    ? countries
+    : [draftCountry, ...countries];
   return (
     <main className="app-page">
       <Header
@@ -62,9 +118,10 @@ export function MyPage({
             expanded={settingsOpen}
             controls="my-settings"
             onClick={() => {
-              setDraftCountry(viewer.preferences.country);
-              setSettingsSaved(false);
-              setSettingsOpen((open) => !open);
+              if (settingsOpen) {
+                cancelPhoto();
+                setSettingsOpen(false);
+              } else openSettings();
             }}
           >
             <Settings size={21} />
@@ -78,6 +135,59 @@ export function MyPage({
           </h2>
           <ThemePicker />
           <PwaSettings />
+          <h3 className="settings-subtitle">{t("내 프로필")}</h3>
+          <label className="mb-3 grid gap-2 text-sm">
+            {t("프로필 사진")}
+            {draftProfile.avatarUrl && (
+              <span className="my-photo">
+                <img src={draftProfile.avatarUrl} alt={t("프로필 사진 미리보기")} />
+              </span>
+            )}
+            <input
+              type="file"
+              aria-label={t("프로필 사진")}
+              aria-describedby="profile-photo-description"
+              accept={profilePhotoTypes.join(",")}
+              disabled={viewer.pending}
+              onChange={(event) => {
+                selectPhoto(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
+            <small id="profile-photo-description">{t("JPEG·PNG·WebP, 최대 5MB")}</small>
+          </label>
+          {photoError && (
+            <p className="mb-3 text-sm text-rose-600" role="alert">
+              {t(photoError)}
+            </p>
+          )}
+          <label className="mb-3 grid gap-2 text-sm">
+            {t("닉네임")}
+            <input
+              className="settings-select"
+              maxLength={20}
+              value={draftProfile.nickname}
+              placeholder={t("MOVIA 댄서")}
+              autoComplete="nickname"
+              onChange={(event) => {
+                setDraftProfile({ ...draftProfile, nickname: event.target.value });
+                setSettingsSaved(false);
+              }}
+            />
+          </label>
+          <label className="mb-3 grid gap-2 text-sm">
+            {t("소개")}
+            <textarea
+              className="settings-select"
+              rows={3}
+              maxLength={150}
+              value={draftProfile.bio}
+              onChange={(event) => {
+                setDraftProfile({ ...draftProfile, bio: event.target.value });
+                setSettingsSaved(false);
+              }}
+            />
+          </label>
           <h3 className="settings-subtitle">{t("국가 설정")}</h3>
           <label className="mb-3 grid gap-2 text-sm">
             {t("국가")}
@@ -89,7 +199,7 @@ export function MyPage({
                 setSettingsSaved(false);
               }}
             >
-              {countries.map((name) => (
+              {countryOptions.map((name) => (
                 <option key={name} value={name}>
                   {t(name)}
                 </option>
@@ -99,11 +209,12 @@ export function MyPage({
           <button
             type="button"
             className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
-            disabled={viewer.pending}
+            disabled={viewer.pending || photoLoading}
             onClick={async () => {
-              setSettingsSaved(
-                await viewer.updatePreferences({ ...viewer.preferences, country: draftCountry }),
-              );
+              const avatar = draftAvatar.current;
+              const saved = await viewer.updateProfile(draftProfile, draftCountry, avatar);
+              if (saved && draftAvatar.current === avatar) draftAvatar.current = undefined;
+              setSettingsSaved(saved);
             }}
           >
             {t("설정 저장")}
@@ -117,22 +228,20 @@ export function MyPage({
       )}
       <section className="my-profile-card">
         <div className="my-profile-main">
-          <div className="my-photo">
-            <img src={photos.dance2} alt={t("내 프로필")} />
-            <i />
+          <div className="my-photo my-avatar">
+            {viewer.profile?.avatarUrl ? (
+              <img src={viewer.profile.avatarUrl} alt={t("내 프로필")} />
+            ) : (
+              <UserRound size={28} aria-hidden="true" />
+            )}
           </div>
           <div>
-            <p className="eyebrow">{t("LEVEL 08 · MOVER")}</p>
-            <h1>
-              Hana Kim <i className="verified">✓</i>
-            </h1>
-            <span>🇰🇷 Seoul, Korea · @hana.moves</span>
+            <p className="eyebrow">MY MOVIA</p>
+            <h1>{viewer.profile?.nickname || t("MOVIA 댄서")}</h1>
+            <span>{t(viewer.preferences.country)}</span>
+            {viewer.profile?.bio && <p className="my-bio">{viewer.profile.bio}</p>}
           </div>
-          <button
-            type="button"
-            aria-label={t("프로필 수정")}
-            onClick={() => notify("프로필 편집을 열었어요.")}
-          >
+          <button type="button" aria-label={t("프로필 수정")} onClick={openSettings}>
             <Edit3 size={16} />
           </button>
         </div>
@@ -210,12 +319,6 @@ export function MyPage({
         </div>
         <ChevronRight size={19} />
       </button>
-      {notice && (
-        <div className="studio-toast">
-          <Check size={15} />
-          {t(notice)}
-        </div>
-      )}
     </main>
   );
 }

@@ -142,10 +142,10 @@ describe("카메라 원본 서버 제출", () => {
     ]);
   });
 
-  it("SOLO는 카메라 원본을 그대로 게시하고 합성 작업을 만들지 않는다", async () => {
+  it("SOLO는 원본을 그대로 게시하며 공개 범위를 생략하면 비공개로 보관한다", async () => {
     const api = server();
     await api.client.submitCameraVideo(
-      { ...input, mode: "solo", composite: undefined },
+      { ...input, mode: "solo", composite: undefined, visibility: undefined },
       { checkpoint: {} },
     );
     expect(JSON.parse(String(api.calls("/uploads/presign")[0][1]?.body)).kind).toBe("POST_VIDEO");
@@ -154,9 +154,10 @@ describe("카메라 원본 서버 제출", () => {
     );
     expect(storage?.[1]?.body).toBe(raw);
     expect(api.calls("/composites")).toHaveLength(0);
-    expect(JSON.parse(String(api.calls("/posts")[0][1]?.body)).videoKey).toBe(
-      "post-video/user-1/raw.webm",
-    );
+    expect(JSON.parse(String(api.calls("/posts")[0][1]?.body))).toMatchObject({
+      videoKey: "post-video/user-1/raw.webm",
+      visibility: "PRIVATE",
+    });
   });
 
   it("게시 응답을 받지 못해 재시도해도 원본과 합성을 다시 올리지 않는다", async () => {

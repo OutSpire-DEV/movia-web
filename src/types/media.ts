@@ -101,6 +101,7 @@ export type CameraSubmissionInput = {
   /** The original camera Blob, never a browser composition or preview. */
   video: Blob;
   title: string;
+  /** New camera submissions stay private unless the caller explicitly chooses another scope. */
   visibility?: PostVisibility;
   durationMs?: number;
   idempotencyKey: string;

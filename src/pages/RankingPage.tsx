@@ -1,14 +1,16 @@
-import { Crown } from "lucide-react";
+import { Crown, UserRound } from "lucide-react";
 import { useState } from "react";
 
 import { DemoBadge } from "../components/DemoBadge";
 import { Header } from "../components/Header";
 import { flags, photos } from "../data/assets";
 import { useLanguage } from "../i18n/language";
+import { useViewer } from "../state/ViewerProvider";
 
 export function RankingPage({ onBack }: { onBack: () => void }) {
-  const { t } = useLanguage();
-  const [scope, setScope] = useState<"글로벌" | "대한민국">("글로벌");
+  const { t, locale } = useLanguage();
+  const viewer = useViewer();
+  const [scope, setScope] = useState<"global" | "local">("global");
   const [period, setPeriod] = useState<"주간" | "월간">("주간");
   const rankers = [
     { name: "Lia Nova", country: "US", points: "98,420", image: photos.dance1 },
@@ -22,15 +24,14 @@ export function RankingPage({ onBack }: { onBack: () => void }) {
       <Header title={t("랭킹")} back={onBack} right={<DemoBadge />} />
       <div className="dual-filter">
         <div>
-          {(["글로벌", "대한민국"] as const).map((item) => (
+          {(["global", "local"] as const).map((item) => (
             <button
               type="button"
               key={item}
               className={scope === item ? "active" : ""}
               onClick={() => setScope(item)}
             >
-              {item === "글로벌" ? "🌐 " : "🇰🇷 "}
-              {t(item)}
+              {t(item === "global" ? "글로벌" : viewer.preferences.country)}
             </button>
           ))}
         </div>
@@ -78,10 +79,10 @@ export function RankingPage({ onBack }: { onBack: () => void }) {
           <b>128</b>
           <small>{t("MY RANK")}</small>
         </span>
-        <img src={photos.dance2} alt="" />
+        <UserRound size={24} aria-hidden="true" />
         <div>
-          <b>Hana Kim</b>
-          <small>↑ 24 · 12,450 P</small>
+          <b>{viewer.profile?.nickname || t("MOVIA 댄서")}</b>
+          <small>↑ 24 · {(12450).toLocaleString(locale)} P</small>
         </div>
         <span className="rank-up">{t("TOP 8%")}</span>
       </div>

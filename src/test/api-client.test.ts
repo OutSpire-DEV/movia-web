@@ -73,6 +73,109 @@ it.each(["getMe", "loginGoogle"] as const)(
   },
 );
 
+it("내 정보 수정은 ISO 국가 코드를 PATCH로 보내고 탈퇴 요청은 인증을 요구한다", async () => {
+  const profile = { id: "user-1", nickname: "Ananya", bio: "Dance", country: "IN" };
+  const fetcher = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(json({ data: profile }))
+    .mockResolvedValueOnce(json({ data: { deleted: true } }));
+  const client = createApiClient({ baseUrl, fetch: fetcher, getAccessToken: () => "access-token" });
+  const input = { nickname: "Ananya", bio: "Dance", country: "IN", language: "日本語" };
+  expect(await client.updateMyProfile(input)).toEqual(profile);
+  const [, update] = fetcher.mock.calls[0];
+  expect(update?.method).toBe("PATCH");
+  expect(JSON.parse(String(update?.body))).toEqual({
+    nickname: "Ananya",
+    bio: "Dance",
+    country: "IN",
+  });
+  expect(new Headers(update?.headers).get("Authorization")).toBe("Bearer access-token");
+  expect(await client.deleteMe()).toEqual({ deleted: true });
+  expect(fetcher.mock.calls[1][1]?.method).toBe("DELETE");
+  const unauthenticated = createApiClient({ baseUrl, fetch: fetcher });
+  await expect(unauthenticated.updateMe({ country: "IN" })).rejects.toMatchObject({
+    code: "UNAUTHORIZED",
+  });
+  await expect(unauthenticated.deleteMe()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});
+
+it("프로필 사진은 AVATAR 업로드 완료 후 받은 키로만 내 정보를 수정한다", async () => {
+  const photo = new Blob(["photo"], { type: "image/png" });
+  const fetcher = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(
+      json({
+        data: {
+          uploadId: "avatar-1",
+          key: "avatar/user-1/pending.png",
+          url: "https://storage.movia.test/avatar",
+          headers: { "Content-Type": "image/png" },
+          method: "PUT",
+        },
+      }),
+    )
+    .mockResolvedValueOnce(new Response(null))
+    .mockResolvedValueOnce(
+      json({
+        data: { uploadId: "avatar-1", key: "avatar/user-1/completed.png", status: "COMPLETED" },
+      }),
+    )
+    .mockResolvedValueOnce(
+      json({
+        data: {
+          id: "user-1",
+          nickname: "Ananya",
+          avatarUrl: "https://media.movia.test/avatar.png",
+        },
+      }),
+    );
+  const client = createApiClient({ baseUrl, fetch: fetcher, getAccessToken: () => "access-token" });
+  await client.updateMyProfile({ nickname: "Ananya", country: "IN" }, photo);
+  expect(JSON.parse(String(fetcher.mock.calls[0][1]?.body))).toEqual({
+    kind: "AVATAR",
+    contentType: "image/png",
+    size: photo.size,
+  });
+  expect(fetcher.mock.calls[1][1]?.body).toBe(photo);
+  expect(String(fetcher.mock.calls[2][0])).toBe(baseUrl + "uploads/avatar-1/complete");
+  expect(fetcher.mock.calls[3][1]?.method).toBe("PATCH");
+  expect(JSON.parse(String(fetcher.mock.calls[3][1]?.body))).toEqual({
+    nickname: "Ananya",
+    country: "IN",
+    avatarKey: "avatar/user-1/completed.png",
+  });
+});
+
+it("프로필 사진 업로드가 실패하면 프로필 PATCH를 호출하지 않는다", async () => {
+  const fetcher = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(
+      json({
+        data: { uploadId: "avatar-1", url: "https://storage.movia.test/avatar", headers: {} },
+      }),
+    )
+    .mockResolvedValueOnce(new Response(null, { status: 503 }));
+  const client = createApiClient({ baseUrl, fetch: fetcher, getAccessToken: () => "access-token" });
+  await expect(
+    client.updateMyProfile({ nickname: "Ananya" }, new Blob(["photo"], { type: "image/png" })),
+  ).rejects.toMatchObject({ code: "NETWORK" });
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  new Blob(["gif"], { type: "image/gif" }),
+  new Blob([], { type: "image/png" }),
+  new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], { type: "image/png" }),
+])("잘못된 프로필 사진은 요청 전에 거절한다: %#", async (photo) => {
+  const fetcher = vi.fn<typeof fetch>();
+  const client = createApiClient({ baseUrl, fetch: fetcher, getAccessToken: () => "access-token" });
+  await expect(client.updateMyProfile({ nickname: "Ananya" }, photo)).rejects.toMatchObject({
+    code: "VALIDATION",
+  });
+  expect(fetcher).not.toHaveBeenCalled();
+});
+
 it("프레임 목록은 서버 커서를 유지하고 지원하는 검색 조건만 전송한다", async () => {
   const fetcher = vi
     .fn<typeof fetch>()

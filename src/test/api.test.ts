@@ -30,6 +30,24 @@ describe("목업 API 계약", () => {
     window.history.replaceState({}, "", "/");
   });
 
+  it("이전 프로필 메타데이터가 잘못돼도 기존 국가와 활동을 보존한다", async () => {
+    localStorage.setItem(
+      VIEWER_STORAGE_KEY,
+      JSON.stringify({
+        ...DEFAULT_VIEWER,
+        profile: { nickname: 12, bio: null },
+        preferences: { country: "일본", language: "日本語" },
+        savedChallengeIds: ["tokyo"],
+      }),
+    );
+    const viewer = await createMockApi().getViewer();
+    expect(viewer).toMatchObject({
+      profile: { nickname: "", bio: "" },
+      preferences: { country: "일본" },
+      savedChallengeIds: ["tokyo"],
+    });
+  });
+
   it("구독한 여러 크리에이터만 최신순으로 조회하고 커서를 적용한다", async () => {
     const api = createMockApi();
     const query = { artists: ["MISO", "REN"], sort: "latest" as const, limit: 1 };
@@ -93,7 +111,7 @@ describe("목업 API 계약", () => {
     const viewer = {
       ...readViewerState(),
       likedChallengeIds: ["magnetic", "magnetic"],
-      preferences: { country: "일본", language: "日本語" },
+      preferences: { country: "일본" },
     };
     await createMockApi().updateViewer(viewer);
     const restored = await createMockApi().getViewer();

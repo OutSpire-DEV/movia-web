@@ -32,7 +32,13 @@ import type {
   Render,
   UpdateEditInput,
 } from "../../types/media";
-import type { AuthSession, GoogleLoginInput, MyProfile, Notification } from "../../types/user";
+import type {
+  AuthSession,
+  GoogleLoginInput,
+  MyProfile,
+  Notification,
+  UpdateMyProfileInput,
+} from "../../types/user";
 import { ApiError } from "../error";
 import { cursorQuery, type HttpClient } from "../http";
 
@@ -54,6 +60,20 @@ export function createEndpointsApi(http: HttpClient) {
 
     getMe: async (options?: RequestOptions) =>
       http.request<MyProfile>("me", { ...options, authenticated: true }),
+    updateMe: async (input: UpdateMyProfileInput, options?: RequestOptions) =>
+      http.request<MyProfile>("me", {
+        ...options,
+        method: "PATCH",
+        authenticated: true,
+        body: {
+          nickname: input.nickname,
+          bio: input.bio,
+          country: input.country,
+          avatarKey: input.avatarKey,
+        },
+      }),
+    deleteMe: async (options?: RequestOptions) =>
+      http.request<{ deleted: true }>("me", { ...options, method: "DELETE", authenticated: true }),
     followUser: async (userId: string, options?: RequestOptions) =>
       http.request<{ following: boolean }>(`users/${encodeURIComponent(userId)}/follow`, {
         ...options,

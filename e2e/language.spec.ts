@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import { expect, test } from "@playwright/test";
 
 const scenarios = [
@@ -80,7 +82,7 @@ for (const scenario of scenarios) {
       name: scenario.countryLabel,
       exact: true,
     });
-    await expect(countrySelect).toHaveValue("대한민국");
+    await expect(countrySelect).toHaveValue("인도");
     await countrySelect.selectOption("일본");
     await page.getByRole("button", { name: scenario.save, exact: true }).click();
     await expect(settings.getByRole("status")).toHaveText(scenario.saved);
@@ -95,3 +97,51 @@ for (const scenario of scenarios) {
     await expect(page.locator("html")).toHaveAttribute("lang", scenario.locale);
   });
 }
+
+test("India profile changes persist without changing the login language", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.getByText("This is a preview.", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: /Continue with Google/ }).click();
+  await page.getByRole("button", { name: "MY", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "MOVIA dancer" })).toBeVisible();
+  await expect(page.getByText("India", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Seoul, Korea|Hana Kim|hana.moves/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Edit profile", exact: true }).click();
+  await page.getByRole("textbox", { name: "Nickname", exact: true }).fill("Ananya Rao");
+  await page.getByRole("textbox", { name: "Bio", exact: true }).fill("Dance from Mumbai");
+  await page.getByLabel("Profile photo", { exact: true }).setInputFiles({
+    name: "avatar.png",
+    mimeType: "image/png",
+    buffer: await readFile(new URL("../public/icons/icon-192.png", import.meta.url)),
+  });
+  await expect(
+    page.getByRole("img", { name: "Profile photo preview", exact: true }),
+  ).toHaveJSProperty("naturalWidth", 192);
+  await expect(page.getByRole("combobox", { name: "Country", exact: true })).toHaveValue("인도");
+  await page.getByRole("button", { name: "Save settings", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Settings saved.");
+  await page.reload();
+  await page.getByRole("button", { name: /Continue with Google/ }).click();
+  await page.getByRole("button", { name: "MY", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Ananya Rao" })).toBeVisible();
+  await expect(page.getByText("Dance from Mumbai", { exact: true })).toBeVisible();
+  await expect(page.getByText("India", { exact: true })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("img", { name: "My profile", exact: true })).toHaveJSProperty(
+    "naturalWidth",
+    192,
+  );
+  const storage = await page.evaluate(() => ({
+    language: localStorage.getItem("movia.language.v1"),
+    preferences: JSON.parse(localStorage.getItem("movia.viewer.v1") ?? "{}").preferences,
+  }));
+  expect(storage).toEqual({ language: "English", preferences: { country: "인도" } });
+  await page.screenshot({
+    path: testInfo.outputPath("india-profile.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
+});
