@@ -4,6 +4,40 @@ const DATABASE = "movia-drafts";
 const STORE = "videos";
 const listeners = new Set<() => void>();
 
+// A confirmed guest merge may change the server user ID. Keep the original Blobs in place.
+const linkedScopes = new Map<string, string[]>();
+function guestScopes(scope: string): string[] {
+  try {
+    const value: unknown = JSON.parse(
+      localStorage.getItem(`movia.linked-drafts.v1:${scope}`) ?? "[]",
+    );
+    return [
+      ...new Set([
+        ...(linkedScopes.get(scope) ?? []),
+        ...(Array.isArray(value)
+          ? value.filter((item): item is string => typeof item === "string" && item !== scope)
+          : []),
+      ]),
+    ];
+  } catch {
+    return linkedScopes.get(scope) ?? [];
+  }
+}
+export function linkGuestDrafts(base: string, guest: string, user: string) {
+  if (guest === user) return;
+  const scope = `${base}:${user}`;
+  const linked = [...new Set([...guestScopes(scope), `${base}:${guest}`])];
+  linkedScopes.set(scope, linked);
+  try {
+    localStorage.setItem(`movia.linked-drafts.v1:${scope}`, JSON.stringify(linked));
+  } catch {
+    /* available in this session */
+  }
+}
+function scopesFor(scope?: string) {
+  return scope ? [scope, ...guestScopes(scope)] : [undefined];
+}
+
 export function subscribeToDraftChanges(listener: () => void) {
   listeners.add(listener);
   return () => {
@@ -11,13 +45,13 @@ export function subscribeToDraftChanges(listener: () => void) {
   };
 }
 
-function openDatabase(): Promise<IDBDatabase> {
+function openDatabase(scope?: string): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (!globalThis.indexedDB) {
       reject(new Error("이 브라우저에서는 초안을 보관할 수 없어요. 기기에 영상을 저장해 주세요."));
       return;
     }
-    const request = indexedDB.open(DATABASE, 1);
+    const request = indexedDB.open(scope ? `${DATABASE}:${scope}` : DATABASE, 1);
     let abandoned = false;
     request.onupgradeneeded = () => {
       if (!request.result.objectStoreNames.contains(STORE))
@@ -45,8 +79,9 @@ function openDatabase(): Promise<IDBDatabase> {
 async function transaction<T>(
   mode: IDBTransactionMode,
   run: (store: IDBObjectStore) => IDBRequest<T>,
+  scope?: string,
 ): Promise<T> {
-  const database = await openDatabase();
+  const database = await openDatabase(scope);
   return new Promise((resolve, reject) => {
     let tx: IDBTransaction;
     let request: IDBRequest<T>;
@@ -75,7 +110,7 @@ async function transaction<T>(
   });
 }
 
-export async function saveDraft(input: DraftInput): Promise<VideoDraft> {
+export async function saveDraft(input: DraftInput, scope?: string): Promise<VideoDraft> {
   if (!input.video.size) throw new Error("촬영한 영상이 없어 초안을 저장할 수 없어요.");
   const now = new Date().toISOString();
   const draft: VideoDraft = {
@@ -84,16 +119,23 @@ export async function saveDraft(input: DraftInput): Promise<VideoDraft> {
     createdAt: input.createdAt ?? now,
     updatedAt: now,
   };
-  await transaction("readwrite", (store) => store.put(draft));
+  await transaction("readwrite", (store) => store.put(draft), scope);
   listeners.forEach((listener) => {
     listener();
   });
   return draft;
 }
 
-export async function listDrafts(): Promise<VideoDraft[]> {
-  const drafts = await transaction<VideoDraft[]>("readonly", (store) => store.getAll());
-  return drafts
+export async function listDrafts(scope?: string): Promise<VideoDraft[]> {
+  const lists = await Promise.all(
+    scopesFor(scope).map((source) =>
+      transaction<VideoDraft[]>("readonly", (store) => store.getAll(), source),
+    ),
+  );
+  const drafts = new Map<string, VideoDraft>();
+  for (const list of lists)
+    for (const draft of list) if (!drafts.has(draft.id)) drafts.set(draft.id, draft);
+  return [...drafts.values()]
     .map((draft) => ({ ...draft, mode: normalizeStudioMode(draft.mode) }))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
@@ -103,8 +145,9 @@ export async function getDraft(id: string): Promise<VideoDraft | undefined> {
   return draft ? { ...draft, mode: normalizeStudioMode(draft.mode) } : undefined;
 }
 
-export async function deleteDraft(id: string): Promise<void> {
-  await transaction("readwrite", (store) => store.delete(id));
+export async function deleteDraft(id: string, scope?: string): Promise<void> {
+  for (const source of scopesFor(scope).reverse())
+    await transaction("readwrite", (store) => store.delete(id), source);
   listeners.forEach((listener) => {
     listener();
   });

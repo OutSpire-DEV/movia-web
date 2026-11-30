@@ -11,7 +11,9 @@ import {
 } from "../media/compositionLayout";
 import { formatTime } from "../media/formatTime";
 import { MAX_RECORDING_SECONDS } from "../media/recording";
+import { alphaRegion } from "../media/stackedAlpha";
 import type { StudioStepProps } from "../model";
+import { AlphaVideo } from "./AlphaVideo";
 import { ReferencePicker } from "./ReferencePicker";
 
 export function StudioStep({
@@ -35,6 +37,8 @@ export function StudioStep({
   const { t } = useLanguage();
   const busy = recording || countdown !== null || cameraConnecting || reference.priming;
   const layout = compositionLayout[mode];
+  const dancer =
+    reference.stackedAlpha && layout.dancer ? alphaRegion(reference.layout) : layout.dancer;
   const frameReady =
     mode === "solo" ||
     (Boolean(reference.videoUrl) && !reference.videoLoading && !reference.videoError);
@@ -60,20 +64,30 @@ export function StudioStep({
           <div
             className={`virtual-dancer ${mode}${reference.playing ? "" : " paused"}`}
             hidden={!layout.dancer}
-            style={layout.dancer ? previewRegion(layout.dancer) : undefined}
+            style={dancer ? previewRegion(dancer) : undefined}
           >
-            <video
-              ref={referenceVideoRef}
-              style={videoFit.style}
-              src={reference.videoUrl}
-              muted={reference.muted || Boolean(reference.audioUrl)}
-              playsInline
-              loop
-              preload="auto"
-              onError={reference.reportVideoError}
-            />
+            {reference.stackedAlpha ? (
+              <AlphaVideo
+                src={reference.videoUrl}
+                videoRef={referenceVideoRef}
+                muted={reference.muted || Boolean(reference.audioUrl)}
+                mirror={reference.layout?.mirror}
+                onError={reference.reportVideoError}
+              />
+            ) : (
+              <video
+                ref={referenceVideoRef}
+                style={videoFit.style}
+                src={reference.videoUrl}
+                muted={reference.muted || Boolean(reference.audioUrl)}
+                playsInline
+                loop
+                preload="auto"
+                onError={reference.reportVideoError}
+              />
+            )}
             <span>
-              {challenge.artist} · {reference.videoIsDemo ? t("STEP DEMO") : t("FRAME")}
+              {challenge.artist} · {t("FRAME")}
             </span>
           </div>
         )}
@@ -109,10 +123,7 @@ export function StudioStep({
         <div>
           <span>
             {reference.videoSource === "frame"
-              ? t(
-                  "{0} 프레임 · 촬영 시작에 맞춰 재생",
-                  reference.videoIsDemo ? t("스텝 데모") : t("선택한"),
-                )
+              ? t("{0} 프레임 · 촬영 시작에 맞춰 재생", t("선택한"))
               : reference.videoUrl || reference.audioUrl
                 ? t("선택한 가이드·음악과 함께 촬영")
                 : t("마이크 소리와 카메라 원본을 녹화해요")}
@@ -133,7 +144,10 @@ export function StudioStep({
             disabled={
               busy ||
               (item !== "solo" &&
-                (!reference.videoUrl || reference.videoLoading || Boolean(reference.videoError)))
+                (reference.overlayAvailable === false ||
+                  !reference.videoUrl ||
+                  reference.videoLoading ||
+                  Boolean(reference.videoError)))
             }
             onClick={() => onModeChange(item)}
           >

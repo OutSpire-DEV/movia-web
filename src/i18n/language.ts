@@ -19,6 +19,20 @@ export function storedLanguage() {
   }
 }
 
+export function initialLanguage(): Language {
+  const saved = storedLanguage();
+  if (saved) return saved;
+  try {
+    const cached = JSON.parse(localStorage.getItem("movia.viewer.cache.v1") ?? "null");
+    const legacy = cached?.viewer ?? JSON.parse(localStorage.getItem("movia.viewer.v1") ?? "null");
+    const language = legacy?.preferences?.language;
+    if (isLanguage(language)) return language;
+  } catch {
+    // Ignore an unreadable legacy preference.
+  }
+  return "English";
+}
+
 const catalog: Record<string, { en: string; ja: string }> = messages;
 function makeTranslator(language: Language) {
   return (key: string, ...values: (string | number)[]) => {
@@ -43,5 +57,5 @@ export const translator = (language: Language) => translators[language];
 export function useLanguage() {
   const language = useContext(LanguageContext) ?? storedLanguage() ?? "English";
   const locale = useContext(LocaleContext) ?? languages[language];
-  return { t: translator(language), locale };
+  return { language, t: translator(language), locale };
 }

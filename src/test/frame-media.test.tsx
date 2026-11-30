@@ -8,7 +8,6 @@ import { deferred } from "./media";
 const initialFrame = {
   frameId: "first",
   videoUrl: "/frames/first.webm",
-  demo: false,
   enabled: true,
   required: true,
 };
@@ -105,12 +104,10 @@ it("복원한 초안의 프레임 Blob을 재다운로드 없이 사용한다", 
     duration: 4,
     referenceVideo: new Blob(["saved frame"]),
     referenceSource: "frame",
-    referenceIsDemo: true,
   };
   const { result } = renderHook(() => useReferenceMedia(draft, vi.fn(), initialFrame));
   expect(result.current.video).toBe(draft.referenceVideo);
   expect(result.current.videoSource).toBe("frame");
-  expect(result.current.videoIsDemo).toBe(true);
   expect(fetchVideo).not.toHaveBeenCalled();
 });
 

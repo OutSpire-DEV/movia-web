@@ -41,9 +41,15 @@ export function useCaptureFlow(
   const [state, dispatch] = useReducer(captureReducer, draft, initialCaptureState);
   const [selectedFrame, setSelectedFrame] = useState(initialFrame);
   const [requestedMode, setMode] = useState<StudioMode>(
-    draft ? normalizeStudioMode(draft.mode) : frameMode(initialFrame),
+    challenge.captureFrame?.mode === "SOLO"
+      ? "solo"
+      : draft
+        ? normalizeStudioMode(draft.mode)
+        : frameMode(initialFrame),
   );
-  const [title, setTitle] = useState(draft?.title ?? `${challenge.title} with ${challenge.artist}`);
+  const [title, setTitle] = useState(
+    draft?.title ?? `${challenge.title} with ${challenge.artist}`.slice(0, 60),
+  );
   const [privacy, setPrivacy] = useState<VideoPrivacy>(draft?.privacy ?? "private");
   const [consentedVideo, setConsentedVideo] = useState<Blob | null>(null);
   const [compositionEdited, setCompositionEdited] = useState(false);
@@ -51,31 +57,28 @@ export function useCaptureFlow(
   const operation = useRef<object | null>(null);
   const feedback = useCaptureFeedback();
   const { notify } = feedback;
-  const drafts = useVideoDraft(draft);
+  const { client, invalidateSubmissions } = useCatalogActions();
+  const drafts = useVideoDraft(draft, client.draftScope);
   const { save: persistDraft } = drafts;
   const reference = useReferenceMedia(
     draft,
     notify,
     {
       frameId: selectedFrame.id,
-      videoUrl:
-        selectedFrame.mode === "SOLO"
-          ? undefined
-          : (selectedFrame.videoUrl ?? challenge.demoVideoUrl),
-      demo: !selectedFrame.videoUrl && Boolean(challenge.demoVideoUrl),
+      videoUrl: selectedFrame.mode === "SOLO" ? undefined : selectedFrame.videoUrl,
       enabled: !["frames", "permission", "denied"].includes(state.step),
       required: selectedFrame.mode !== "SOLO",
     },
     editComposition,
   );
+  const overlayAvailable = Boolean(challenge.captureFrame.videoUrl);
+  const stackedAlpha = Boolean(selectedFrame.stackedAlpha && reference.videoSource === "frame");
   const { pause: pauseReference, play: playReference } = reference;
   const mode = requestedMode;
   const includeReferenceVideo = mode !== "solo" || !reference.videoError;
   const frameReady =
     mode === "solo" ||
     (Boolean(reference.video) && !reference.videoLoading && !reference.videoError);
-  const { client, invalidateSubmissions } = useCatalogActions();
-  const submissionTarget = client.submissionTarget;
   const submission = useVideoSubmission(client);
   const metadata = useMemo(
     () => ({
@@ -86,7 +89,6 @@ export function useCaptureFlow(
       privacy,
       referenceVideo: reference.video ?? undefined,
       referenceSource: reference.videoSource ?? undefined,
-      referenceIsDemo: reference.videoIsDemo,
       referenceAudio: reference.audio ?? undefined,
       referenceMuted: reference.muted,
       referenceVolume: reference.volume,
@@ -99,7 +101,6 @@ export function useCaptureFlow(
       privacy,
       reference.video,
       reference.videoSource,
-      reference.videoIsDemo,
       reference.audio,
       reference.muted,
       reference.volume,
@@ -153,6 +154,8 @@ export function useCaptureFlow(
       recording
         ? {
             ...recording,
+            stackedAlpha,
+            layout: selectedFrame.layout,
             referenceVideo: includeReferenceVideo ? reference.video : null,
             referenceAudio: reference.audio,
             referenceMuted: reference.muted,
@@ -165,6 +168,8 @@ export function useCaptureFlow(
         : null,
     [
       recording,
+      stackedAlpha,
+      selectedFrame.layout,
       includeReferenceVideo,
       reference.video,
       reference.audio,
@@ -304,7 +309,7 @@ export function useCaptureFlow(
       dispatch({ type: "submissionFailed", message: "촬영한 영상과 제목을 확인해 주세요." });
       return;
     }
-    if (submissionTarget === "server" && consentedVideo !== content.video) {
+    if (consentedVideo !== content.video) {
       dispatch({ type: "submissionFailed", message: "원본 영상의 서버 전송에 동의해 주세요." });
       return;
     }
@@ -313,7 +318,7 @@ export function useCaptureFlow(
     dispatch({ type: "submit" });
     notify("");
     try {
-      // A mock or a failed backend must never consume the only copy of a recording.
+      // Keep the original available if publishing fails.
       const saved = await persistDraft(content);
       if (operation.current !== current) return;
       if (!saved.ok) {
@@ -356,12 +361,12 @@ export function useCaptureFlow(
     mode,
     title,
     privacy,
-    submissionTarget,
+    submissionProgress: submission.progress,
     uploadConsent: Boolean(recording && consentedVideo === recording.video),
     camera,
     recorder,
     preview,
-    reference,
+    reference: { ...reference, overlayAvailable, stackedAlpha, layout: selectedFrame.layout },
     rendered,
     savingDraft: drafts.saving,
     draftError: drafts.error,
@@ -376,7 +381,7 @@ export function useCaptureFlow(
         setMode(frameMode(frame));
       },
       changeMode: (value: StudioMode) => {
-        if (reference.video || value === "solo") {
+        if ((overlayAvailable && reference.video) || value === "solo") {
           if (value !== mode) editComposition();
           setMode(value);
         }

@@ -3,21 +3,20 @@ import { Blob as NodeBlob } from "node:buffer";
 
 import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 
-import App from "../App";
-import { challenges, studioFrames } from "../data/mockData";
 import type { VideoDraft } from "../features/capture";
 import { CaptureFlow } from "../features/capture";
 import { useCaptureFlow } from "../features/capture/hooks/useCaptureFlow";
 import * as videoExport from "../features/capture/media/exportVideo";
 import { useChallenges } from "../hooks/useCatalogQueries";
-import { api } from "../services/api";
-import { configureMock, createMockApi } from "../services/mock";
+import { ApiError } from "../services/error";
 import { CatalogProvider } from "../state/CatalogProvider";
 import * as draftStorage from "../storage/drafts";
 import { clearDrafts, getDraft, listDrafts, saveDraft } from "../storage/drafts";
 import type { Submission } from "../types/api";
+import { captureClient, challenge, frame as studioFrame } from "./captureFixture";
 import { deferred } from "./media";
 
 type CaptureSession = ReturnType<typeof useCaptureFlow>;
@@ -26,8 +25,8 @@ function makeDraft(): VideoDraft {
   const now = new Date().toISOString();
   return {
     id: "draft-test",
-    challengeId: "magnetic",
-    frameId: "magnetic",
+    challengeId: studioFrame.id,
+    frameId: studioFrame.id,
     mode: "overlay",
     title: "보관한 영상",
     privacy: "private",
@@ -39,10 +38,10 @@ function makeDraft(): VideoDraft {
 }
 
 function CaptureHarness({ draft }: { draft: VideoDraft }) {
-  const { items: challenges } = useChallenges();
-  return challenges[0] ? (
+  const { items } = useChallenges();
+  return items[0] ? (
     <CaptureFlow
-      challenge={challenges[0]}
+      challenge={items[0]}
       draft={draft}
       onClose={() => {}}
       onCompleteAction={() => {}}
@@ -50,7 +49,12 @@ function CaptureHarness({ draft }: { draft: VideoDraft }) {
   ) : null;
 }
 
+let api = captureClient();
+function TestCatalog({ children }: { children: ReactNode }) {
+  return <CatalogProvider client={api}>{children}</CatalogProvider>;
+}
 beforeEach(async () => {
+  api = captureClient();
   await clearDrafts();
   vi.stubGlobal(
     "fetch",
@@ -68,31 +72,28 @@ beforeEach(async () => {
 
 describe("영상 초안과 제출", () => {
   it("새 촬영만 나만 보기로 시작하고 기존 초안의 공개 선택은 보존한다", () => {
-    const fresh = renderHook(() => useCaptureFlow(challenges[0], studioFrames[0]), {
-      wrapper: CatalogProvider,
+    const fresh = renderHook(() => useCaptureFlow(challenge, studioFrame), {
+      wrapper: TestCatalog,
     });
     expect(fresh.result.current.privacy).toBe("private");
     fresh.unmount();
     const restored = renderHook(
       () =>
-        useCaptureFlow(challenges[0], studioFrames[0], {
+        useCaptureFlow(challenge, studioFrame, {
           ...makeDraft(),
           privacy: "public",
         }),
-      { wrapper: CatalogProvider },
+      { wrapper: TestCatalog },
     );
     expect(restored.result.current.privacy).toBe("public");
   });
 
   it("서버 전송 동의가 없으면 제출 액션을 직접 호출해도 원본을 전송하지 않는다", async () => {
-    const client = { ...createMockApi(), submissionTarget: "server" as const };
+    const client = captureClient();
     const submit = vi.spyOn(client, "submitVideo");
-    const { result } = renderHook(
-      () => useCaptureFlow(challenges[0], studioFrames[0], makeDraft()),
-      {
-        wrapper: ({ children }) => <CatalogProvider client={client}>{children}</CatalogProvider>,
-      },
-    );
+    const { result } = renderHook(() => useCaptureFlow(challenge, studioFrame, makeDraft()), {
+      wrapper: ({ children }) => <CatalogProvider client={client}>{children}</CatalogProvider>,
+    });
     await act(async () => {
       await result.current.actions.submit();
     });
@@ -105,7 +106,7 @@ describe("영상 초안과 제출", () => {
 
   it("서버 전송에 동의하면 선택한 공개 범위로 원본을 제출한다", async () => {
     const user = userEvent.setup();
-    const client = { ...createMockApi(), submissionTarget: "server" as const };
+    const client = captureClient();
     const submit = vi.spyOn(client, "submitVideo");
     const draft = makeDraft();
     render(
@@ -139,8 +140,8 @@ describe("영상 초안과 제출", () => {
       const outputVideo = new NodeBlob(["composed"], { type: "video/webm" }) as unknown as Blob;
       const compose = vi.spyOn(videoExport, "exportVideo").mockResolvedValue(outputVideo);
       const draft = { ...makeDraft(), mode, referenceVideo, referenceAudio };
-      const { result } = renderHook(() => useCaptureFlow(challenges[0], studioFrames[0], draft), {
-        wrapper: CatalogProvider,
+      const { result } = renderHook(() => useCaptureFlow(challenge, studioFrame, draft), {
+        wrapper: TestCatalog,
       });
       if (failed) act(() => result.current.reference.reportVideoError());
       expect(result.current.reference.video).toBe(referenceVideo);
@@ -158,7 +159,7 @@ describe("영상 초안과 제출", () => {
   it.each([
     {
       change: "프레임 변경",
-      edit: (flow: CaptureSession) => flow.actions.selectFrame(studioFrames[1]),
+      edit: (flow: CaptureSession) => flow.actions.selectFrame({ ...studioFrame, id: "second" }),
     },
     { change: "모드 변경", edit: (flow: CaptureSession) => flow.actions.changeMode("solo") },
     {
@@ -186,8 +187,8 @@ describe("영상 초안과 제출", () => {
       outputVideo,
       referenceAudio: new NodeBlob(["saved music"], { type: "audio/wav" }) as unknown as Blob,
     };
-    const { result } = renderHook(() => useCaptureFlow(challenges[0], studioFrames[0], draft), {
-      wrapper: CatalogProvider,
+    const { result } = renderHook(() => useCaptureFlow(challenge, studioFrame, draft), {
+      wrapper: TestCatalog,
     });
     await waitFor(() => expect(result.current.reference.videoLoading).toBe(false));
     expect(result.current.rendered.output).toBe(outputVideo);
@@ -205,7 +206,7 @@ describe("영상 초안과 제출", () => {
       type: "video/webm",
     }) as unknown as Blob;
     const draft = await saveDraft({ ...makeDraft(), outputVideo });
-    const client = createMockApi();
+    const client = captureClient();
     const submitSpy = vi.spyOn(client, "submitVideo");
     vi.mocked(URL.createObjectURL).mockImplementation((blob) =>
       blob === outputVideo ? "blob:saved-composition" : "blob:other-video",
@@ -215,11 +216,11 @@ describe("영상 초안과 제출", () => {
         <CaptureHarness draft={draft} />
       </CatalogProvider>,
     );
-    await screen.findByText(/기기 미리보기입니다/);
+    await screen.findByText(/편집 미리보기입니다/);
     await act(async () => {
       frame.resolve(new Response("frame video", { headers: { "Content-Type": "video/webm" } }));
     });
-    await screen.findByText("스텝 데모 프레임이 자동으로 적용됐어요.");
+    await screen.findByText("선택한 프레임 영상이 자동으로 적용됐어요.");
     expect(view.container.querySelector(".result-preview video")).toHaveAttribute(
       "src",
       "blob:saved-composition",
@@ -229,6 +230,7 @@ describe("영상 초안과 제출", () => {
       expect(saved?.referenceVideo).toBeDefined();
       expect(await saved?.outputVideo?.text()).toBe("saved composition");
     });
+    await user.click(await screen.findByRole("checkbox", { name: /카메라 원본이/ }));
     await user.type(screen.getByRole("textbox", { name: "영상 제목" }), " 수정");
     expect(view.container.querySelector(".result-preview video")).toHaveAttribute(
       "src",
@@ -240,49 +242,17 @@ describe("영상 초안과 제출", () => {
     expect(submitSpy.mock.calls[0][0]).toMatchObject({ frameId: draft.frameId, mode: draft.mode });
   });
 
-  it.each([
-    { button: "닫기", role: "heading", destination: "보관함" },
-    { button: "홈으로 돌아가기", role: "heading", destination: "추천 챌린지" },
-    { button: "MY에서 제출 확인", role: "article", destination: "보관한 영상" },
-    {
-      button: /Tokyo Drift Step/,
-      role: "img",
-      destination: "Tokyo Drift Step Magnetic Overlay 프레임",
-    },
-  ])(
-    "보관함에서 제출 후 $button 선택 시 $destination 표시",
-    async ({ button, role, destination }) => {
-      const user = userEvent.setup();
-      await saveDraft(makeDraft());
-      render(<App />);
-      for (const name of [
-        "건너뛰기",
-        /Google로 계속하기/,
-        "MY",
-        "저장",
-        "영상·프레임 보관함",
-        "이어서 편집",
-        "챌린지 제출",
-      ]) {
-        await user.click(await screen.findByRole("button", { name }));
-      }
-      const receipt = await screen.findByRole("heading", { name: "게시 기록을 저장했어요" });
-      await user.click(await screen.findByRole("button", { name: button }));
-      expect(receipt).not.toBeInTheDocument();
-      expect(await screen.findByRole(role, { name: destination })).toBeVisible();
-    },
-  );
-
   it("제출을 취소한 뒤 늦은 응답이 도착해도 초안을 유지하고 같은 키로 재시도한다", async () => {
     const user = userEvent.setup();
     const draft = await saveDraft(makeDraft());
     const pending = deferred<Submission>();
     const submitSpy = vi.spyOn(api, "submitVideo").mockReturnValueOnce(pending.promise);
     render(
-      <CatalogProvider>
+      <CatalogProvider client={api}>
         <CaptureHarness draft={draft} />
       </CatalogProvider>,
     );
+    await user.click(await screen.findByRole("checkbox", { name: /카메라 원본이/ }));
     await user.click(await screen.findByRole("button", { name: "챌린지 제출" }));
     await waitFor(() => expect(submitSpy).toHaveBeenCalledTimes(1));
     await user.click(await screen.findByRole("button", { name: /취소.*편집/ }));
@@ -319,10 +289,11 @@ describe("영상 초안과 제출", () => {
     });
     const submitSpy = vi.spyOn(api, "submitVideo");
     render(
-      <CatalogProvider>
+      <CatalogProvider client={api}>
         <CaptureHarness draft={draft} />
       </CatalogProvider>,
     );
+    await user.click(await screen.findByRole("checkbox", { name: /카메라 원본이/ }));
     await user.click(await screen.findByRole("button", { name: "챌린지 제출" }));
     expect(screen.getByRole("heading", { name: "촬영 원본을 보관하고 있어요" })).toBeVisible();
     expect(screen.queryByRole("textbox", { name: "영상 제목" })).not.toBeInTheDocument();
@@ -347,10 +318,11 @@ describe("영상 초안과 제출", () => {
       input.submissionId ? Promise.reject(new Error("storage unavailable")) : originalSave(input),
     );
     render(
-      <CatalogProvider>
+      <CatalogProvider client={api}>
         <CaptureHarness draft={draft} />
       </CatalogProvider>,
     );
+    await user.click(await screen.findByRole("checkbox", { name: /카메라 원본이/ }));
     await user.click(await screen.findByRole("button", { name: "챌린지 제출" }));
     await screen.findByRole("heading", { name: "게시 기록을 저장했어요" });
     expect(await screen.findByRole("status")).toHaveTextContent("원본은 초안으로 보관되어 있어요");
@@ -369,10 +341,11 @@ describe("영상 초안과 제출", () => {
     const draft = makeDraft();
     const submitSpy = vi.spyOn(api, "submitVideo");
     render(
-      <CatalogProvider>
+      <CatalogProvider client={api}>
         <CaptureHarness draft={draft} />
       </CatalogProvider>,
     );
+    await user.click(await screen.findByRole("checkbox", { name: /카메라 원본이/ }));
     await user.click(await screen.findByRole("button", { name: "초안 저장" }));
     expect(screen.getByRole("button", { name: "챌린지 제출" })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "챌린지 제출" }));
@@ -414,17 +387,19 @@ describe("영상 초안과 제출", () => {
     const draft = await saveDraft(makeDraft());
     const submitSpy = vi.spyOn(api, "submitVideo");
     render(
-      <CatalogProvider>
+      <CatalogProvider client={api}>
         <CaptureHarness draft={draft} />
       </CatalogProvider>,
     );
     expect(await screen.findByRole("textbox", { name: "영상 제목" })).toHaveValue("보관한 영상");
-    configureMock({ scenario });
+    await user.click(await screen.findByRole("checkbox", { name: /카메라 원본이/ }));
+    submitSpy.mockRejectedValueOnce(
+      new ApiError(scenario === "expired" ? "UNAUTHORIZED" : "NETWORK", message),
+    );
     await user.click(screen.getByRole("button", { name: "챌린지 제출" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
     expect(screen.getByRole("textbox", { name: "영상 제목" })).toHaveValue("보관한 영상");
     expect(await getDraft(draft.id)).toBeDefined();
-    configureMock({ scenario: "normal" });
     await user.click(screen.getByRole("button", { name: "다시 제출" }));
     expect(
       await screen.findByRole("heading", { name: "게시 기록을 저장했어요" }),
@@ -435,7 +410,6 @@ describe("영상 초안과 제출", () => {
       "draft:draft-test",
       "draft:draft-test",
     ]);
-    expect((await api.getWallet()).balance).toBe(12450);
     expect(await api.listSubmissions()).toHaveLength(1);
   });
 
@@ -445,10 +419,11 @@ describe("영상 초안과 제출", () => {
     const submitSpy = vi.spyOn(api, "submitVideo");
     vi.spyOn(draftStorage, "saveDraft").mockRejectedValue(new Error("원본 저장 공간이 부족해요."));
     render(
-      <CatalogProvider>
+      <CatalogProvider client={api}>
         <CaptureHarness draft={draft} />
       </CatalogProvider>,
     );
+    await user.click(await screen.findByRole("checkbox", { name: /카메라 원본이/ }));
     await user.click(await screen.findByRole("button", { name: "챌린지 제출" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("원본 저장 공간이 부족해요");
     expect(submitSpy).not.toHaveBeenCalled();
@@ -460,7 +435,7 @@ describe("영상 초안과 제출", () => {
     const draft = await saveDraft(makeDraft());
     const submitSpy = vi.spyOn(api, "submitVideo");
     const view = render(
-      <CatalogProvider>
+      <CatalogProvider client={api}>
         <CaptureHarness draft={draft} />
       </CatalogProvider>,
     );
@@ -474,7 +449,7 @@ describe("영상 초안과 제출", () => {
     expect((await getDraft(draft.id))?.video.size).toBe(draft.video.size);
   });
 
-  it("기기 미리보기만 재생에 실패해도 촬영 원본을 제출한다", async () => {
+  it("편집 미리보기만 재생에 실패해도 촬영 원본을 제출한다", async () => {
     const user = userEvent.setup();
     const draft = await saveDraft({
       ...makeDraft(),
@@ -482,7 +457,7 @@ describe("영상 초안과 제출", () => {
     });
     const submitSpy = vi.spyOn(api, "submitVideo");
     const view = render(
-      <CatalogProvider>
+      <CatalogProvider client={api}>
         <CaptureHarness draft={draft} />
       </CatalogProvider>,
     );
@@ -491,6 +466,7 @@ describe("영상 초안과 제출", () => {
     assert(video, "Expected a device preview");
     fireEvent.error(video);
     expect(screen.getByRole("alert")).toHaveTextContent("촬영 원본은 그대로 제출");
+    await user.click(await screen.findByRole("checkbox", { name: /카메라 원본이/ }));
     await user.click(screen.getByRole("button", { name: "챌린지 제출" }));
     await screen.findByRole("heading", { name: "게시 기록을 저장했어요" });
     expect(submitSpy.mock.calls[0][0].video).toBe(draft.video);
@@ -501,12 +477,12 @@ describe("영상 초안과 제출", () => {
     const draft = makeDraft();
     const submitSpy = vi.spyOn(api, "submitVideo");
     render(
-      <CatalogProvider>
+      <CatalogProvider client={api}>
         <CaptureHarness draft={draft} />
       </CatalogProvider>,
     );
     await screen.findByRole("textbox", { name: "영상 제목" });
-    configureMock({ latencyMs: 50 });
+    await user.click(await screen.findByRole("checkbox", { name: /카메라 원본이/ }));
     await user.dblClick(screen.getByRole("button", { name: "챌린지 제출" }));
     await screen.findByRole("heading", { name: "게시 기록을 저장했어요" });
     expect(submitSpy).toHaveBeenCalledTimes(1);

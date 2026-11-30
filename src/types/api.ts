@@ -1,4 +1,5 @@
-import type { Challenge, Creator, StudioFrame, StudioMode } from "./index";
+import type { Challenge, StudioFrame, StudioMode } from "./index";
+import type { CameraSubmissionProgress } from "./media";
 
 export type ApiErrorCode =
   | "NETWORK"
@@ -11,15 +12,6 @@ export type ApiErrorCode =
   | "RATE_LIMITED"
   | "ABORTED";
 export type RequestOptions = { signal?: AbortSignal };
-export type Page<T> = { items: T[]; nextCursor: string | null; total: number };
-export type ChallengeQuery = {
-  query?: string;
-  artist?: string;
-  artists?: string[];
-  sort?: "popular" | "latest";
-  cursor?: string;
-  limit?: number;
-};
 /** Local display preferences; language is persisted only under movia.language.v1. */
 export type Preferences = { country: string; language: string };
 export const defaultPreferences: Preferences = { country: "인도", language: "English" };
@@ -27,9 +19,7 @@ export type ViewerProfile = { nickname: string; bio: string; avatarUrl?: string 
 export type ViewerState = {
   profile?: ViewerProfile;
   followerCount?: number;
-  likedChallengeIds: string[];
-  savedChallengeIds: string[];
-  followedCreatorNames: string[];
+  followingCount?: number;
   preferences: Preferences;
 };
 /** API activity/profile data never contains the device's language preference. */
@@ -37,6 +27,7 @@ export type ViewerData = Omit<ViewerState, "preferences"> & { preferences: { cou
 export type ViewerSaveOptions = RequestOptions & { avatar?: Blob };
 type SubmissionStatus = "published";
 export type Submission = {
+  videoUrl?: string;
   viewCount?: number;
   likeCount?: number;
   id: string;
@@ -57,28 +48,16 @@ export type SubmitVideoInput = {
   video: Blob;
   idempotencyKey: string;
 };
-export type Wallet = {
-  balance: number;
-  transactions: { id: string; title: string; amount: number; createdAt: string }[];
-};
-export type CreateChallengeInput = { title: string; reward: number };
-type UpdateChallengeInput = CreateChallengeInput;
-
 export interface ApiClient {
-  readonly submissionTarget: "device" | "server";
-  listChallenges(query?: ChallengeQuery, options?: RequestOptions): Promise<Page<Challenge>>;
+  readonly draftScope?: string;
+  listChallenges(options?: RequestOptions): Promise<Challenge[]>;
   getChallenge(id: string, options?: RequestOptions): Promise<Challenge>;
-  listCreators(options?: RequestOptions): Promise<Creator[]>;
   listFrames(options?: RequestOptions): Promise<StudioFrame[]>;
   getViewer(options?: RequestOptions): Promise<ViewerData>;
   updateViewer(viewer: ViewerData, options?: ViewerSaveOptions): Promise<ViewerData>;
-  submitVideo(input: SubmitVideoInput, options?: RequestOptions): Promise<Submission>;
+  submitVideo(
+    input: SubmitVideoInput,
+    options?: RequestOptions & { onProgress?: (value: CameraSubmissionProgress) => void },
+  ): Promise<Submission>;
   listSubmissions(options?: RequestOptions): Promise<Submission[]>;
-  getWallet(options?: RequestOptions): Promise<Wallet>;
-  createChallenge(input: CreateChallengeInput, options?: RequestOptions): Promise<Challenge>;
-  updateChallenge(
-    id: string,
-    input: UpdateChallengeInput,
-    options?: RequestOptions,
-  ): Promise<Challenge>;
 }

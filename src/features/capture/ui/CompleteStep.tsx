@@ -6,9 +6,9 @@ import { useLanguage } from "../../../i18n/language";
 import type { CompleteStepProps } from "../model";
 
 export function CompleteStep({
-  challenge,
   selectedFrame,
   recordedUrl,
+  submission,
   onClose,
   onCompleteAction,
   feedback,
@@ -50,9 +50,9 @@ export function CompleteStep({
         <p className="eyebrow">{t("POST SAVED")}</p>
         <h1>{t("게시 기록을 저장했어요")}</h1>
         <p>
-          {t("{0}의 게시 기록을 이 기기에 저장했어요.", challenge.title)}
+          {t("{0} 영상을 게시했어요.", submission.title)}
           <br />
-          {t("촬영 원본도 계속 보관됩니다. 서버 업로드는 연결 전이에요.")}
+          {t("촬영 원본은 이 기기에 보관됩니다.")}
         </p>
       </section>
       {feedback && (
@@ -70,8 +70,15 @@ export function CompleteStep({
         </div>
       </div>
       <section className="complete-video">
-        {recordedUrl ? (
-          <video src={recordedUrl} muted loop autoPlay playsInline controls />
+        {submission.videoUrl || recordedUrl ? (
+          <video
+            src={submission.videoUrl ?? recordedUrl}
+            muted
+            loop
+            autoPlay
+            playsInline
+            controls
+          />
         ) : (
           <img src={selectedFrame.image} alt="" />
         )}

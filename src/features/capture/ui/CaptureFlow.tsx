@@ -1,12 +1,9 @@
-import { type ReactElement, useMemo } from "react";
-
 import { Header } from "../../../components/Header";
 import { RequestState } from "../../../components/RequestState";
-import { useChallenge, useChallenges, useFrames } from "../../../hooks/useCatalogQueries";
+import { useChallenge, useChallenges } from "../../../hooks/useCatalogQueries";
 import { useLanguage } from "../../../i18n/language";
-import type { StudioFrame } from "../../../types";
 import { useCaptureFlow } from "../hooks/useCaptureFlow";
-import { type CaptureFlowProps, framesForChallenge } from "../model";
+import type { CaptureFlowProps } from "../model";
 import { CompleteStep } from "./CompleteStep";
 import { EditStep } from "./EditStep";
 import { FrameSelection } from "./FrameSelection";
@@ -14,35 +11,9 @@ import { PermissionStep } from "./PermissionStep";
 import { StudioStep } from "./StudioStep";
 import { SubmittingStep } from "./SubmittingStep";
 
-export function CaptureFlow(props: CaptureFlowProps) {
-  const { t } = useLanguage();
-  const catalog = useFrames();
-  const frames = useMemo(
-    () => framesForChallenge(props.challenge, catalog.frames),
-    [props.challenge, catalog.frames],
-  );
-  const initialFrame = frames.find((frame) => frame.id === props.draft?.frameId) ?? frames[0];
-  if (!initialFrame)
-    return (
-      <div className="capture-flow">
-        <Header title={t("프레임 선택")} back={props.onClose} />
-        <RequestState loading={catalog.loading} error={catalog.error} onRetry={catalog.reload} />
-        {!catalog.loading && !catalog.error && (
-          <p className="request-state">{t("사용할 수 있는 촬영 프레임이 없어요.")}</p>
-        )}
-      </div>
-    );
-  return <CaptureSession {...props} captureFrames={frames} initialFrame={initialFrame} />;
-}
-
-function CaptureSession({
-  challenge,
-  draft,
-  onClose,
-  onCompleteAction,
-  captureFrames,
-  initialFrame,
-}: CaptureFlowProps & { captureFrames: StudioFrame[]; initialFrame: StudioFrame }): ReactElement {
+export function CaptureFlow({ challenge, draft, onClose, onCompleteAction }: CaptureFlowProps) {
+  const initialFrame = challenge.captureFrame;
+  const captureFrames = [initialFrame];
   const { items: challenges } = useChallenges();
   const flow = useCaptureFlow(challenge, initialFrame, draft);
   const { state, actions, camera, recorder, preview } = flow;
@@ -94,7 +65,6 @@ function CaptureSession({
     case "edit":
       return (
         <EditStep
-          submissionTarget={flow.submissionTarget}
           uploadConsent={flow.uploadConsent}
           onUploadConsentChange={actions.changeUploadConsent}
           challenge={challenge}
@@ -136,11 +106,16 @@ function CaptureSession({
         />
       );
     case "submitting":
-      return <SubmittingStep savingDraft={flow.savingDraft} onCancel={actions.cancelSubmission} />;
+      return (
+        <SubmittingStep
+          progress={flow.submissionProgress}
+          savingDraft={flow.savingDraft}
+          onCancel={actions.cancelSubmission}
+        />
+      );
     case "complete":
       return (
         <CompleteStep
-          challenge={challenge}
           selectedFrame={flow.selectedFrame}
           recordedUrl={preview.url}
           submission={state.submission}

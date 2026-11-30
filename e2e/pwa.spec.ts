@@ -2,7 +2,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 import { expect, type Page, test } from "@playwright/test";
 
+import { serveAccount } from "./accountFixture";
+
 test.beforeEach(async ({ page }) => {
+  await serveAccount(page);
   await page.addInitScript(() => {
     if (!localStorage.getItem("movia.language.v1"))
       localStorage.setItem("movia.language.v1", "한국어");
@@ -10,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function enterAppFromLogin(page: Page) {
-  await page.getByRole("button", { name: /Google로 계속하기/ }).click();
+  await page.getByRole("button", { name: "게스트로 시작" }).click();
 }
 
 async function enterApp(page: Page) {
@@ -78,6 +81,7 @@ test("오프라인으로 다시 열어도 테마와 보관한 촬영 초안을 �
   await openSettings(page);
   await page.getByRole("radio", { name: "다크 모드" }).check();
   await page.getByRole("button", { name: "촬영", exact: true }).click();
+  await page.getByRole("button", { name: /Studio frame/ }).click();
   await page.getByRole("button", { name: /선택하고 촬영 시작/ }).click();
   await page.getByRole("button", { name: "카메라 접근 허용" }).click();
   await page.getByRole("button", { name: "녹화 시작" }).click();
@@ -87,20 +91,16 @@ test("오프라인으로 다시 열어도 테마와 보관한 촬영 초안을 �
   await page.getByRole("button", { name: "초안 저장", exact: true }).click();
   await expect(page.getByText("이 브라우저의 보관함에 초안을 저장했어요.")).toBeVisible();
 
+  await page.route("**/api/v1/**", (route) => route.abort("internetdisconnected"));
   await context.setOffline(true);
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.getByRole("status").filter({ hasText: "오프라인이에요." })).toBeVisible();
-  await enterAppFromLogin(page);
   await page.getByRole("button", { name: "MY", exact: true }).click();
-  await page
-    .getByRole("article")
-    .filter({
-      has: page.getByRole("heading", { name: "오프라인 촬영 초안", exact: true }),
-    })
-    .getByRole("button", { name: "이어서 편집" })
-    .click();
-  await expect(page.getByRole("textbox", { name: "영상 제목" })).toHaveValue("오프라인 촬영 초안");
+  await page.getByRole("button", { name: /보관함/ }).click();
+  await expect(page.getByRole("heading", { name: "오프라인 촬영 초안" })).toBeVisible();
+  await page.getByRole("button", { name: "원본 재생" }).click();
+  await expect(page.locator("video[controls]")).toHaveJSProperty("readyState", 4);
   await context.setOffline(false);
   await expect(page.getByRole("status").filter({ hasText: "오프라인이에요." })).toHaveCount(0);
 });
@@ -136,7 +136,7 @@ test("새 버전은 설정에서 적용하며 앱 캐시만 교체하고 사용�
     await expect(update).toBeVisible();
     await expect(page.getByRole("heading", { name: "MY", exact: true })).toBeVisible();
     await update.click();
-    await expect(page.getByRole("button", { name: /Google로 계속하기/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: "MY", exact: true })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     const keys = await page.evaluate(() => caches.keys());
     expect(keys).toContain("unrelated-cache");

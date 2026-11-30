@@ -13,26 +13,26 @@ This is the canonical project structure. Start with task-relevant files below. O
 
 - `src/main.tsx` - React entrypoint; imports `src/index.css` and mounts `src/App.tsx` into the `#root` element
 - `src/App.tsx` - Application composition: selects pages and wires navigation and capture callbacks
-- `src/pages/` - Screen components and their private UI; Home, Explore, ChallengesPage, and LibraryPage keep their cards/lists alongside each screen; BenefitsPage contains the mileage and membership notices
-- `src/components/` - Shared UI, creator forms in `creator/`, and MY collections/settings in `my/`
+- `src/pages/` - Onboarding, sign-in, MY and library screens. Authenticated feeds, studio, social and edit screens live in `server/`.
+- `src/components/` - Shared UI and MY collections/settings.
 - `src/features/capture/` - Capture model, explicit UI contracts, camera/recorder/reference-media/draft/submission/export hooks, and step UI; public entrypoint is `index.ts`
 - `src/features/capture/media/` - Recording limits/codecs, Canvas/Web Audio video composition, downloads, and file sharing
 - `src/features/capture/ui/CaptureFlow.tsx` - Capture flow and independent challenge-ID lookup for draft resumption; import through the feature's `index.ts`
 - `src/features/capture/model.ts` - Capture state transitions, frame modes, recording/draft types, and explicit UI contracts
 - `src/hooks/useCatalogQueries.ts` - Independent API queries, cursor feeds, and explicit invalidation
 - `src/hooks/useObjectUrl.ts` - Commit-time Blob URL allocation and subscription cleanup shared by capture and library previews
-- `src/hooks/` - Navigation, creator state, and resource subscriptions; screen-only search state stays in its page
+- `src/hooks/` - Resource subscriptions, local drafts and object URLs.
 - `src/state/` - API resources, persistent viewer activity/preferences, light/dark theme, and PWA install/update state
 - `src/pwa/service-worker.js` - Service worker source; build injects version and app-shell cache list
 - `src/services/resource.ts` - Shared request snapshots, cancellation, caching, and invalidation without an external query library
-- `src/services/catalogResources.ts` - Typed resources keyed by normalized query/cursor or challenge ID
-- `src/services/api.ts` - Runtime API adapter; currently backed by `src/services/mock.ts`; exports the separately configured backend client factory
-- `src/services/apiClient/` - `endpoints.ts` holds JSON endpoint functions; `uploads.ts` handles binary transport and `cameraSubmission.ts` coordinates upload/composition/publishing; `index.ts` composes `createApiClient`; not yet wired into runtime screens
+- `src/services/catalogResources.ts` - Shared capture and MY resources for frames, frame IDs and submissions.
+- `src/services/api.ts` - Public login client; authenticated screens in `src/pages/server/` use a session-bound backend client and `src/services/serverRuntime.ts` for shared capture and MY models
+- `src/services/apiClient/` - `endpoints.ts` holds JSON endpoint functions; `uploads.ts` handles binary transport and `cameraSubmission.ts` coordinates upload/composition/publishing; `index.ts` composes `createApiClient`; `community.ts` implements post interactions, users, creator applications and songs
 - `src/services/http.ts` - Shared HTTP client, response envelope/error/auth handling, and cursor validation
-- `src/types/catalog.ts`, `user.ts`, `media.ts` - Server catalog, account/notification, and upload/composition/render contracts; keep their IDs and stacked-alpha media separate from legacy mock models in `types/index.ts`
+- `src/types/catalog.ts`, `user.ts`, `media.ts` - Server catalog, account/notification, and upload/composition/render contracts; keep their IDs and stacked-alpha media separate from capture screen models in `types/index.ts`
 - `src/types/http.ts` - Shared cursor query/page and response envelope contracts
 - `src/storage/drafts.ts` - IndexedDB video drafts and metadata
-- `src/data/mockData.ts` - Seed catalog used by the mock API; static photos and flags live in `src/data/assets.ts`
+- `src/data/assets.ts` - Static photography for onboarding and sign-in.
 - `src/types/` - Shared domain, navigation, and API types; capture/draft contracts live in `src/features/capture/model.ts`
 - `src/test/` - User-facing integration tests and media test doubles
 - `e2e/` - Playwright desktop/mobile user/media flows and separate production PWA checks
@@ -67,13 +67,13 @@ Run `pnpm test` for unit/integration coverage, `pnpm test:e2e` for user/media br
 
 New viewers default to India and English; keep existing saved country/language choices. MY edits only nickname/bio/country/photo, matching the server profile contract, in the current local viewer model. Profile photos allow JPEG/PNG/WebP up to 5 MiB. Server profile country uses ISO alpha-2 (`IN`) while legacy viewer preferences use country labels. English/India number formatting uses en-IN and dates use the device timezone.
 
-Language is device-only under `movia.language.v1`; never put it in ViewerData, activity/profile save requests, or the activity cache. Migrate legacy cache language without overriding an existing dedicated language value. The backend client's updateMyProfile uploads AVATAR bytes before PATCHing only nickname/bio/country/avatarKey; runtime screens remain local until auth is connected.
+Language is device-only under `movia.language.v1`; never put it in ViewerData, activity/profile save requests, or the activity cache. Migrate legacy cache language without overriding an existing dedicated language value. The backend client's updateMyProfile uploads AVATAR bytes before PATCHing only nickname/bio/country/avatarKey in the authenticated MY screen.
 
-Runtime ApiClient implementations must declare `submissionTarget`. New recordings start private; restored draft visibility stays unchanged. Server-target submissions require consent for the current original Blob, with a hook guard as well as UI validation. Device-target previews state that no video is uploaded. These controls do not enable backend authentication or replace the pending production retention/deletion policy.
+New recordings start private; restored draft visibility stays unchanged. Submissions require consent for the current original Blob, with a hook guard as well as UI validation. Production retention and deletion policy still needs confirmation.
 
-The app is a web/PWA prototype using a local mock API. Social login and Fan/Creator switching are demo navigation; real authentication, approved Creator roles, admin workflows, video uploads, and payments are not connected. A configurable backend HTTP client is prepared, but runtime screens still use the mock. Country/difficulty/genre catalog filters, post approval review, and mileage/reward features are excluded or unsupported.
+Guest and optional Google authentication use the configured server. Account data and drafts are scoped to the active session's API base and user ID. Admin workflows and payments are not connected. Country/difficulty/genre catalog filters, post approval review, and mileage/reward features are excluded or unsupported.
 
-Capture supports OVERLAY and SOLO only. It automatically loads a selected frame's optional `videoUrl`, with challenge step demos as mock fallbacks, and supports user-selected guide/music files for device previews. Submission always uses the original camera Blob plus the selected frame ID and mode, never a browser preview export. The backend client's `submitCameraVideo` uploads OVERLAY originals as CAMERA_RAW, waits for server composition, and publishes the resulting videoKey; SOLO uploads the unchanged original as POST_VIDEO and publishes it directly. Runtime screens still use the mock adapter until real authentication and server frame IDs are connected. Originals, reference media, and device previews remain in IndexedDB after submission; legacy DUO drafts normalize to OVERLAY, and submitted originals start a new draft ID when edited again.
+Capture supports OVERLAY and SOLO only. It automatically loads a selected frame's optional `videoUrl` and supports user-selected guide/music files for device previews. Submission always uses the original camera Blob plus the selected frame ID and mode, never a browser preview export. The backend client's `submitCameraVideo` uploads OVERLAY originals as CAMERA_RAW, waits for server composition, and publishes the resulting videoKey; SOLO uploads the unchanged original as POST_VIDEO and publishes it directly. Server capture decodes stacked-alpha media for device previews and uses server Frame IDs for submissions. Originals, reference media, and device previews remain in IndexedDB after submission; legacy DUO drafts normalize to OVERLAY, and submitted originals start a new draft ID when edited again.
 
 ## Styling
 

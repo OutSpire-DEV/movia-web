@@ -1,33 +1,15 @@
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, type ReactNode, useContext, useMemo } from "react";
 
-import { api } from "../services/api";
 import { createCatalogResources } from "../services/catalogResources";
 import type { ApiClient } from "../types/api";
 
 const CatalogContext = createContext<{
   client: ApiClient;
   resources: ReturnType<typeof createCatalogResources>;
-  revision: number;
-  invalidateChallenges: () => void;
 } | null>(null);
 
-export function CatalogProvider({
-  children,
-  client = api,
-}: {
-  children: ReactNode;
-  client?: ApiClient;
-}) {
-  const resources = useMemo(() => createCatalogResources(client), [client]);
-  const [revision, setRevision] = useState(0);
-  const invalidateChallenges = useCallback(() => {
-    resources.invalidateChallenges();
-    setRevision((value) => value + 1);
-  }, [resources]);
-  const value = useMemo(
-    () => ({ client, resources, revision, invalidateChallenges }),
-    [client, resources, revision, invalidateChallenges],
-  );
+export function CatalogProvider({ children, client }: { children: ReactNode; client: ApiClient }) {
+  const value = useMemo(() => ({ client, resources: createCatalogResources(client) }), [client]);
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }
 

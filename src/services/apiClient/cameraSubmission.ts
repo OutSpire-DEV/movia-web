@@ -72,18 +72,11 @@ export function createCameraSubmissionApi(client: Client) {
     };
     if (!checkpoint.uploadKey) {
       onProgress?.({ stage: "uploading" });
-      const upload = await client.presignUpload(
-        {
-          kind: input.mode === "overlay" ? "CAMERA_RAW" : "POST_VIDEO",
-          contentType,
-          size: input.video.size,
-        },
+      const completed = await client.uploadFile(
+        input.mode === "overlay" ? "CAMERA_RAW" : "POST_VIDEO",
+        input.video,
         { signal },
       );
-      check();
-      await client.putUpload(upload.url, input.video, { signal, headers: upload.headers });
-      check();
-      const completed = await client.completeUpload(upload.uploadId, { signal });
       check();
       checkpoint.uploadKey = completed.key;
       await save();

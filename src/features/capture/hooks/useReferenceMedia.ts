@@ -7,7 +7,6 @@ import type { VideoDraft } from "../model";
 type FrameMedia = {
   frameId: string;
   videoUrl?: string;
-  demo: boolean;
   enabled: boolean;
   required: boolean;
 };
@@ -16,7 +15,6 @@ type SelectedVideo = {
   frameId: string;
   video: Blob;
   source: "frame" | "local";
-  demo: boolean;
 };
 
 export function useReferenceMedia(
@@ -31,7 +29,6 @@ export function useReferenceMedia(
           frameId: draft.frameId,
           video: draft.referenceVideo,
           source: draft.referenceSource ?? "local",
-          demo: draft.referenceIsDemo ?? false,
         }
       : null,
   );
@@ -52,7 +49,6 @@ export function useReferenceMedia(
     frameMedia.enabled && !override && frameMedia.videoUrl && frame.loading,
   );
   const videoSource = override?.source ?? (video ? "frame" : null);
-  const videoIsDemo = override?.demo ?? frameMedia.demo;
   const [audio, setAudio] = useState<Blob | null>(draft?.referenceAudio ?? null);
   const [muted, setMuted] = useState(draft?.referenceMuted ?? false);
   const [volume, setVolume] = useState(draft?.referenceVolume ?? 0.7);
@@ -156,7 +152,7 @@ export function useReferenceMedia(
     pause();
     onCompositionChange?.();
     if (kind === "video")
-      setSelectedVideo({ frameId: frameMedia.frameId, video: file, source: "local", demo: false });
+      setSelectedVideo({ frameId: frameMedia.frameId, video: file, source: "local" });
     else setAudio(file);
   };
   return {
@@ -167,7 +163,6 @@ export function useReferenceMedia(
     videoLoading,
     videoError,
     videoSource,
-    videoIsDemo,
     priming,
     reportVideoError: () => {
       pause();

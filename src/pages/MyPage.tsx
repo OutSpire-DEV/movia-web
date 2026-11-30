@@ -1,6 +1,5 @@
 import {
   ArrowUpRight,
-  Award,
   ChevronRight,
   Edit3,
   Layers3,
@@ -9,18 +8,17 @@ import {
   UserRound,
   Wallet,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Header } from "../components/Header";
 import { IconButton } from "../components/IconButton";
 import { PersonalVideos } from "../components/my/PersonalVideos";
 import { PremiumTeaser } from "../components/my/PremiumTeaser";
-import { SavedChallenges } from "../components/my/SavedChallenges";
 import { PwaSettings, ThemePicker } from "../components/my/Settings";
 import type { VideoDraft } from "../features/capture";
 import { useLanguage } from "../i18n/language";
 import { useViewer } from "../state/ViewerProvider";
-import type { Challenge, MyCollection, Screen } from "../types";
+import type { MyCollection } from "../types";
 import { maxProfilePhotoBytes, profilePhotoTypes } from "../types/user";
 
 const countries = ["인도", "대한민국", "미국", "일본", "프랑스"];
@@ -28,20 +26,28 @@ const countries = ["인도", "대한민국", "미국", "일본", "프랑스"];
 export function MyPage({
   collection,
   onChangeCollection,
-  onOpenDetail,
   onEdit,
-  onNavigate,
+  onLibrary,
   onCreator,
+  accountSettings,
+  savedContent,
+  onOpenPost,
 }: {
   collection: MyCollection;
   onChangeCollection: (collection: MyCollection) => void;
-  onOpenDetail: (challenge: Challenge) => void;
   onEdit: (draft: VideoDraft) => void;
-  onNavigate: (screen: Screen) => void;
+  onLibrary: () => void;
   onCreator: () => void;
+  accountSettings: ReactNode;
+  savedContent: ReactNode;
+  onOpenPost: (id: string) => void;
 }) {
   const { locale, t } = useLanguage();
   const viewer = useViewer();
+  const { reloadViewer } = viewer;
+  useEffect(() => {
+    void reloadViewer();
+  }, [reloadViewer]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [draftCountry, setDraftCountry] = useState(viewer.preferences.country);
   const [draftProfile, setDraftProfile] = useState(viewer.profile ?? { nickname: "", bio: "" });
@@ -94,7 +100,7 @@ export function MyPage({
     };
     reader.readAsDataURL(file);
   };
-  const following = viewer.followedCreatorNames.length.toLocaleString(locale);
+  const following = viewer.followingCount?.toLocaleString(locale) ?? "—";
   const followers = viewer.followerCount?.toLocaleString(locale);
   const openSettings = () => {
     cancelPhoto();
@@ -135,6 +141,7 @@ export function MyPage({
           </h2>
           <ThemePicker />
           <PwaSettings />
+          {accountSettings}
           <h3 className="settings-subtitle">{t("내 프로필")}</h3>
           <label className="mb-3 grid gap-2 text-sm">
             {t("프로필 사진")}
@@ -209,7 +216,9 @@ export function MyPage({
           <button
             type="button"
             className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
-            disabled={viewer.pending || photoLoading}
+            disabled={
+              viewer.pending || photoLoading || !viewer.initialized || !draftProfile.nickname.trim()
+            }
             onClick={async () => {
               const avatar = draftAvatar.current;
               const saved = await viewer.updateProfile(draftProfile, draftCountry, avatar);
@@ -241,7 +250,12 @@ export function MyPage({
             <span>{t(viewer.preferences.country)}</span>
             {viewer.profile?.bio && <p className="my-bio">{viewer.profile.bio}</p>}
           </div>
-          <button type="button" aria-label={t("프로필 수정")} onClick={openSettings}>
+          <button
+            type="button"
+            aria-label={t("프로필 수정")}
+            onClick={openSettings}
+            disabled={!viewer.initialized}
+          >
             <Edit3 size={16} />
           </button>
         </div>
@@ -283,9 +297,9 @@ export function MyPage({
         </button>
       </fieldset>
       {collection === "mine" ? (
-        <PersonalVideos onEdit={onEdit} />
+        <PersonalVideos onEdit={onEdit} onOpenPost={onOpenPost} />
       ) : (
-        <SavedChallenges onOpenDetail={onOpenDetail} />
+        savedContent
       )}
       <section className="my-dashboard">
         <button type="button" disabled>
@@ -296,16 +310,8 @@ export function MyPage({
           <b>{t("미지원")}</b>
           <ArrowUpRight size={15} />
         </button>
-        <button type="button" onClick={() => onNavigate("ranking")}>
-          <span>
-            <Award size={19} />
-          </span>
-          <small>{t("이번 주 랭킹")}</small>
-          <b>#128</b>
-          <ArrowUpRight size={15} />
-        </button>
       </section>
-      <button type="button" className="my-library-link" onClick={() => onNavigate("library")}>
+      <button type="button" className="my-library-link" onClick={onLibrary}>
         <Layers3 size={18} />
         {t("영상·프레임 보관함")} <ChevronRight size={16} />
       </button>

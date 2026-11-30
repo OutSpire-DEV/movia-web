@@ -2,6 +2,7 @@ import type { RefCallback } from "react";
 
 import { useLanguage } from "../../../i18n/language";
 import type { ReferenceControls } from "../model";
+import { AlphaVideo } from "./AlphaVideo";
 
 export function ReferencePicker({
   reference,
@@ -30,11 +31,7 @@ export function ReferencePicker({
         </div>
       )}
       {reference.videoSource === "frame" && !reference.videoError && (
-        <p>
-          {reference.videoIsDemo
-            ? t("스텝 데모 프레임이 자동으로 적용됐어요.")
-            : t("선택한 프레임 영상이 자동으로 적용됐어요.")}
-        </p>
+        <p>{t("선택한 프레임 영상이 자동으로 적용됐어요.")}</p>
       )}
       <details open={preview || reference.videoSource === "local"}>
         <summary>{t("가이드 영상·음악 변경")}</summary>
@@ -72,17 +69,31 @@ export function ReferencePicker({
             {t("음악 제거")}
           </button>
         )}
-        {preview && reference.videoUrl && (
-          <video
-            ref={videoRef}
-            src={reference.videoUrl}
-            muted={reference.muted || Boolean(reference.audioUrl)}
-            controls
-            playsInline
-            preload="metadata"
-            onError={reference.reportVideoError}
-          />
-        )}
+        {preview &&
+          reference.videoUrl &&
+          (reference.stackedAlpha ? (
+            <>
+              <AlphaVideo
+                src={reference.videoUrl}
+                videoRef={videoRef}
+                muted={reference.muted || Boolean(reference.audioUrl)}
+                onError={reference.reportVideoError}
+              />
+              <button type="button" onClick={reference.toggle}>
+                {t(reference.playing ? "영상 일시정지" : "영상 재생")}
+              </button>
+            </>
+          ) : (
+            <video
+              ref={videoRef}
+              src={reference.videoUrl}
+              muted={reference.muted || Boolean(reference.audioUrl)}
+              controls
+              playsInline
+              preload="metadata"
+              onError={reference.reportVideoError}
+            />
+          ))}
         {reference.audioUrl && (
           <audio
             ref={audioRef}

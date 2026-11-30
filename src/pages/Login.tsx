@@ -1,14 +1,40 @@
 import { Languages } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Logo } from "../components/Logo";
 import { photos } from "../data/assets";
-import { isLanguage, languages, useLanguage } from "../i18n/language";
-import { useViewer } from "../state/ViewerProvider";
+import { isLanguage, type Language, languages, useLanguage } from "../i18n/language";
+import { backendApi } from "../services/api";
+import { toApiError } from "../services/error";
+import { setSession } from "../services/session";
+import { GoogleButton } from "./GoogleButton";
 
-export function Login({ onDone }: { onDone: () => void }) {
-  const { t } = useLanguage();
-  const { preferences, setLanguage } = useViewer();
-  const { language } = preferences;
+export function Login({ setLanguage }: { setLanguage: (language: Language) => void }) {
+  const { language, t } = useLanguage();
+  const active = useRef<AbortController | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => () => active.current?.abort(), []);
+  const login = useCallback(async (credential?: string) => {
+    if (active.current) return;
+    const controller = new AbortController();
+    active.current = controller;
+    setBusy(true);
+    setError("");
+    try {
+      const options = { signal: controller.signal };
+      const session = credential
+        ? await backendApi.loginGoogle(credential, options)
+        : await backendApi.loginGuest(undefined, options);
+      if (!controller.signal.aborted) setSession(session);
+    } catch (cause) {
+      if (!controller.signal.aborted) setError(toApiError(cause).message);
+    } finally {
+      active.current = null;
+      if (!controller.signal.aborted) setBusy(false);
+    }
+  }, []);
+  const googleId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
   return (
     <main className="login-screen">
       <div className="login-visual">
@@ -55,13 +81,40 @@ export function Login({ onDone }: { onDone: () => void }) {
           <p id="login-language-description">{t("선택한 언어는 이 기기에 저장돼요.")}</p>
         </fieldset>
         <div className="social-stack">
-          <button type="button" className="social google" onClick={onDone}>
-            <span>G</span> {t("Google로 계속하기")}
+          {googleId ? (
+            <GoogleButton clientId={googleId} onCredential={login} />
+          ) : (
+            <>
+              <button
+                type="button"
+                className="social google opacity-60"
+                aria-describedby="google-login-unavailable"
+                disabled
+              >
+                {t("Google로 계속하기")}
+              </button>
+              <p id="google-login-unavailable" className="text-xs text-[var(--text-secondary)]">
+                {t("이 앱의 Google 로그인 설정이 아직 완료되지 않았어요.")}
+              </p>
+            </>
+          )}
+          <button
+            type="button"
+            className="social google"
+            onClick={() => void login()}
+            disabled={busy}
+          >
+            {t("게스트로 시작")}
           </button>
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-          {t("현재는 미리보기로 이동합니다. 계정은 생성되지 않으며 영상도 서버로 전송되지 않아요.")}
+        <p className="mt-3 text-xs text-[var(--text-secondary)]">
+          {t("게스트 계정은 이 탭에서 사용합니다.")}
         </p>
+        {error && (
+          <p className="request-state" role="alert">
+            {t(error)}
+          </p>
+        )}
       </section>
     </main>
   );

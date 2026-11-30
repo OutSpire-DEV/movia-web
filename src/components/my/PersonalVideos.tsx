@@ -9,7 +9,13 @@ import { useLanguage } from "../../i18n/language";
 import type { Submission } from "../../types/api";
 import { RequestState } from "../RequestState";
 
-export function PersonalVideos({ onEdit }: { onEdit: (draft: VideoDraft) => void }) {
+export function PersonalVideos({
+  onEdit,
+  onOpenPost,
+}: {
+  onEdit: (draft: VideoDraft) => void;
+  onOpenPost?: (id: string) => void;
+}) {
   const { t } = useLanguage();
   const drafts = useLocalDrafts();
   const submissions = useSubmissions();
@@ -55,7 +61,11 @@ export function PersonalVideos({ onEdit }: { onEdit: (draft: VideoDraft) => void
             draft={draft}
             cover={images.get(challengeId)}
             playing={playingId === id}
-            onTogglePlay={() => setPlayingId(playingId === id ? null : id)}
+            onTogglePlay={() =>
+              submission && onOpenPost
+                ? onOpenPost(submission.id)
+                : setPlayingId(playingId === id ? null : id)
+            }
             onEdit={onEdit}
           />
         ))}
@@ -98,7 +108,8 @@ function PersonalVideoCard({
   const { locale, t } = useLanguage();
   const title = submission?.title || draft?.title || t("제목 없는 영상");
   const completed = Boolean(submission || draft?.submissionId);
-  const url = useObjectUrl(draft?.outputVideo ?? draft?.video ?? null);
+  const localUrl = useObjectUrl(draft?.outputVideo ?? draft?.video ?? null);
+  const url = submission?.videoUrl ?? localUrl;
   const [failedUrl, setFailedUrl] = useState("");
   const views = submission?.viewCount?.toLocaleString(locale) ?? "—";
   const likes = submission?.likeCount?.toLocaleString(locale) ?? "—";
@@ -158,7 +169,7 @@ function PersonalVideoCard({
           )
         )}
       </div>
-      {completed && !draft && (
+      {completed && !draft && !submission?.videoUrl && (
         <p className="my-video-note">{t("이 기기에 보관된 영상 파일이 없어요.")}</p>
       )}
       {playing && url && <LocalPlayer key={url} url={url} title={title} />}

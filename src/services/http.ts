@@ -6,6 +6,7 @@ export type HttpClientOptions = {
   /** HTTPS URL including /api/v1. No request is sent until a client method is called. */
   baseUrl: string;
   getAccessToken?: () => string | null | undefined;
+  onUnauthorized?: (token: string) => void;
   fetch?: typeof globalThis.fetch;
 };
 type HttpRequest = RequestOptions & {
@@ -37,7 +38,10 @@ export function createHttpClient(options: HttpClientOptions) {
     base = new URL(options.baseUrl, globalThis.location?.href);
     if (
       !options.baseUrl ||
-      base.protocol !== "https:" ||
+      (base.protocol !== "https:" &&
+        !(
+          base.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(base.hostname)
+        )) ||
       base.search ||
       base.hash ||
       base.username ||
@@ -124,6 +128,8 @@ export function createHttpClient(options: HttpClientOptions) {
     }
     if (signal?.aborted) throw aborted();
     if (!response.ok) {
+      if (response.status === 401 && token && currentUrl.origin === base.origin)
+        options.onUnauthorized?.(token);
       const error = object(payload) && object(payload.error) ? payload.error : null;
       throw new ApiError(
         statusCodes[response.status] ?? "NETWORK",

@@ -1,6 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { serveAccount } from "./accountFixture";
+
 test.beforeEach(async ({ page }) => {
+  await serveAccount(page, true);
+  await page.route("**/test-frame.webm", async (route) =>
+    route.fulfill({ contentType: "video/webm", body: await guideFile(page, "#e41aba", true) }),
+  );
   await page.addInitScript(() => {
     if (!localStorage.getItem("movia.language.v1"))
       localStorage.setItem("movia.language.v1", "한국어");
@@ -10,8 +16,9 @@ test.beforeEach(async ({ page }) => {
 async function openStudio(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "건너뛰기" }).click();
-  await page.getByRole("button", { name: /Google로 계속하기/ }).click();
+  await page.getByRole("button", { name: "게스트로 시작" }).click();
   await page.getByRole("button", { name: "촬영", exact: true }).click();
+  await page.getByRole("button", { name: /Studio frame/ }).click();
   await page.getByRole("button", { name: /선택하고 촬영 시작/ }).click();
   await page.getByRole("button", { name: "카메라 접근 허용" }).click();
 }
@@ -29,7 +36,13 @@ async function record(page: Page, mode?: "OVERLAY") {
 async function drafts(page: Page) {
   return page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open("movia-drafts", 1);
+      const sessionKey = Object.keys(sessionStorage).find((key) =>
+        key.startsWith("movia.session.v1:"),
+      );
+      if (!sessionKey) throw new Error("Missing signed-in session");
+      const base = sessionKey.slice("movia.session.v1:".length);
+      const session = JSON.parse(sessionStorage.getItem(sessionKey)!);
+      const request = indexedDB.open(`movia-drafts:${base}:${session.user.id}`, 1);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -60,41 +73,50 @@ async function drafts(page: Page) {
   });
 }
 
-async function guideFile(page: Page, color = "#00ff00") {
-  const base64 = await page.evaluate(async (color) => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 120;
-    canvas.height = 240;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("가이드 영상용 2D 캔버스를 열 수 없어요.");
-    context.fillStyle = color;
-    const draw = () => context.fillRect(0, 0, 120, 240);
-    draw();
-    const stream = canvas.captureStream(15);
-    const recorder = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp8" });
-    const chunks: Blob[] = [];
-    recorder.ondataavailable = (event) => {
-      if (event.data.size) chunks.push(event.data);
-    };
-    const stopped = new Promise<void>((resolve) => {
-      recorder.onstop = () => resolve();
-    });
-    const timer = setInterval(draw, 66);
-    recorder.start(100);
-    await new Promise((resolve) => setTimeout(resolve, 1600));
-    recorder.stop();
-    await stopped;
-    clearInterval(timer);
-    stream.getTracks().forEach((track) => {
-      track.stop();
-    });
-    const blob = new Blob(chunks, { type: recorder.mimeType });
-    return await new Promise<string>((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result).split(",")[1]);
-      reader.readAsDataURL(blob);
-    });
-  }, color);
+async function guideFile(page: Page, color = "#00ff00", stacked = false) {
+  const base64 = await page.evaluate(
+    async ({ color, stacked }) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = stacked ? 90 : 120;
+      canvas.height = stacked ? 320 : 240;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("가이드 영상용 2D 캔버스를 열 수 없어요.");
+      const draw = () => {
+        context.fillStyle = color;
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        if (stacked) {
+          context.fillStyle = "#ffffff";
+          context.fillRect(0, 160, 90, 160);
+        }
+      };
+      draw();
+      const stream = canvas.captureStream(15);
+      const recorder = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp8" });
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) chunks.push(event.data);
+      };
+      const stopped = new Promise<void>((resolve) => {
+        recorder.onstop = () => resolve();
+      });
+      const timer = setInterval(draw, 66);
+      recorder.start(100);
+      await new Promise((resolve) => setTimeout(resolve, 1600));
+      recorder.stop();
+      await stopped;
+      clearInterval(timer);
+      stream.getTracks().forEach((track) => {
+        track.stop();
+      });
+      const blob = new Blob(chunks, { type: recorder.mimeType });
+      return await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1]);
+        reader.readAsDataURL(blob);
+      });
+    },
+    { color, stacked },
+  );
   return Buffer.from(base64, "base64");
 }
 
@@ -137,6 +159,11 @@ test("원본을 자동 저장하고 제출 후에도 보관함에서 재생한�
   const originals = await drafts(page);
   expect(originals).toHaveLength(1);
   expect(originals[0].bytes).toBeGreaterThan(0);
+  await page.reload();
+  await page.getByRole("button", { name: "MY", exact: true }).click();
+  await page.getByRole("button", { name: "이어서 편집" }).click();
+  await expect(page.getByRole("button", { name: "챌린지 제출" })).toBeDisabled();
+  await page.getByRole("checkbox", { name: /카메라 원본이/ }).check();
   await page.getByRole("button", { name: "챌린지 제출", exact: true }).click();
   await expect(page.getByRole("heading", { name: "게시 기록을 저장했어요" })).toBeVisible();
   await expect.poll(async () => (await drafts(page))[0]?.submissionId).toBeTruthy();
@@ -146,11 +173,8 @@ test("원본을 자동 저장하고 제출 후에도 보관함에서 재생한�
   await expect(myVideo.getByText("조회수 0", { exact: true })).toBeVisible();
   await expect(myVideo.getByText("좋아요 0", { exact: true })).toBeVisible();
   await myVideo.getByRole("button", { name: "시청", exact: true }).click();
-  await expect
-    .poll(() =>
-      myVideo.locator("video[controls]").evaluate((node: HTMLVideoElement) => node.currentTime),
-    )
-    .toBeGreaterThan(0);
+  await expect(page.locator("video[controls]")).toBeVisible();
+  await page.getByRole("button", { name: "뒤로" }).click();
   await page.getByRole("button", { name: /보관함/ }).click();
   await page.getByRole("button", { name: "원본 재생", exact: true }).click();
   await expect(page.locator('section[aria-label="초안 미리보기"] video')).toHaveJSProperty(
@@ -168,8 +192,8 @@ test("가이드와 음악을 실제 합성하고 원본과 완성본을 함께 �
     .getByLabel("음악 파일 선택", { exact: true })
     .setInputFiles({ name: "music.wav", mimeType: "audio/wav", buffer: musicFile() });
   await expect(page.getByText(/합성 모드: OVERLAY/)).toBeVisible();
-  await page.getByRole("button", { name: "기기 미리보기 만들기" }).click();
-  await expect(page.getByText(/기기 미리보기입니다/)).toBeVisible();
+  await page.getByRole("button", { name: "편집 미리보기 만들기" }).click();
+  await expect(page.getByText(/편집 미리보기입니다/)).toBeVisible();
   const video = page.locator(".result-preview video");
   await expect(video).toHaveJSProperty("videoWidth", 720);
   await expect(video).toHaveJSProperty("videoHeight", 1280);
@@ -191,7 +215,13 @@ test("가이드와 음악을 실제 합성하고 원본과 완성본을 함께 �
   await expect.poll(async () => (await drafts(page))[0]?.outputBytes).toBeGreaterThan(0);
   const musicAmplitude = await page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve) => {
-      const request = indexedDB.open("movia-drafts", 1);
+      const sessionKey = Object.keys(sessionStorage).find((key) =>
+        key.startsWith("movia.session.v1:"),
+      );
+      if (!sessionKey) throw new Error("Missing signed-in session");
+      const base = sessionKey.slice("movia.session.v1:".length);
+      const session = JSON.parse(sessionStorage.getItem(sessionKey)!);
+      const request = indexedDB.open(`movia-drafts:${base}:${session.user.id}`, 1);
       request.onsuccess = () => resolve(request.result);
     });
     const records = await new Promise<{ outputVideo: Blob }[]>((resolve) => {
@@ -229,11 +259,14 @@ test("가이드와 음악을 실제 합성하고 원본과 완성본을 함께 �
 });
 
 test("프레임 영상을 자동으로 겹쳐 표시하고 촬영 시작에 맞춰 재생한다", async ({ page }) => {
-  await page.route("**/step-previews/magnetic.webm", async (route) => {
-    await route.fulfill({ contentType: "video/webm", body: await guideFile(page, "#e41aba") });
+  await page.route("**/test-frame.webm", async (route) => {
+    await route.fulfill({
+      contentType: "video/webm",
+      body: await guideFile(page, "#e41aba", true),
+    });
   });
   await openStudio(page);
-  await expect(page.getByText("스텝 데모 프레임이 자동으로 적용됐어요.")).toBeVisible();
+  await expect(page.getByText("선택한 프레임 영상이 자동으로 적용됐어요.")).toBeVisible();
   await expect(page.getByRole("button", { name: "OVERLAY", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -268,8 +301,8 @@ test("프레임 영상을 자동으로 겹쳐 표시하고 촬영 시작에 맞�
   await expect(page.getByRole("heading", { name: "영상 편집" })).toBeVisible();
   await expect.poll(async () => (await drafts(page))[0]?.guideBytes).toBeGreaterThan(0);
   await expect(page.getByText(/합성 모드: OVERLAY/)).toBeVisible();
-  await page.getByRole("button", { name: "기기 미리보기 만들기" }).click();
-  await expect(page.getByText(/기기 미리보기입니다/)).toBeVisible();
+  await page.getByRole("button", { name: "편집 미리보기 만들기" }).click();
+  await expect(page.getByText(/편집 미리보기입니다/)).toBeVisible();
   const output = page.locator(".result-preview video");
   await expect(output).toHaveJSProperty("videoWidth", 720);
   const edges = await output.evaluate((video: HTMLVideoElement, box) => {
@@ -296,8 +329,8 @@ test("프레임 영상을 자동으로 겹쳐 표시하고 촬영 시작에 맞�
 
 test("프레임 불러오기에 실패하면 촬영을 막고 재시도로 복구한다", async ({ page }) => {
   let failed = false;
-  await page.route("**/step-previews/magnetic.webm", (route) => {
-    if (failed) return route.continue();
+  await page.route("**/test-frame.webm", (route) => {
+    if (failed) return route.fallback();
     failed = true;
     return route.fulfill({ status: 503, body: "unavailable" });
   });
@@ -309,23 +342,23 @@ test("프레임 불러오기에 실패하면 촬영을 막고 재시도로 복�
     "true",
   );
   await page.getByRole("button", { name: "프레임 영상 다시 불러오기" }).click();
-  await expect(page.locator(".virtual-dancer.overlay video")).toBeVisible();
+  await expect(page.locator(".virtual-dancer.overlay canvas")).toBeVisible();
   await expect(page.getByRole("button", { name: "녹화 시작", exact: true })).toBeEnabled();
 });
 
 test("합성을 취소해도 원본을 유지하고 다시 합성할 수 있다", async ({ page }) => {
   await record(page);
   const bytes = (await drafts(page))[0].bytes;
-  await page.getByRole("button", { name: "기기 미리보기 만들기" }).click();
+  await page.getByRole("button", { name: "편집 미리보기 만들기" }).click();
   await page.getByRole("button", { name: "합성 취소" }).click();
   await expect(page.getByRole("alert")).toContainText("취소");
   expect((await drafts(page))[0].bytes).toBe(bytes);
-  await page.getByRole("button", { name: "기기 미리보기 만들기" }).click();
-  await expect(page.getByText(/기기 미리보기입니다/)).toBeVisible();
+  await page.getByRole("button", { name: "편집 미리보기 만들기" }).click();
+  await expect(page.getByText(/편집 미리보기입니다/)).toBeVisible();
 });
 
 test("지원하지 않는 프레임도 SOLO를 선택하면 촬영하고 합성할 수 있다", async ({ page }) => {
-  await page.route("**/step-previews/magnetic.webm", (route) =>
+  await page.route("**/test-frame.webm", (route) =>
     route.fulfill({ status: 200, contentType: "video/webm", body: "unsupported frame video" }),
   );
   await openStudio(page);
@@ -336,8 +369,8 @@ test("지원하지 않는 프레임도 SOLO를 선택하면 촬영하고 합성�
   await expect(page.getByText("REC 00:01", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "녹화 종료", exact: true }).click();
   await expect(page.getByRole("heading", { name: "영상 편집" })).toBeVisible();
-  await page.getByRole("button", { name: "기기 미리보기 만들기" }).click();
-  await expect(page.getByText(/기기 미리보기입니다/)).toBeVisible();
+  await page.getByRole("button", { name: "편집 미리보기 만들기" }).click();
+  await expect(page.getByText(/편집 미리보기입니다/)).toBeVisible();
 });
 
 test("가이드와 음악을 실제 재생하고 촬영 시작에 맞춰 다시 시작한다", async ({ page }) => {

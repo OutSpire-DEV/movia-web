@@ -1,33 +1,36 @@
-import { Crown, Heart, Play } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { Header } from "../components/Header";
 import { RequestState } from "../components/RequestState";
 import type { VideoDraft } from "../features/capture";
 import { formatTime } from "../features/capture/media/formatTime";
 import { downloadVideo } from "../features/capture/media/videoFiles";
-import { useChallengesByIds, useFrames, useSubmissions } from "../hooks/useCatalogQueries";
+import { useChallengesByIds, useSubmissions } from "../hooks/useCatalogQueries";
 import { useLocalDrafts } from "../hooks/useLocalDrafts";
 import { useObjectUrl } from "../hooks/useObjectUrl";
 import { useLanguage } from "../i18n/language";
-import { useViewer } from "../state/ViewerProvider";
+import { useCatalogContext } from "../state/CatalogProvider";
 import { deleteDraft } from "../storage/drafts";
 import type { Challenge } from "../types";
 
 type LibraryPageProps = {
   onBack: () => void;
+  onEdits?: () => void;
+  savedFrames: ReactNode;
+  favorites: ReactNode;
   onResumeDraft?: (draft: VideoDraft) => void;
   onOpenDetail?: (challenge: Challenge) => void;
-  framesAvailable: boolean;
 };
 
 type DraftPreview = Pick<VideoDraft, "id" | "title" | "challengeId" | "video">;
 
 export function LibraryPage({
   onBack,
+  onEdits,
+  savedFrames,
+  favorites,
   onResumeDraft,
   onOpenDetail,
-  framesAvailable,
 }: LibraryPageProps) {
   const { t } = useLanguage();
   const [tab, setTab] = useState<"영상" | "프레임" | "즐겨찾기">("영상");
@@ -47,19 +50,21 @@ export function LibraryPage({
           </button>
         ))}
       </div>
+      {onEdits && (
+        <button type="button" className="my-video-action mx-5" onClick={onEdits}>
+          {t("편집 프로젝트")}
+        </button>
+      )}
       {tab === "영상" && (
         <LibraryVideos
           onOpenDetail={onOpenDetail}
           onResumeDraft={onResumeDraft}
-          framesAvailable={framesAvailable}
           preview={preview}
           setPreview={setPreview}
         />
       )}
-      {tab === "프레임" && <LibraryFrames />}
-      {tab === "즐겨찾기" && (
-        <LibraryFavorites onOpenDetail={onOpenDetail} onShowVideos={() => setTab("영상")} />
-      )}
+      {tab === "프레임" && savedFrames}
+      {tab === "즐겨찾기" && favorites}
     </main>
   );
 }
@@ -67,16 +72,16 @@ export function LibraryPage({
 function LibraryVideos({
   onResumeDraft,
   onOpenDetail,
-  framesAvailable,
   preview,
   setPreview,
-}: Omit<LibraryPageProps, "onBack"> & {
+}: Pick<LibraryPageProps, "onResumeDraft" | "onOpenDetail"> & {
   preview: DraftPreview | null;
   setPreview: (preview: DraftPreview | null) => void;
 }) {
   const { t } = useLanguage();
   const [deleteError, setDeleteError] = useState("");
   const drafts = useLocalDrafts();
+  const scope = useCatalogContext().client.draftScope;
   const previewUrl = useObjectUrl(preview?.video ?? null);
   const submissions = useSubmissions();
   const challengeResource = useChallengesByIds(
@@ -91,7 +96,7 @@ function LibraryVideos({
       return;
     setDeleteError("");
     try {
-      await deleteDraft(draft.id);
+      await deleteDraft(draft.id, scope);
       if (preview?.id === draft.id) setPreview(null);
     } catch (error) {
       setDeleteError(error instanceof Error ? error.message : "초안을 삭제하지 못했어요.");
@@ -161,7 +166,6 @@ function LibraryVideos({
               <button
                 type="button"
                 className="rounded-lg border border-[var(--line-strong)] px-3 py-2"
-                disabled={!framesAvailable}
                 onClick={() => onResumeDraft(draft)}
               >
                 {draft.submissionId ? t("새 제출로 편집") : t("이어서 편집")}
@@ -220,116 +224,5 @@ function LibraryVideos({
         );
       })}
     </section>
-  );
-}
-
-function LibraryFrames() {
-  const { frames, loading, error, reload } = useFrames();
-  return (
-    <>
-      <RequestState loading={loading} error={error} onRetry={reload} />
-      <div className="saved-frames">
-        {frames.map((frame) => (
-          <article
-            key={frame.id}
-            className="flex items-center gap-3 rounded-xl border border-[var(--line)] p-3"
-          >
-            <img src={frame.image} alt="" className="h-20 w-14 rounded-xl object-cover" />
-            <span>
-              <b>{frame.name}</b>
-              <small className="mt-1 block text-xs text-[var(--text-secondary)]">
-                {frame.creator} · {frame.mode}
-              </small>
-            </span>
-            {frame.premium && <Crown size={16} className="ml-auto text-yellow-300" />}
-          </article>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function LibraryFavorites({
-  onOpenDetail,
-  onShowVideos,
-}: Pick<LibraryPageProps, "onOpenDetail"> & { onShowVideos: () => void }) {
-  const { t } = useLanguage();
-  const { likedChallengeIds, savedChallengeIds } = useViewer();
-  const favoriteResource = useChallengesByIds([...likedChallengeIds, ...savedChallengeIds]);
-  const favorites = favoriteResource.data ?? [];
-  return (
-    <>
-      <RequestState
-        loading={favoriteResource.loading}
-        error={favoriteResource.error}
-        onRetry={favoriteResource.reload}
-      />
-      {favorites.length ? (
-        <div className="explore-grid">
-          {favorites.map((challenge) => (
-            <VideoCard
-              key={challenge.id}
-              item={challenge}
-              onClick={() => onOpenDetail?.(challenge)}
-            />
-          ))}
-        </div>
-      ) : !favoriteResource.loading && !favoriteResource.error ? (
-        <div className="library-empty">
-          <div>
-            <Heart size={28} />
-          </div>
-          <h2>{t("아직 즐겨찾기가 없어요")}</h2>
-          <p>
-            {t("마음에 드는 챌린지를 좋아요하거나 저장하면")}
-            <br />
-            {t("여기에서 빠르게 찾아볼 수 있어요.")}
-          </p>
-          <button type="button" onClick={onShowVideos}>
-            {t("내 영상 둘러보기")}
-          </button>
-        </div>
-      ) : null}
-    </>
-  );
-}
-
-function VideoCard({ item, onClick }: { item: Challenge; onClick: () => void }) {
-  const { t } = useLanguage();
-  const { likedChallengeIds, toggleLike } = useViewer();
-  const liked = likedChallengeIds.includes(item.id);
-  return (
-    <article className="video-card">
-      <button
-        type="button"
-        className="video-card-open"
-        aria-label={t("{0} 챌린지 보기", item.title)}
-        onClick={onClick}
-      >
-        <span className="video-play">
-          <Play size={20} fill="white" aria-hidden="true" />
-        </span>
-      </button>
-      <img src={item.image} alt={t("{0} 댄스 챌린지", item.title)} />
-      <div className="video-shade" />
-      <div className="video-top">
-        <button
-          type="button"
-          aria-label={t("좋아요")}
-          aria-pressed={liked}
-          className={liked ? "liked" : ""}
-          onClick={() => void toggleLike(item.id)}
-        >
-          <Heart size={18} fill={liked ? "currentColor" : "none"} />
-        </button>
-      </div>
-      <div className="video-meta">
-        <span>{item.tag}</span>
-        <h3>{item.title}</h3>
-        <p>
-          {item.artist} · {item.views} {t("plays")}
-        </p>
-      </div>
-    </article>
   );
 }

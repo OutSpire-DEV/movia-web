@@ -7,6 +7,7 @@ import {
 import { ApiError } from "../error";
 import { createHttpClient, type HttpClientOptions } from "../http";
 import { createCameraSubmissionApi } from "./cameraSubmission";
+import { createCommunityApi } from "./community";
 import { createEndpointsApi } from "./endpoints";
 import { createUploadsApi } from "./uploads";
 
@@ -15,6 +16,7 @@ export function createApiClient(options: HttpClientOptions) {
   const http = createHttpClient(options);
   const client = {
     ...createEndpointsApi(http),
+    ...createCommunityApi(http),
     ...createUploadsApi(http, options.fetch ?? globalThis.fetch),
   };
   return {
@@ -45,3 +47,5 @@ export function createApiClient(options: HttpClientOptions) {
     },
   };
 }
+
+export type BackendClient = ReturnType<typeof createApiClient>;

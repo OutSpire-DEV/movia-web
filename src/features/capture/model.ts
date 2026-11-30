@@ -2,6 +2,7 @@ import type { RefCallback, RefObject } from "react";
 
 import type { Challenge, StudioFrame, StudioMode } from "../../types";
 import type { Submission } from "../../types/api";
+import type { FrameLayout } from "../../types/catalog";
 
 export type VideoPrivacy = "public" | "followers" | "private";
 export type RecordedVideo = { video: Blob; duration: number };
@@ -18,7 +19,6 @@ export type VideoDraft = RecordedVideo & {
   submissionId?: string;
   referenceVideo?: Blob;
   referenceSource?: "frame" | "local";
-  referenceIsDemo?: boolean;
   referenceAudio?: Blob;
   referenceMuted?: boolean;
   referenceVolume?: number;
@@ -37,22 +37,6 @@ export const frameMode = (frame: StudioFrame): StudioMode => modes[frame.mode];
 // Older IndexedDB drafts may still contain the removed DUO layout.
 export const normalizeStudioMode = (mode: unknown): StudioMode =>
   mode === "solo" ? "solo" : "overlay";
-
-export function framesForChallenge(
-  challenge: Challenge,
-  frames: readonly StudioFrame[],
-): StudioFrame[] {
-  return frames.map((frame) =>
-    challenge.artist === "MISO"
-      ? frame
-      : {
-          ...frame,
-          creator: frame.creator === "MOVIA" ? "MOVIA" : challenge.artist,
-          image: challenge.image,
-          name: `${challenge.title} ${frame.name}`,
-        },
-  );
-}
 
 export type CaptureState =
   | { step: "frames" | "permission" | "studio" }
@@ -149,12 +133,14 @@ export type PermissionStepProps = {
 };
 
 export type ReferenceControls = {
+  overlayAvailable?: boolean;
+  stackedAlpha?: boolean;
+  layout?: FrameLayout | null;
   videoUrl: string;
   audioUrl: string;
   videoLoading: boolean;
   videoError: string;
   videoSource: "frame" | "local" | null;
-  videoIsDemo: boolean;
   priming: boolean;
   reportVideoError: () => void;
   retryVideo: () => void;
@@ -190,7 +176,6 @@ export type StudioStepProps = {
 };
 
 export type EditStepProps = {
-  submissionTarget: "device" | "server";
   uploadConsent: boolean;
   onUploadConsentChange: (checked: boolean) => void;
   challenge: Challenge;
@@ -232,7 +217,6 @@ export type EditStepProps = {
 };
 
 export type CompleteStepProps = Pick<CaptureFlowProps, "onClose" | "onCompleteAction"> & {
-  challenge: Challenge;
   selectedFrame: StudioFrame;
   recordedUrl: string;
   submission: Submission;

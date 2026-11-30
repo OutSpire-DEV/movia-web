@@ -1,9 +1,13 @@
 import type { StudioMode } from "../../../types";
+import type { FrameLayout } from "../../../types/catalog";
 import { compositionLayout, compositionSize, videoFit } from "./compositionLayout";
 import { createRecorder, MAX_RECORDING_BYTES, MAX_RECORDING_SECONDS } from "./recording";
+import { alphaRegion, createAlphaDecoder } from "./stackedAlpha";
 
 export type VideoExportInput = {
   video: Blob;
+  stackedAlpha?: boolean;
+  layout?: FrameLayout | null;
   duration: number;
   referenceVideo?: Blob | null;
   referenceAudio?: Blob | null;
@@ -102,6 +106,10 @@ export async function exportVideo(
             : input.referenceVolume;
       source.connect(gain).connect(destination);
     }
+    const alpha =
+      input.stackedAlpha && reference && layout.dancer ? document.createElement("canvas") : null;
+    const decode = alpha ? createAlphaDecoder(alpha) : null;
+    const region = alphaRegion(input.layout);
     let lastFrame = -Infinity;
     let lastProgress = -Infinity;
     const draw = (now = performance.now()) => {
@@ -111,7 +119,14 @@ export async function exportVideo(
       context.fillStyle = "#0b0b12";
       context.fillRect(0, 0, canvas.width, canvas.height);
       videoFit.draw(context, original, layout.camera);
-      if (reference && layout.dancer) videoFit.draw(context, reference, layout.dancer);
+      if (reference && alpha && decode) {
+        decode(reference);
+        context.save();
+        context.translate(region.x + (input.layout?.mirror ? region.width : 0), region.y);
+        if (input.layout?.mirror) context.scale(-1, 1);
+        context.drawImage(alpha, 0, 0, region.width, region.height);
+        context.restore();
+      } else if (reference && layout.dancer) videoFit.draw(context, reference, layout.dancer);
       const gradient = context.createLinearGradient(0, 1080, 0, 1280);
       gradient.addColorStop(0, "transparent");
       gradient.addColorStop(1, "rgba(11,11,18,0.85)");

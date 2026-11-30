@@ -2,9 +2,9 @@
 
 `movia-server`의 `784fe52` 리비전(2026.11.28 확인)의 컨트롤러·서비스·응답 변환 코드를 기준으로
 HTTP 클라이언트를 갱신했습니다. OpenAPI에 응답 스키마나 DTO 속성이 생략된 부분은 서버 소스로 확인했습니다.
-`src/services/api.ts`의 `backendApi`는 `https://movia-api-90jb.onrender.com/api/v1`을 기본 주소로
-사용합니다. 실행 중인 화면의 `api`는 기존 로컬 목업을 사용합니다. 인증 정책과 미디어 연결을
-확정하고 화면을 전환하기 전에는 목업 ID와 서버 ID를 섞지 않습니다.
+로그인 화면의 **게스트로 시작**은 서버 계정을 생성하고 홈으로 이동합니다. Google 웹 클라이언트 ID를 구성하면 Google 로그인과 MY 설정의 게스트 계정 연결도 사용할 수 있습니다.
+
+서버 화면은 `src/pages/server/`에 있습니다. 피드·댓글·좋아요·저장·신고·알림은 실제 Post 및 사용자 ID를 사용합니다. 탐색과 촬영은 Frame ID를 전달합니다. 크리에이터 스튜디오는 신청 상태, 원본 업로드, 배경 제거 진행률, READY 프레임 공개와 음원 등록을 연결합니다. MY 보관함의 편집 프로젝트에서는 편집 원본 업로드, 단일 클립의 시작·종료 구간 변경, 버전 기반 저장, 렌더 진행률 조회와 완성본 비공개 게시를 지원합니다.
 
 - `src/services/apiClient/index.ts`: `createApiClient()`에서 HTTP 클라이언트와 요청·업로드·촬영 제출 함수 조립
 - `src/services/apiClient/endpoints.ts`: auth·frames·posts·creators·feeds·users·search·notifications·edits·composites JSON 요청
@@ -15,11 +15,10 @@ HTTP 클라이언트를 갱신했습니다. OpenAPI에 응답 스키마나 DTO �
 - `src/types/user.ts`: 계정·인증·알림 계약
 - `src/types/media.ts`: 업로드·편집·합성·렌더·촬영 제출 계약
 - `src/types/http.ts`: `CursorQuery`, `CursorPage`, `ResponseEnvelope` 공통 통신 타입
-- `src/types/api.ts`: 기존 화면이 사용하는 목업 계약. 서버 계약과 구분합니다.
+- `src/types/api.ts`: 촬영·보관함·프로필 화면이 사용하는 모델.
 
 도메인 타입은 `Frame`, `Post`, `Creator`, `MyProfile`, `AuthSession`처럼 역할을 나타내는 이름을
-사용합니다. 기존 화면용 `src/types/index.ts`의 `Creator`와는 import 경로로 구분하며 같은 타입으로
-취급하지 않습니다. 팩토리는 공통 HTTP 클라이언트를 한 번 만들고 JSON 요청과 업로드에 전달합니다.
+사용합니다. 팩토리는 공통 HTTP 클라이언트를 한 번 만들고 JSON 요청과 업로드에 전달합니다.
 
 ## 프로필과 언어 설정
 
@@ -28,7 +27,7 @@ HTTP 클라이언트를 갱신했습니다. OpenAPI에 응답 스키마나 DTO �
 JPEG·PNG·WebP, 최대 5MiB만 허용하며 업로드가 실패하면 PATCH하지 않습니다.
 `updateMe`는 nickname·bio·country·avatarKey 네 필드만 직렬화하며 언어 등 다른 속성은 전송하지 않습니다.
 언어는 `movia.language.v1`에만 저장합니다. 화면용 `ViewerData` 역시 언어가 없는 계약이며,
-이전 활동 캐시의 언어는 전용 로컬 키로 이관합니다. 실제 프로필 서버 연결은 인증을 준비한 뒤 수행합니다.
+이전 활동 캐시의 언어는 전용 로컬 키로 이관합니다. 로그인한 사용자의 변경은 서버 프로필에 반영합니다.
 
 ## 서버 주소 설정
 
@@ -36,10 +35,9 @@ JPEG·PNG·WebP, 최대 5MiB만 허용하며 업로드가 실패하면 PATCH하�
 `.env.local`로 복사한 뒤 수정하며, 개발 서버를 다시 시작해야 반영됩니다. 배포 환경에서는 빌드 전에
 같은 변수를 설정합니다. 변수가 없거나 비어 있으면 위 Render 주소를 사용합니다.
 
-`VITE_` 변수는 브라우저에 공개되므로 API 주소만 넣습니다. 이 URL은 인증 키가 아니며 별도 API 키는
-설정하지 않았습니다. 인증에는 로그인 응답의 Bearer 토큰을 사용하는 기존 계약을 유지합니다.
-`backendApi`는 생성 시 요청·게스트 로그인을 하지 않으며, 인증 흐름을 연결할 때는 `createApiClient()`에
-`getAccessToken`을 전달해 별도 클라이언트를 구성합니다.
+`VITE_API_BASE_URL`의 기본값은 `https://movia-api-90jb.onrender.com/api/v1`입니다. 로컬 API에는 `http://localhost:3000/api/v1`을 사용합니다.
+`VITE_GOOGLE_CLIENT_ID`에는 API의 `GOOGLE_CLIENT_ID`와 같은 공개 웹 클라이언트 ID를 지정하고 Google 설정에 프런트 origin을 등록합니다.
+로그인 응답과 Bearer 토큰은 탭의 `sessionStorage`에 보관합니다. API 주소별로 세션을 구분하고 401 또는 로그아웃 시 로그인 화면으로 돌아갑니다. 기기 초안은 백엔드 주소·사용자 ID별 IndexedDB에 저장합니다.
 
 서버의 Render 배포 설정은 `https://movia-web.onrender.com`과 `http://localhost:5173`을 CORS에 허용합니다.
 다른 프런트 주소를 사용하면 서버의 `CORS_ORIGINS`에도 등록해야 합니다. 스토리지 PUT은 별도의 버킷 CORS가 필요합니다.
@@ -47,12 +45,12 @@ JPEG·PNG·WebP, 최대 5MiB만 허용하며 업로드가 실패하면 PATCH하�
 ## HTTP 규약
 
 클라이언트를 만들 때 `/api/v1`을 포함한 `baseUrl`과 선택적으로 `getAccessToken`을 전달합니다.
-`baseUrl`은 HTTPS만 허용하며 HTTP 주소는 클라이언트 생성 시 거절합니다. 개발용 HTTP 예외는 현재 제공하지 않습니다.
+원격 API에는 HTTPS를 사용하고 개발용 루프백 주소에는 HTTP도 허용합니다.
 리디렉션은 자동 추적하지 않고 각 `Location`을 확인한 뒤 HTTPS인 경우에만 최대 20번 이어갑니다.
 다른 origin으로 이동하면 Authorization 헤더를 제거하며, 301·302의 POST와 303은 GET으로 바꿔 본문을 제거합니다.
 브라우저의 `opaqueredirect` 등 목적지를 확인할 수 없는 응답은 `NETWORK` 오류로 중단합니다.
 브라우저 연동 시에는 리디렉션 없는 최종 API 주소를 사용해야 합니다.
-토큰은 매 요청마다 읽으며, 로그인 응답의 저장·자동 게스트 로그인·토큰 갱신·자동 재시도는 수행하지 않습니다.
+세션 클라이언트는 매 요청마다 현재 토큰을 확인합니다. 게스트 계정은 로그인 버튼을 눌렀을 때 생성합니다.
 서버의 기본 토큰 유효 기간은 7일이며 갱신 API가 없으므로 401 응답 뒤에는 다시 로그인해야 합니다.
 인증 필수 함수는 토큰이 없으면 요청 전에
 `UNAUTHORIZED` 오류를 반환합니다.
@@ -80,7 +78,7 @@ HTTP 오류에는 `ApiError.details`에 원래 상태, 서버 오류 코드와 `
 
 ## 준비된 함수
 
-아래 경로는 `baseUrl` 뒤에 붙습니다. 이 함수들의 추가가 화면의 실서버 전환을 의미하지는 않습니다.
+아래 경로는 `baseUrl` 뒤에 붙습니다. 게시물 반응·댓글·신고·팔로우 목록·크리에이터 신청·음원 API는 `apiClient/community.ts`에 있습니다.
 
 | 경로                         | 함수                 | 비고                                                                   |
 | ---------------------------- | -------------------- | ---------------------------------------------------------------------- |
@@ -88,7 +86,7 @@ HTTP 오류에는 `ApiError.details`에 원래 상태, 서버 오류 코드와 `
 | `POST /auth/guest`           | `loginGuest`         | 명시적으로 호출할 때만 계정 생성                                       |
 | `GET /me`                    | `getMe`              | 인증 필수                                                              |
 | `PATCH /me`                  | `updateMe`           | nickname·bio·country(ISO 두 글자, 예: IN)·avatarKey, 인증 필수         |
-| `DELETE /me`                 | `deleteMe`           | `{deleted: true}`, 인증 필수; 현재 화면의 계정 탈퇴와는 미연결         |
+| `DELETE /me`                 | `deleteMe`           | `{deleted: true}`, MY 설정에서 확인 후 실행                            |
 | `GET /frames`                | `listFrames`         | cursor·limit·creator(handle)·tag·maxDifficulty·maxDurationMs           |
 | `GET /frames/:id`            | `getFrame`           | Frame ID                                                               |
 | `GET /creators`              | `listCreators`       | 커서 목록                                                              |
@@ -136,13 +134,12 @@ HTTP 오류에는 `ApiError.details`에 원래 상태, 서버 오류 코드와 `
 | `GET /renders/:id`                      | `getRender`                   | 진행률, DONE이면 videoKey·url                             |
 
 `maxDifficulty`(1~3)와 `maxDurationMs`(1,000 이상 정수)는 백엔드 API의 선택 조건입니다.
-기존 화면의 국가·난이도·장르 필터는 추가하지 않았으며, 목업 조회 계약도 유지합니다.
+국가·난이도·장르 필터는 제공하지 않습니다.
 
 ## Frame·Post·사용자 구분
 
 - **Frame**은 크리에이터가 제공하는 촬영 소재입니다. `alphaVideoUrl`, `thumbnailUrl`, `layout`,
   `durationMs`, `tags`, `song`, nullable `difficulty`·`bpm`을 사용합니다. 상세는 로그인 시 `savedByMe`를 포함합니다.
-  기존 목업의 `Challenge`와 같은 계약이 아닙니다.
 - **Post**는 Frame으로 만든 사용자 게시물입니다. `videoUrl`, `visibility`, 집계와 내 좋아요·저장 상태를
   가집니다. 게시물 승인 심사·보상 필드는 없습니다.
 - **Creator ID**와 **User ID**는 구분합니다. 팔로우에는 User ID가 필요하며, 크리에이터 목록·상세의
@@ -154,9 +151,7 @@ HTTP 오류에는 `ApiError.details`에 원래 상태, 서버 오류 코드와 `
 ## 영상과 게시 요청
 
 백엔드의 `alphaVideoUrl`은 **위쪽 RGB·아래쪽 알파 마스크를 한 MP4에 담은 stacked-alpha 형식**입니다.
-현재 촬영기는 일반 영상 또는 네이티브 알파 영상을 그리므로 이 URL을 기존 `StudioFrame.videoUrl`에
-직접 대입하지 않습니다. 마스크 합성·layout 반영은 후속 작업이며, 댄서 전체에 추가 반투명을 적용하지 않습니다.
-현재 목업의 자동 프레임 영상·스텝 데모와 로컬 합성은 계속 사용할 수 있습니다.
+서버 프레임을 불러오면 위쪽 RGB 픽셀에 아래쪽 마스크의 밝기를 알파 값으로 적용합니다. 촬영 화면과 기기 내보내기에 프레임의 위치·크기·반전을 적용합니다. 게시용 OVERLAY는 서버 워커가 카메라 원본을 합성합니다.
 
 서버 게시 요청은 `{frameId, title, videoKey, caption?, thumbnailKey?, durationMs?, visibility?}`입니다.
 `createPost`에는 8~128자의 영문·숫자·`_`·`-`·`:`·`.`로 구성한 멱등 키를 별도로 전달합니다.
@@ -187,13 +182,10 @@ EDL 편집은 `createEdit` / `updateEdit`로 저장합니다. EDL은 서버 JSON
 렌더 결과는 `post-video/{userId}/render-{id}.mp4`로 저장되고 서버가 업로드 완료 상태를 기록합니다.
 진행 중인 렌더도 한 사용자당 2개이며 초과 시 `RENDER_BUSY`를 반환합니다.
 
-위 기능은 HTTP 클라이언트와 계약 테스트에 반영했습니다. 현재 화면의 카메라·합성·제출·로그인은
-기존 목업·IndexedDB 흐름을 사용하며, 서버 작업 상태를 보여 주는 UI와 실제 인증 세션 연결은 아직 없습니다.
-
 ## 카메라 원본 제출 규칙
 
 촬영 모드는 OVERLAY와 SOLO입니다. 현재 화면의 제출 입력에도 원본 Blob·frameId·mode·durationMs를
-전달하며, `outputVideo`에 있는 기기 미리보기를 업로드 파일로 사용하지 않습니다.
+전달하며, `outputVideo`에 있는 편집 미리보기를 업로드 파일로 사용하지 않습니다.
 
 `backendApi.submitCameraVideo(input, options)`는 다음 흐름을 묶습니다.
 
@@ -203,8 +195,7 @@ EDL 편집은 `createEdit` / `updateEdit`로 저장합니다. EDL은 서버 JSON
 촬영 제출의 공개 범위는 생략하면 `PRIVATE`이며 명시적으로 선택한 범위만 반영합니다.
 
 브라우저 MediaRecorder의 MIME에 붙는 codecs 매개변수는 presign의 Content-Type에서 제거하며 원본 Blob 바이트는 바꾸지 않습니다.
-녹화는 95MiB로 제한되어 기본 서버 단일 PUT 한도(100MiB) 안에 들어갑니다. 서버 한도를 더 낮추면
-이 전송 함수의 단일 PUT 흐름 대신 별도 멀티파트 전송 연결이 필요합니다.
+녹화는 95MiB로 제한합니다. `uploadFile`은 단일 PUT 실패 또는 `USE_MULTIPART` 응답 때 멀티파트로 전환하고 조각별 ETag로 완료합니다.
 
 options의 checkpoint는 같은 촬영·같은 게시 요청에서 재사용하고 필요하면 onCheckpoint로 저장합니다.
 완료된 업로드·합성 키와 게시 멱등 키를 재사용하므로 게시 단계 재시도 때 원본과 합성을 다시 만들지 않습니다.
@@ -212,44 +203,14 @@ options의 checkpoint는 같은 촬영·같은 게시 요청에서 재사용하�
 합성 FAILED 뒤 명시적으로 다시 제출하면 업로드 원본은 재사용하고 새 합성 작업을 요청합니다.
 기존 요청의 성공 응답을 받기 전에 연결이 끊긴 경우의 합성 중복 방지는 서버 멱등성·작업 목록 계약에 추가 합의가 필요합니다.
 
-화면이 사용하는 `api`는 여전히 목업입니다. 인증을 보류한 현재 상태에서 실서버 전송을 활성화하려면
-getAccessToken으로 발급된 토큰을 주입하고 목업 프레임 ID를 실제 서버 Frame ID로 전환해야 합니다.
-실행 화면용 클라이언트는 `submissionTarget`을 필수로 선언합니다. 서버 대상은 원본별 전송 동의가
-있어야 제출하며 기기 대상은 서버로 전송하지 않는다는 안내를 표시합니다. 이 구분은 어댑터 전환을 대신하지 않습니다.
+로그인한 촬영 화면은 서버 Frame ID와 원본 전송 동의를 사용합니다. 진행 중에는 합성 진행률을, 완료 후에는 게시된 영상을 표시합니다.
 MY의 국가 이름(예: 인도)과 서버 국가 코드(`IN`)는 별도 계약이며 `updateMe`에 이름을 그대로 보내지 않습니다.
 
-## 현재 목업과 데이터 보존
-
-목업은 Blob의 크기·MIME을 확인하고 메타데이터를 이 브라우저에 보관합니다. 서버에는 전송하지 않습니다.
-완료 기록은 `published`로 보관하고, 심사·반려·승인 보상 지급은 수행하지 않습니다. 이전 저장 데이터의
-`pending_review`·`approved`·`rejected` 기록도 목록에서 유지하되 현재의 게시 완료 표시로 읽습니다.
-기존 영상·초안·멱등 키는 유지하고, 옛 보상·반려 사유는 현재 기록에 노출하지 않습니다.
-마일리지는 미지원이며 기존 데모 잔액을 표시하거나 지급하지 않습니다.
+## 촬영 파일 보관
 
 로컬 원본·프레임 영상·합성본은 IndexedDB에서 유지합니다. 이미 제출한 원본을 다시 편집하면
 새 초안 ID와 멱등 키로 시작합니다. 로컬 합성·복원·저장 규칙은 [서비스 규칙](service-rules.md)을 참고하세요.
 
-## 후속 확인 사항
+## 운영 환경에서 확인할 항목
 
-1. CDN 주소, 브라우저 CORS, 테스트 계정과 실제 프레임 샘플
-2. Google Client ID, 게스트 허용 범위, 토큰 저장·만료·재로그인 정책
-3. stacked-alpha 합성 및 프레임 layout, iTunes 음원 사용·재생·영상 포함 정책
-4. 업로드 제한·코덱·인코딩, EDL 렌더 입출력 키와 Post 생성 연결
-5. Post 저장과 Frame 북마크를 구분한 실제 화면 데이터·인증 연결
-
-업로드 키·EDL 자산 경로·렌더 결과 게시 사이의 기존 서버 불일치는 해결되었습니다.
-실제 화면 전환 시에는 원본 업로드·서버 작업 상태·실패·취소·재로그인 UX를 연결해야 합니다.
-
-## 개발용 목업 오류 시나리오
-
-| URL                  | 동작                                       |
-| -------------------- | ------------------------------------------ |
-| `?mock=slow`         | 기본 1,500ms 지연                          |
-| `?mock=error`        | 모든 호출에 `NETWORK`                      |
-| `?mock=empty`        | 챌린지 목록 0개                            |
-| `?mock=expired`      | 공개 조회 허용, 사용자 요청 `UNAUTHORIZED` |
-| `?mock=upload-error` | 제출만 실패, 조회·초안 작업 가능           |
-| `?latency=2000`      | 지정한 지연, URL 값 최대 30,000ms          |
-
-`configureMock()`가 URL보다 우선하며 `resetMock()`는 오류 설정만 초기화합니다.
-정상 목업은 기본 지연 0ms의 비동기 응답입니다.
+저장소의 PUT·GET CORS와 ETag 노출, 공개 프레임 미디어, Google 웹 클라이언트 등록, 합성·렌더 워커 가동 여부는 배포 환경에서 확인합니다. 원본의 서버 보관 기간과 삭제 정책은 운영 측 확정이 필요합니다.

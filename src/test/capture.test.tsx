@@ -6,10 +6,10 @@ import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import App from "../App";
-import { studioFrames } from "../data/mockData";
-import { api } from "../services/api";
+import { CaptureFlow } from "../features/capture";
+import { CatalogProvider } from "../state/CatalogProvider";
 import { clearDrafts, listDrafts } from "../storage/drafts";
+import { captureClient, challenge } from "./captureFixture";
 import { deferred, TestMediaRecorder, TestMediaStream } from "./media";
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -58,18 +58,13 @@ describe("촬영 권한과 녹화 생명주기", () => {
   });
 
   async function openPermission(user: User, strict = false) {
-    const view = render(
-      strict ? (
-        <StrictMode>
-          <App />
-        </StrictMode>
-      ) : (
-        <App />
-      ),
+    const close = vi.fn(() => view.unmount());
+    const capture = (
+      <CatalogProvider client={captureClient()}>
+        <CaptureFlow challenge={challenge} onClose={close} onCompleteAction={() => {}} />
+      </CatalogProvider>
     );
-    await user.click(screen.getByRole("button", { name: "건너뛰기" }));
-    await user.click(screen.getByRole("button", { name: /Google로 계속하기/ }));
-    await user.click(screen.getByRole("button", { name: "촬영" }));
+    const view = render(strict ? <StrictMode>{capture}</StrictMode> : capture);
     await user.click(screen.getByRole("button", { name: /선택하고 촬영 시작/ }));
     expect(screen.getByRole("button", { name: "카메라 접근 허용" })).toBeInTheDocument();
     return view;
@@ -122,14 +117,11 @@ describe("촬영 권한과 녹화 생명주기", () => {
     }
   });
 
-  it("선택한 프레임의 영상 URL을 데모보다 먼저 불러와 카메라 위에 표시한다", async () => {
-    vi.spyOn(api, "listFrames").mockResolvedValue(
-      studioFrames.map((frame) => ({ ...frame, videoUrl: `/frames/${frame.id}.webm` })),
-    );
+  it("선택한 프레임의 영상 URL을 불러와 카메라 위에 표시한다", async () => {
     const user = userEvent.setup();
     const view = await openStudio(user);
     expect(fetch).toHaveBeenCalledWith(
-      "/frames/magnetic.webm",
+      "/frames/frame-one.webm",
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
     expect(view.container.querySelector(".virtual-dancer.overlay video")).toHaveAttribute(
@@ -252,7 +244,7 @@ describe("촬영 권한과 녹화 생명주기", () => {
     expect(getUserMedia).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole("button", { name: "나중에 하기" }));
     expect(screen.queryByRole("button", { name: "카메라 접근 허용" })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: "추천 챌린지" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "권한 설정" })).toBeNull();
 
     await act(async () => {
       pending.resolve(lateStream.asMediaStream());
@@ -363,7 +355,7 @@ describe("촬영 권한과 녹화 생명주기", () => {
     fireEvent.click(screen.getByRole("button", { name: "저장" }));
 
     expect(URL.createObjectURL).toHaveBeenCalledWith(expect.objectContaining({ type: mimeType }));
-    expect(downloads).toEqual([`movia-magnetic.${extension}`]);
+    expect(downloads).toEqual([`movia-frame-one.${extension}`]);
   });
 
   it("취소한 권한 요청이 늦게 실패해도 현재 프레임 선택 화면을 바꾸지 않는다", async () => {

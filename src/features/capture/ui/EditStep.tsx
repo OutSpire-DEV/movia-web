@@ -18,7 +18,6 @@ import type { EditStepProps } from "../model";
 import { ReferencePicker } from "./ReferencePicker";
 
 export function EditStep({
-  submissionTarget,
   uploadConsent,
   onUploadConsentChange,
   challenge,
@@ -94,23 +93,19 @@ export function EditStep({
       </section>
       <p className="mx-5 my-3 text-xs leading-relaxed text-[var(--text-secondary)]">
         {hasOutput
-          ? t("기기 미리보기입니다. 저장·공유에 사용할 수 있으며 제출에는 카메라 원본을 사용해요.")
+          ? t("편집 미리보기입니다. 저장·공유에 사용할 수 있으며 제출에는 카메라 원본을 사용해요.")
           : t("촬영 원본 미리보기입니다. 재생 바에서 소리를 켜고 원하는 구간을 확인하세요.")}
       </p>
       <p className="mx-5 my-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-        {submissionTarget === "device"
-          ? t(
-              "현재 미리보기에서는 원본과 제출 기록을 이 브라우저에만 보관하며 서버로 전송하지 않아요.",
-            )
-          : mode === "overlay"
-            ? t("OVERLAY는 촬영 원본을 업로드한 뒤 서버에서 프레임을 합성해요.")
-            : t("SOLO는 프레임을 겹치지 않고 촬영 원본 그대로 게시해요.")}
+        {mode === "overlay"
+          ? t("OVERLAY는 촬영 원본을 업로드한 뒤 서버에서 프레임을 합성해요.")
+          : t("SOLO는 프레임을 겹치지 않고 촬영 원본 그대로 게시해요.")}
       </p>
       <section className="edit-tools">
         {previewFailed && (
           <p className="media-error" role="alert">
             {hasOutput
-              ? t("기기 미리보기를 재생하지 못했어요. 촬영 원본은 그대로 제출할 수 있어요.")
+              ? t("편집 미리보기를 재생하지 못했어요. 촬영 원본은 그대로 제출할 수 있어요.")
               : t(
                   "재생할 수 없는 영상이에요. 제출을 중단했으며 원본은 보관됩니다. 파일로 저장하거나 재촬영해 주세요.",
                 )}
@@ -164,10 +159,13 @@ export function EditStep({
                 savingDraft ||
                 (previewFailed && !hasOutput) ||
                 (mode !== "solo" &&
-                  (!reference.videoUrl || reference.videoLoading || Boolean(reference.videoError)))
+                  (reference.overlayAvailable === false ||
+                    !reference.videoUrl ||
+                    reference.videoLoading ||
+                    Boolean(reference.videoError)))
               }
             >
-              {t("기기 미리보기 만들기")}
+              {t("편집 미리보기 만들기")}
             </button>
           )}
           {hasOutput && (
@@ -282,19 +280,17 @@ export function EditStep({
             {t("새 촬영은 나만 보기로 시작해요. 전체 공개나 팔로워 공개는 직접 선택할 수 있어요.")}
           </p>
         </div>
-        {submissionTarget === "server" && (
-          <label className="flex items-start gap-3 text-sm leading-relaxed">
-            <input
-              type="checkbox"
-              checked={uploadConsent}
-              disabled={exportBusy}
-              onChange={(event) => onUploadConsentChange(event.target.checked)}
-            />
-            <span>
-              {t("카메라 원본이 합성 및 게시 처리를 위해 서버로 전송되는 것에 동의합니다.")}
-            </span>
-          </label>
-        )}
+        <label className="flex items-start gap-3 text-sm leading-relaxed">
+          <input
+            type="checkbox"
+            checked={uploadConsent}
+            disabled={exportBusy}
+            onChange={(event) => onUploadConsentChange(event.target.checked)}
+          />
+          <span>
+            {t("카메라 원본이 합성 및 게시 처리를 위해 서버로 전송되는 것에 동의합니다.")}
+          </span>
+        </label>
       </section>
       <div className="edit-actions">
         <button type="button" onClick={saveVideo} disabled={exportBusy}>
@@ -314,7 +310,7 @@ export function EditStep({
             savingDraft ||
             exportBusy ||
             (previewFailed && !hasOutput) ||
-            (submissionTarget === "server" && !uploadConsent)
+            !uploadConsent
           }
         >
           {t("챌린지 제출")} <Send size={18} />

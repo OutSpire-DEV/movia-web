@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { ApiClient, Submission, SubmitVideoInput } from "../../../types/api";
+import type { CameraSubmissionProgress } from "../../../types/media";
 
 type SubmissionResult =
   | { status: "success"; submission: Submission }
@@ -8,6 +9,7 @@ type SubmissionResult =
   | { status: "cancelled" };
 
 export function useVideoSubmission(client: Pick<ApiClient, "submitVideo">) {
+  const [progress, setProgress] = useState<CameraSubmissionProgress | null>(null);
   const mounted = useRef(false);
   const activeRequest = useRef<AbortController | null>(null);
   const cancel = useCallback(() => {
@@ -26,12 +28,18 @@ export function useVideoSubmission(client: Pick<ApiClient, "submitVideo">) {
   const submit = useCallback(
     async (input: SubmitVideoInput): Promise<SubmissionResult> => {
       if (activeRequest.current || !mounted.current) return { status: "cancelled" };
+      setProgress(null);
       const controller = new AbortController();
       activeRequest.current = controller;
       const isCurrent = () =>
         mounted.current && !controller.signal.aborted && activeRequest.current === controller;
       try {
-        const submission = await client.submitVideo(input, { signal: controller.signal });
+        const submission = await client.submitVideo(input, {
+          signal: controller.signal,
+          onProgress: (value) => {
+            if (isCurrent()) setProgress(value);
+          },
+        });
         return isCurrent() ? { status: "success", submission } : { status: "cancelled" };
       } catch (error) {
         if (!isCurrent()) return { status: "cancelled" };
@@ -49,5 +57,5 @@ export function useVideoSubmission(client: Pick<ApiClient, "submitVideo">) {
     [client],
   );
 
-  return { submit, cancel };
+  return { submit, cancel, progress };
 }
