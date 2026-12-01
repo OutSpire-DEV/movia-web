@@ -50,7 +50,7 @@ pnpm test:e2e       # Playwright, desktop + mobile, with a fake camera and micro
 pnpm test:pwa       # production PWA checks: manifest, offline start, update flow
 ```
 
-GitHub Actions runs every check on each push and pull request ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+GitHub Actions runs every check on pushes to `main` and on pull requests ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 
 ## Deploy
 

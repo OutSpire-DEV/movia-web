@@ -177,10 +177,11 @@ export function HotBoard({ links }: { links: BrowseLinks }) {
             <div className="leaderboard-row">
               <span
                 className={index < 3 ? "leaderboard-rank top" : "leaderboard-rank"}
-                aria-label={t("{0}위", index + 1)}
+                aria-hidden="true"
               >
                 {index + 1}
               </span>
+              <span className="sr-only">{t("{0}위", index + 1)}</span>
               <PostRow post={post} links={links} />
             </div>
           )}
