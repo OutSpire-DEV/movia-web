@@ -41,10 +41,13 @@ export function MediaRow({
   );
 }
 export function PostRow({ post, links }: { post: Post; links: BrowseLinks }) {
+  const { t } = useLanguage();
   return (
     <MediaRow
       title={post.title}
-      subtitle={post.user.nickname}
+      subtitle={
+        post.pickedAt ? `★ ${t("크리에이터 픽")} · ${post.user.nickname}` : post.user.nickname
+      }
       image={post.thumbnailUrl}
       onClick={() => links.post(post.id)}
     />
@@ -317,6 +320,7 @@ export function Notifications({ back }: { back: () => void }) {
                   FOLLOW: "팔로우",
                   FRAME_READY: "프레임 준비 완료",
                   COMPOSITE_DONE: "합성 완료",
+                  CREATOR_PICK: "크리에이터 픽에 선정됐어요",
                 }[n.type],
               )}{" "}
               {!n.readAt && "●"}

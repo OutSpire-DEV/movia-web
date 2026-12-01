@@ -65,6 +65,17 @@ export function createCommunityApi(http: HttpClient) {
         method: saved ? "POST" : "DELETE",
         authenticated: true,
       }),
+    setPostPick: (id: string, picked: boolean, options?: RequestOptions) =>
+      http.request<Post>(`${post(id)}/pick`, {
+        ...options,
+        method: picked ? "POST" : "DELETE",
+        authenticated: true,
+      }),
+    listFramePicks: (frameId: string, query: CursorQuery, options?: RequestOptions) =>
+      http.page<Post>(`frames/${encodeURIComponent(frameId)}/picks`, {
+        ...options,
+        query: cursorQuery(query),
+      }),
     listComments: (id: string, query: CursorQuery, options?: RequestOptions) =>
       http.page<PostComment>(`${post(id)}/comments`, { ...options, query: cursorQuery(query) }),
     addComment: (id: string, body: string, idempotencyKey: string, options?: RequestOptions) =>

@@ -37,7 +37,13 @@ export type AuthSession = {
   linkedGuest?: boolean;
 };
 
-export type NotificationType = "LIKE" | "COMMENT" | "FOLLOW" | "FRAME_READY" | "COMPOSITE_DONE";
+export type NotificationType =
+  | "LIKE"
+  | "COMMENT"
+  | "FOLLOW"
+  | "FRAME_READY"
+  | "COMPOSITE_DONE"
+  | "CREATOR_PICK";
 export type Notification = {
   id: string;
   recipientId: string;

@@ -18,6 +18,10 @@ export function FrameDetails({ id, links, back }: Props) {
   const resource = useApiResource(
     useCallback((signal: AbortSignal) => api.getFrame(id, { signal }), [api, id]),
   );
+  const picks = useCallback(
+    (q: CursorQuery, o: RequestOptions) => api.listFramePicks(id, q, o),
+    [api, id],
+  );
   const f = resource.data;
   return (
     <main className="app-page">
@@ -56,6 +60,11 @@ export function FrameDetails({ id, links, back }: Props) {
             <button type="button" className="primary-cta" onClick={() => links.capture(f.id)}>
               {t("공식 프레임으로 촬영")}
             </button>
+            <h2>★ {t("크리에이터 픽")}</h2>
+            <p className="leaderboard-note">
+              {t("{0}이(가) 직접 고른 팬 영상이에요.", f.creator.displayName)}
+            </p>
+            <PageList load={picks}>{(post) => <PostRow post={post} links={links} />}</PageList>
           </>
         )}
         <RequestState error={action.error} />
@@ -111,6 +120,11 @@ export function PostDetails({ id, links, back, myId }: Props & { myId: string })
             />
             <RequestState error={viewError} onRetry={registerView} />
             <h1>{p.title}</h1>
+            {p.pickedAt && (
+              <p className="creator-pick-badge">
+                ★ {t("{0}의 크리에이터 픽", p.frame.creator.displayName)}
+              </p>
+            )}
             <MediaRow
               title={p.user.nickname}
               image={p.user.avatarUrl}
@@ -144,6 +158,21 @@ export function PostDetails({ id, links, back, myId }: Props & { myId: string })
               >
                 {t(p.savedByMe ? "저장 해제" : "저장")}
               </button>
+              {myId === p.frame.creator.userId && p.visibility === "PUBLIC" && (
+                <button
+                  type="button"
+                  disabled={action.busy}
+                  aria-pressed={Boolean(p.pickedAt)}
+                  onClick={() =>
+                    void action.run(async (o) => {
+                      await api.setPostPick(id, !p.pickedAt, o);
+                      await resource.reload();
+                    })
+                  }
+                >
+                  {t(p.pickedAt ? "픽 취소" : "크리에이터 픽으로 선정")}
+                </button>
+              )}
               {myId === p.user.id && (
                 <button
                   type="button"

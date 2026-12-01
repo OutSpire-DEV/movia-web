@@ -1730,5 +1730,29 @@
   "가격 설문에 참여하고 먼저 받기": {
     "en": "Take the price survey & get early access",
     "ja": "価格アンケートに答えて先行利用"
+  },
+  "크리에이터 픽에 선정됐어요": {
+    "en": "Your video became a Creator's Pick",
+    "ja": "クリエイターピックに選ばれました"
+  },
+  "크리에이터 픽": {
+    "en": "Creator's Pick",
+    "ja": "クリエイターピック"
+  },
+  "{0}의 크리에이터 픽": {
+    "en": "Picked by {0}",
+    "ja": "{0}のクリエイターピック"
+  },
+  "픽 취소": {
+    "en": "Remove pick",
+    "ja": "ピックを取り消す"
+  },
+  "크리에이터 픽으로 선정": {
+    "en": "Pick this video",
+    "ja": "この動画をピック"
+  },
+  "{0}이(가) 직접 고른 팬 영상이에요.": {
+    "en": "Fan videos hand-picked by {0}.",
+    "ja": "{0}が選んだファン動画です。"
   }
 }

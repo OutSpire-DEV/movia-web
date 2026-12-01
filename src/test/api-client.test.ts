@@ -402,6 +402,33 @@ it("프레임 북마크는 Post 저장과 구분하고 creator.userId로 팔로�
   );
 });
 
+it("크리에이터 픽은 게시물 ID로 고르고 취소하며 프레임별 픽 목록은 커서를 유지한다", async () => {
+  const picked = { ...post, pickedAt: "2026-12-01T00:00:00.000Z" };
+  const fetcher = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(json({ data: picked }))
+    .mockResolvedValueOnce(json({ data: [picked], meta: { nextCursor: "next-pick" } }))
+    .mockResolvedValueOnce(json({ data: { ...post, pickedAt: null } }));
+  const client = createApiClient({ baseUrl, fetch: fetcher, getAccessToken: () => "session" });
+  expect((await client.setPostPick(post.id, true)).pickedAt).toBe(picked.pickedAt);
+  expect(await client.listFramePicks(frame.id, { cursor: "prev-pick" })).toEqual({
+    items: [picked],
+    nextCursor: "next-pick",
+  });
+  expect((await client.setPostPick(post.id, false)).pickedAt).toBeNull();
+  expect(
+    fetcher.mock.calls.map(([url, init]) => [new URL(String(url)).pathname, init?.method]),
+  ).toEqual([
+    [`/api/v1/posts/${post.id}/pick`, "POST"],
+    [`/api/v1/frames/${frame.id}/picks`, "GET"],
+    [`/api/v1/posts/${post.id}/pick`, "DELETE"],
+  ]);
+  expect(new Headers(fetcher.mock.calls[0][1]?.headers).get("Authorization")).toBe(
+    "Bearer session",
+  );
+  expect(new URL(String(fetcher.mock.calls[1][0])).searchParams.get("cursor")).toBe("prev-pick");
+});
+
 it("새 프레임 검색 조건과 스튜디오 처리 진행률을 보존한다", async () => {
   const studioFrame = {
     ...frame,

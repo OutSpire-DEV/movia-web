@@ -234,3 +234,15 @@
   color: var(--warning-text);
   background: rgba(255, 209, 109, 0.16);
 }
+
+/* Creator's Pick */
+.creator-pick-badge {
+  justify-self: start;
+  margin: 2px 0 6px;
+  padding: 4px 10px;
+  color: var(--warning-text);
+  border-radius: 999px;
+  background: rgba(255, 209, 109, 0.16);
+  font-size: 12px;
+  font-weight: 700;
+}
