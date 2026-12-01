@@ -57,7 +57,7 @@ export function PageList<T extends { id: string }>({
   initial,
 }: {
   load: (query: CursorQuery, options: RequestOptions) => Promise<CursorPage<T>>;
-  children: (item: T) => ReactNode;
+  children: (item: T, index: number) => ReactNode;
   initial?: CursorPage<T>;
 }) {
   const { t } = useLanguage();
@@ -79,8 +79,8 @@ export function PageList<T extends { id: string }>({
   return (
     <>
       <RequestState loading={resource.loading} error={resource.error} onRetry={resource.reload} />
-      {items.map((item) => (
-        <div key={item.id}>{children(item)}</div>
+      {items.map((item, index) => (
+        <div key={item.id}>{children(item, index)}</div>
       ))}
       {!resource.loading && !resource.error && !items.length && (
         <p className="collection-empty">{t("아직 항목이 없어요.")}</p>

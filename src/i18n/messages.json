@@ -1694,5 +1694,65 @@
   "게스트 계정은 이 탭에서 사용합니다.": {
     "en": "Your guest account is available in this tab.",
     "ja": "ゲストアカウントはこのタブで利用できます。"
+  },
+  "챌린지 리더보드": {
+    "en": "Challenge leaderboard",
+    "ja": "チャレンジランキング"
+  },
+  "좋아요·댓글·조회수로 매긴 순위예요. 새 영상도 반응이 빠르면 바로 올라가요.": {
+    "en": "Ranked by likes, comments and views. New videos climb fast when fans react.",
+    "ja": "いいね・コメント・再生数で決まる順位です。新しい動画も反応が早ければすぐ上がります。"
+  },
+  "{0}위": {
+    "en": "Rank {0}",
+    "ja": "{0}位"
+  },
+  "가격 테스트 중": {
+    "en": "Price in testing",
+    "ja": "価格テスト中"
+  },
+  "월 ₹99 예정 · 지금은 모든 기능 무료": {
+    "en": "Planned ₹99/month · everything is free for now",
+    "ja": "月額₹99予定・現在はすべて無料"
+  },
+  "크리에이터 독점 프레임 컬렉션": {
+    "en": "Exclusive creator frame collections",
+    "ja": "クリエイター限定フレームコレクション"
+  },
+  "워터마크 없는 HD 저장": {
+    "en": "HD downloads without a watermark",
+    "ja": "透かしなしのHD保存"
+  },
+  "새 챌린지 먼저 참여": {
+    "en": "Early access to new challenges",
+    "ja": "新しいチャレンジに先行参加"
+  },
+  "가격 설문에 참여하고 먼저 받기": {
+    "en": "Take the price survey & get early access",
+    "ja": "価格アンケートに答えて先行利用"
+  },
+  "크리에이터 픽에 선정됐어요": {
+    "en": "Your video became a Creator's Pick",
+    "ja": "クリエイターピックに選ばれました"
+  },
+  "크리에이터 픽": {
+    "en": "Creator's Pick",
+    "ja": "クリエイターピック"
+  },
+  "{0}의 크리에이터 픽": {
+    "en": "Picked by {0}",
+    "ja": "{0}のクリエイターピック"
+  },
+  "픽 취소": {
+    "en": "Remove pick",
+    "ja": "ピックを取り消す"
+  },
+  "크리에이터 픽으로 선정": {
+    "en": "Pick this video",
+    "ja": "この動画をピック"
+  },
+  "{0}이(가) 직접 고른 팬 영상이에요.": {
+    "en": "Fan videos hand-picked by {0}.",
+    "ja": "{0}が選んだファン動画です。"
   }
 }

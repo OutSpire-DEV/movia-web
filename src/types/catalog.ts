@@ -104,6 +104,8 @@ export type Post = {
   frame: { id: string; title: string; creator: CreatorSummary };
   likedByMe: boolean;
   savedByMe: boolean;
+  /** Creator's Pick: when the frame's creator picked this video (null when not picked). */
+  pickedAt?: string | null;
 };
 export type CreatePostInput = {
   frameId: string;

@@ -41,10 +41,13 @@ export function MediaRow({
   );
 }
 export function PostRow({ post, links }: { post: Post; links: BrowseLinks }) {
+  const { t } = useLanguage();
   return (
     <MediaRow
       title={post.title}
-      subtitle={post.user.nickname}
+      subtitle={
+        post.pickedAt ? `★ ${t("크리에이터 픽")} · ${post.user.nickname}` : post.user.nickname
+      }
       image={post.thumbnailUrl}
       onClick={() => links.post(post.id)}
     />
@@ -158,7 +161,10 @@ export function HotBoard({ links }: { links: BrowseLinks }) {
     <main className="app-page">
       <Header title={t("챌린지")} />
       <section className="home-section">
-        <h2>{t("트렌딩 챌린지")}</h2>
+        <h2>{t("챌린지 리더보드")}</h2>
+        <p className="leaderboard-note">
+          {t("좋아요·댓글·조회수로 매긴 순위예요. 새 영상도 반응이 빠르면 바로 올라가요.")}
+        </p>
         <div className="library-tabs">
           {(["24h", "7d", "30d"] as const).map((p) => (
             <button type="button" aria-pressed={period === p} key={p} onClick={() => setPeriod(p)}>
@@ -167,7 +173,18 @@ export function HotBoard({ links }: { links: BrowseLinks }) {
           ))}
         </div>
         <PageList key={period} load={load}>
-          {(post) => <PostRow post={post} links={links} />}
+          {(post, index) => (
+            <div className="leaderboard-row">
+              <span
+                className={index < 3 ? "leaderboard-rank top" : "leaderboard-rank"}
+                aria-hidden="true"
+              >
+                {index + 1}
+              </span>
+              <span className="sr-only">{t("{0}위", index + 1)}</span>
+              <PostRow post={post} links={links} />
+            </div>
+          )}
         </PageList>
       </section>
       <section className="home-section">
@@ -304,6 +321,7 @@ export function Notifications({ back }: { back: () => void }) {
                   FOLLOW: "팔로우",
                   FRAME_READY: "프레임 준비 완료",
                   COMPOSITE_DONE: "합성 완료",
+                  CREATOR_PICK: "크리에이터 픽에 선정됐어요",
                 }[n.type],
               )}{" "}
               {!n.readAt && "●"}
