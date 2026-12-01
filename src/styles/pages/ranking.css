@@ -205,3 +205,32 @@
   font-style: normal;
   font-weight: 700;
 }
+
+/* Challenge leaderboard (HotBoard) */
+.leaderboard-note {
+  margin: -4px 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.leaderboard-rank {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 750;
+}
+.leaderboard-rank.top {
+  color: var(--warning-text);
+  background: rgba(255, 209, 109, 0.16);
+}

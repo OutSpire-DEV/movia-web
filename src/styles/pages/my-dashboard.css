@@ -461,3 +461,33 @@
 .settings-success {
   color: var(--success);
 }
+
+/* Premium pricing card */
+.premium-card .premium-details {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+}
+.premium-price {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+.premium-card ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  list-style: disc;
+}
+.premium-cta {
+  justify-self: start;
+  padding: 8px 14px;
+  color: var(--primary-text);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 12px;
+  font-weight: 650;
+}

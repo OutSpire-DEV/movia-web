@@ -158,7 +158,10 @@ export function HotBoard({ links }: { links: BrowseLinks }) {
     <main className="app-page">
       <Header title={t("챌린지")} />
       <section className="home-section">
-        <h2>{t("트렌딩 챌린지")}</h2>
+        <h2>{t("챌린지 리더보드")}</h2>
+        <p className="leaderboard-note">
+          {t("좋아요·댓글·조회수로 매긴 순위예요. 새 영상도 반응이 빠르면 바로 올라가요.")}
+        </p>
         <div className="library-tabs">
           {(["24h", "7d", "30d"] as const).map((p) => (
             <button type="button" aria-pressed={period === p} key={p} onClick={() => setPeriod(p)}>
@@ -167,7 +170,17 @@ export function HotBoard({ links }: { links: BrowseLinks }) {
           ))}
         </div>
         <PageList key={period} load={load}>
-          {(post) => <PostRow post={post} links={links} />}
+          {(post, index) => (
+            <div className="leaderboard-row">
+              <span
+                className={index < 3 ? "leaderboard-rank top" : "leaderboard-rank"}
+                aria-label={t("{0}위", index + 1)}
+              >
+                {index + 1}
+              </span>
+              <PostRow post={post} links={links} />
+            </div>
+          )}
         </PageList>
       </section>
       <section className="home-section">
