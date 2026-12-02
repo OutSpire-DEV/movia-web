@@ -23,16 +23,25 @@ export function MediaRow({
   title,
   subtitle,
   image,
+  video,
   onClick,
 }: {
   title: string;
   subtitle?: string;
   image?: string | null;
+  /** Shown as a still when there is no thumbnail image (server composites have none yet). */
+  video?: string | null;
   onClick: () => void;
 }) {
   return (
     <button type="button" className="creator-row" onClick={onClick}>
-      {image && <img src={image} alt="" loading="lazy" />}
+      {image ? (
+        <img src={image} alt="" loading="lazy" />
+      ) : video ? (
+        <video className="row-thumb" src={`${video}#t=0.8`} muted playsInline preload="metadata" />
+      ) : (
+        <span className="row-thumb" aria-hidden="true" />
+      )}
       <span>
         <strong>{title}</strong>
         {subtitle && <small>{subtitle}</small>}
@@ -49,6 +58,7 @@ export function PostRow({ post, links }: { post: Post; links: BrowseLinks }) {
         post.pickedAt ? `★ ${t("크리에이터 픽")} · ${post.user.nickname}` : post.user.nickname
       }
       image={post.thumbnailUrl}
+      video={post.videoUrl}
       onClick={() => links.post(post.id)}
     />
   );
