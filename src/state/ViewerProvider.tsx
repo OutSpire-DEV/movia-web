@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 
-import { languages, LocaleContext, useLanguage } from "../i18n/language";
+import { formatLocale, LocaleContext, useLanguage } from "../i18n/language";
 import {
   type ApiClient,
   defaultPreferences,
@@ -62,7 +62,7 @@ export function ViewerProvider({ children, api }: { children: ReactNode; api: Ap
   const locale =
     language === "English" && (country === "인도" || country === "IN")
       ? "en-IN"
-      : languages[language];
+      : formatLocale(language);
   const [initialized, setInitialized] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
