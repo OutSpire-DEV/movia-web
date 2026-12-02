@@ -45,6 +45,19 @@ const scenarios = [
     save: "設定を保存",
     saved: "設定を保存しました。",
   },
+  {
+    language: "हिन्दी",
+    locale: "hi",
+    languageLabel: "पसंदीदा भाषा",
+    countryLabel: "देश",
+    countryUnset: "देश सेट नहीं है",
+    savedCountry: "जापान",
+    guest: "गेस्ट के रूप में जारी रखें",
+    home: "आपके लिए चैलेंज",
+    settings: "सेटिंग्स",
+    save: "सेटिंग्स सेव करें",
+    saved: "सेटिंग्स सेव हो गईं।",
+  },
 ];
 
 for (const scenario of scenarios) {
