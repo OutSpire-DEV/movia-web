@@ -315,3 +315,30 @@
   touch-action: none;
   cursor: ns-resize;
 }
+
+/* When the frame applied cleanly, the guide panel shrinks to one line so the camera stays visible. */
+.studio-media-panel.compact {
+  inset: 82px auto auto 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 36px);
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+.studio-media-panel.compact .reference-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 11px;
+}
+.studio-media-panel.compact .reference-picker legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.studio-media-panel.compact .reference-picker details[open] {
+  flex-basis: 100%;
+}
