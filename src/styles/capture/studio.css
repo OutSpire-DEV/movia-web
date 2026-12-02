@@ -289,3 +289,29 @@
   opacity: 0.4;
   cursor: default;
 }
+
+/* Frame box: drag to move the creator, drag the corner handle to resize. */
+.frame-box.editable {
+  cursor: grab;
+  touch-action: none;
+  outline: 1.5px dashed rgba(255, 255, 255, 0.55);
+  outline-offset: -1.5px;
+}
+.frame-box.editable:active {
+  cursor: grabbing;
+}
+.frame-box-handle {
+  position: absolute;
+  z-index: 3;
+  top: 6px;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: white;
+  border-radius: 999px;
+  background: rgba(9, 9, 14, 0.6);
+  touch-action: none;
+  cursor: ns-resize;
+}

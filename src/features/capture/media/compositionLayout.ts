@@ -15,12 +15,15 @@ export const compositionLayout: Record<
   overlay: { camera: fullFrame, dancer: { x: 360, y: 160, width: 330, height: 920 } },
 };
 
-export function previewRegion({ x, y, width, height }: VideoRegion) {
+export function previewRegion(
+  { x, y, width, height }: VideoRegion,
+  size: { width: number; height: number } = compositionSize,
+) {
   return {
-    left: `${(x / compositionSize.width) * 100}%`,
-    top: `${(y / compositionSize.height) * 100}%`,
-    width: `${(width / compositionSize.width) * 100}%`,
-    height: `${(height / compositionSize.height) * 100}%`,
+    left: `${(x / size.width) * 100}%`,
+    top: `${(y / size.height) * 100}%`,
+    width: `${(width / size.width) * 100}%`,
+    height: `${(height / size.height) * 100}%`,
   };
 }
 

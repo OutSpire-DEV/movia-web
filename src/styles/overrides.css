@@ -6,6 +6,10 @@
   height: auto;
   aspect-ratio: 9 / 16;
 }
+.result-preview.landscape {
+  width: min(420px, 92vw);
+  aspect-ratio: 16 / 9;
+}
 .video-card {
   width: 145px;
   height: auto;
