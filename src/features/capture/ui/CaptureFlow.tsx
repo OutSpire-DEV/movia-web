@@ -60,11 +60,15 @@ export function CaptureFlow({ challenge, draft, onClose, onCompleteAction }: Cap
           cancelCapture={actions.cancelCapture}
           stopRecording={recorder.stop}
           switchCamera={actions.switchCamera}
+          orientation={flow.orientation}
+          frameBox={flow.frameBox}
+          onFrameBoxChange={actions.changeFrameBox}
         />
       );
     case "edit":
       return (
         <EditStep
+          orientation={flow.orientation}
           uploadConsent={flow.uploadConsent}
           onUploadConsentChange={actions.changeUploadConsent}
           challenge={challenge}

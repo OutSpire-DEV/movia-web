@@ -1,9 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+
+import type { Orientation } from "../media/frameBox";
 
 type FacingMode = "user" | "environment";
 
-export function useCameraStream(onError: (message: string) => void) {
+export function useCameraStream(
+  onError: (message: string) => void,
+  orientation: Orientation = "portrait",
+) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  // Request a landscape stream when the device is held sideways, a portrait one otherwise.
+  const orientationRef = useRef(orientation);
+  useLayoutEffect(() => {
+    orientationRef.current = orientation;
+  }, [orientation]);
   const streamRef = useRef<MediaStream | null>(null);
   const mounted = useRef(false);
   const requestId = useRef(0);
@@ -41,8 +51,8 @@ export function useCameraStream(onError: (message: string) => void) {
         acquired = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: facing,
-            width: { ideal: 720 },
-            height: { ideal: 1280 },
+            width: { ideal: orientationRef.current === "landscape" ? 1280 : 720 },
+            height: { ideal: orientationRef.current === "landscape" ? 720 : 1280 },
             frameRate: { ideal: 30, max: 30 },
           },
           audio: { echoCancellation: true, noiseSuppression: true },

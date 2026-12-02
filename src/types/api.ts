@@ -1,5 +1,5 @@
 import type { Challenge, StudioFrame, StudioMode } from "./index";
-import type { CameraSubmissionProgress } from "./media";
+import type { CameraSubmissionInput, CameraSubmissionProgress } from "./media";
 
 export type ApiErrorCode =
   | "NETWORK"
@@ -49,6 +49,8 @@ export type SubmitVideoInput = {
   /** Unmodified camera recording. Browser preview exports must never be uploaded here. */
   video: Blob;
   idempotencyKey: string;
+  /** Server composition options, such as the frame box placed on the capture screen. */
+  composite?: CameraSubmissionInput["composite"];
 };
 export interface ApiClient {
   readonly draftScope?: string;

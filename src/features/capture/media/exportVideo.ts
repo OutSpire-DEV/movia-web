@@ -1,8 +1,15 @@
 import type { StudioMode } from "../../../types";
 import type { FrameLayout } from "../../../types/catalog";
-import { compositionLayout, compositionSize, videoFit } from "./compositionLayout";
+import { compositionLayout, videoFit } from "./compositionLayout";
+import {
+  canvasSize,
+  defaultFrameBox,
+  type FrameBox,
+  frameBoxRegion,
+  type Orientation,
+} from "./frameBox";
 import { createRecorder, MAX_RECORDING_BYTES, MAX_RECORDING_SECONDS } from "./recording";
-import { alphaRegion, createAlphaDecoder } from "./stackedAlpha";
+import { createAlphaDecoder } from "./stackedAlpha";
 
 export type VideoExportInput = {
   video: Blob;
@@ -17,6 +24,9 @@ export type VideoExportInput = {
   artist: string;
   title: string;
   frameName: string;
+  /** Landscape recordings export landscape; the creator sits in the frame box from the capture screen. */
+  orientation?: Orientation;
+  frameBox?: FrameBox;
 };
 
 export async function exportVideo(
@@ -89,9 +99,12 @@ export async function exportVideo(
     await Promise.all([resume, ...elements.map(ready)]);
     signal.throwIfAborted();
     const canvas = document.createElement("canvas");
-    canvas.width = compositionSize.width;
-    canvas.height = compositionSize.height;
+    const size = canvasSize(input.orientation ?? "portrait");
+    canvas.width = size.width;
+    canvas.height = size.height;
     const layout = compositionLayout[input.mode];
+    const camera = { x: 0, y: 0, ...size };
+    const box = frameBoxRegion(input.frameBox ?? defaultFrameBox(input.layout), size);
     const context = canvas.getContext("2d", { alpha: false });
     if (!context) throw new Error("영상 합성을 시작하지 못했어요.");
     const destination = audioContext.createMediaStreamDestination();
@@ -109,7 +122,7 @@ export async function exportVideo(
     const alpha =
       input.stackedAlpha && reference && layout.dancer ? document.createElement("canvas") : null;
     const decode = alpha ? createAlphaDecoder(alpha) : null;
-    const region = alphaRegion(input.layout);
+    const region = box;
     let lastFrame = -Infinity;
     let lastProgress = -Infinity;
     const draw = (now = performance.now()) => {
@@ -118,7 +131,7 @@ export async function exportVideo(
       lastFrame = now;
       context.fillStyle = "#0b0b12";
       context.fillRect(0, 0, canvas.width, canvas.height);
-      videoFit.draw(context, original, layout.camera);
+      videoFit.draw(context, original, camera);
       if (reference && alpha && decode) {
         decode(reference);
         context.save();
@@ -126,20 +139,21 @@ export async function exportVideo(
         if (input.layout?.mirror) context.scale(-1, 1);
         context.drawImage(alpha, 0, 0, region.width, region.height);
         context.restore();
-      } else if (reference && layout.dancer) videoFit.draw(context, reference, layout.dancer);
-      const gradient = context.createLinearGradient(0, 1080, 0, 1280);
+      } else if (reference && layout.dancer) videoFit.draw(context, reference, box);
+      const { width: w, height: h } = size;
+      const gradient = context.createLinearGradient(0, h - 200, 0, h);
       gradient.addColorStop(0, "transparent");
       gradient.addColorStop(1, "rgba(11,11,18,0.85)");
       context.fillStyle = gradient;
-      context.fillRect(0, 1080, 720, 200);
+      context.fillRect(0, h - 200, w, 200);
       context.strokeStyle = "#b99cff";
       context.lineWidth = 5;
-      context.strokeRect(16, 16, 688, 1248);
+      context.strokeRect(16, 16, w - 32, h - 32);
       context.fillStyle = "#fff";
       context.font = '800 27px "Noto Sans KR", sans-serif';
-      context.fillText(`MOVIA × ${input.artist}`, 38, 1175, 640);
+      context.fillText(`MOVIA × ${input.artist}`, 38, h - 105, w - 80);
       context.font = '500 19px "Noto Sans KR", sans-serif';
-      context.fillText(`${input.title} · ${input.frameName}`, 38, 1210, 640);
+      context.fillText(`${input.title} · ${input.frameName}`, 38, h - 70, w - 80);
       const duration = Number.isFinite(original.duration) ? original.duration : input.duration;
       if (now - lastProgress >= 100) {
         onProgress(Math.min(0.99, original.currentTime / Math.max(0.1, duration)));

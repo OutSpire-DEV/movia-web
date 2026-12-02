@@ -42,6 +42,8 @@ export type CompositePlacement = {
   y: number;
   scale?: number;
   mirror?: boolean;
+  /** x = box center, y = box bottom, scale = box height: the frame box as drawn on the capture screen. */
+  box?: boolean;
 };
 export type CreateCompositeInput = {
   frameId: string;

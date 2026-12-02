@@ -3,6 +3,7 @@ import type { RefCallback, RefObject } from "react";
 import type { Challenge, StudioFrame, StudioMode } from "../../types";
 import type { Submission } from "../../types/api";
 import type { FrameLayout } from "../../types/catalog";
+import type { FrameBox, Orientation } from "./media/frameBox";
 
 export type VideoPrivacy = "public" | "followers" | "private";
 export type RecordedVideo = { video: Blob; duration: number };
@@ -23,6 +24,9 @@ export type VideoDraft = RecordedVideo & {
   referenceMuted?: boolean;
   referenceVolume?: number;
   outputVideo?: Blob;
+  /** Frame box placed on the capture screen, reused for the preview export and server composition. */
+  frameBox?: FrameBox;
+  orientation?: Orientation;
 };
 
 export type DraftInput = Omit<VideoDraft, "createdAt" | "updatedAt"> & { createdAt?: string };
@@ -173,9 +177,16 @@ export type StudioStepProps = {
   stopRecording: () => void;
   switchCamera: () => void;
   feedback: string;
+  /** Portrait or landscape, following how the device is held. */
+  orientation: Orientation;
+  /** The creator frame box: drag to move, drag the corner handle to resize. */
+  frameBox: FrameBox;
+  onFrameBoxChange: (box: FrameBox) => void;
 };
 
 export type EditStepProps = {
+  /** Landscape recordings preview at 16:9. */
+  orientation?: Orientation;
   uploadConsent: boolean;
   onUploadConsentChange: (checked: boolean) => void;
   challenge: Challenge;

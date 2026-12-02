@@ -18,6 +18,7 @@ import type { EditStepProps } from "../model";
 import { ReferencePicker } from "./ReferencePicker";
 
 export function EditStep({
+  orientation,
   uploadConsent,
   onUploadConsentChange,
   challenge,
@@ -65,7 +66,10 @@ export function EditStep({
         back={leave}
         right={<span className="flow-step">3 / 4</span>}
       />
-      <section className="result-preview" aria-label={t("{0} 촬영 결과", challenge.title)}>
+      <section
+        className={`result-preview ${orientation ?? "portrait"}`}
+        aria-label={t("{0} 촬영 결과", challenge.title)}
+      >
         {recordedUrl ? (
           <video
             ref={editVideoRef}

@@ -1,17 +1,13 @@
-import { Music2, Pause, Play, RefreshCw, UserRound, Volume2, VolumeX, X } from "lucide-react";
+import { Move, Music2, Pause, Play, RefreshCw, UserRound, Volume2, VolumeX, X } from "lucide-react";
+import { type PointerEvent as ReactPointerEvent, useRef } from "react";
 
 import { IconButton } from "../../../components/IconButton";
 import { useLanguage } from "../../../i18n/language";
 import type { StudioMode } from "../../../types";
-import {
-  compositionLayout,
-  compositionSize,
-  previewRegion,
-  videoFit,
-} from "../media/compositionLayout";
+import { compositionLayout, previewRegion, videoFit } from "../media/compositionLayout";
 import { formatTime } from "../media/formatTime";
+import { canvasSize, clampFrameBox, type FrameBox, frameBoxRegion } from "../media/frameBox";
 import { MAX_RECORDING_SECONDS } from "../media/recording";
-import { alphaRegion } from "../media/stackedAlpha";
 import type { StudioStepProps } from "../model";
 import { AlphaVideo } from "./AlphaVideo";
 import { ReferencePicker } from "./ReferencePicker";
@@ -33,28 +29,71 @@ export function StudioStep({
   stopRecording,
   switchCamera,
   feedback,
+  orientation,
+  frameBox,
+  onFrameBoxChange,
 }: StudioStepProps) {
   const { t } = useLanguage();
   const busy = recording || countdown !== null || cameraConnecting || reference.priming;
   const layout = compositionLayout[mode];
-  const dancer =
-    reference.stackedAlpha && layout.dancer ? alphaRegion(reference.layout) : layout.dancer;
+  const size = canvasSize(orientation);
+  const camera = { x: 0, y: 0, ...size };
+  const dancer = layout.dancer ? frameBoxRegion(frameBox, size) : null;
+  const composition = useRef<HTMLDivElement | null>(null);
+  const gesture = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    box: FrameBox;
+    resize: boolean;
+  } | null>(null);
+  const startGesture = (event: ReactPointerEvent<HTMLElement>, resize: boolean) => {
+    if (busy) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    gesture.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      box: frameBox,
+      resize,
+    };
+  };
+  const moveGesture = (event: ReactPointerEvent<HTMLElement>) => {
+    const current = gesture.current;
+    const area = composition.current?.getBoundingClientRect();
+    if (!current || current.id !== event.pointerId || !area?.width || !area.height) return;
+    const dx = (event.clientX - current.x) / area.width;
+    const dy = (event.clientY - current.y) / area.height;
+    onFrameBoxChange(
+      clampFrameBox(
+        current.resize
+          ? { ...current.box, height: current.box.height - dy }
+          : { ...current.box, cx: current.box.cx + dx, bottom: current.box.bottom + dy },
+      ),
+    );
+  };
+  const endGesture = (event: ReactPointerEvent<HTMLElement>) => {
+    if (gesture.current?.id === event.pointerId) gesture.current = null;
+  };
   const frameReady =
     mode === "solo" ||
     (Boolean(reference.videoUrl) && !reference.videoLoading && !reference.videoError);
   return (
     <div className="studio-screen">
       <div
-        className="studio-composition"
+        ref={composition}
+        className={`studio-composition ${orientation}`}
         style={{
-          aspectRatio: `${compositionSize.width} / ${compositionSize.height}`,
-          maxWidth: `${(compositionSize.width / compositionSize.height) * 100}dvh`,
+          aspectRatio: `${size.width} / ${size.height}`,
+          maxWidth: `${(size.width / size.height) * 100}dvh`,
         }}
       >
         <video
           ref={videoRef}
           className="camera-feed"
-          style={{ ...previewRegion(layout.camera), ...videoFit.style }}
+          style={{ ...previewRegion(camera, size), ...videoFit.style }}
           autoPlay
           muted
           playsInline
@@ -62,9 +101,13 @@ export function StudioStep({
         <div className="studio-vignette" />
         {reference.videoUrl && (
           <div
-            className={`virtual-dancer ${mode}${reference.playing ? "" : " paused"}`}
+            className={`virtual-dancer frame-box ${mode}${reference.playing ? "" : " paused"}${busy ? "" : " editable"}`}
             hidden={!layout.dancer}
-            style={dancer ? previewRegion(dancer) : undefined}
+            style={dancer ? previewRegion(dancer, size) : undefined}
+            onPointerDown={(event) => startGesture(event, false)}
+            onPointerMove={moveGesture}
+            onPointerUp={endGesture}
+            onPointerCancel={endGesture}
           >
             {reference.stackedAlpha ? (
               <AlphaVideo
@@ -89,6 +132,19 @@ export function StudioStep({
             <span>
               {challenge.artist} · {t("FRAME")}
             </span>
+            {!busy && layout.dancer && (
+              <button
+                type="button"
+                className="frame-box-handle"
+                aria-label={t("프레임 크기 조절")}
+                onPointerDown={(event) => startGesture(event, true)}
+                onPointerMove={moveGesture}
+                onPointerUp={endGesture}
+                onPointerCancel={endGesture}
+              >
+                <Move size={14} />
+              </button>
+            )}
           </div>
         )}
       </div>

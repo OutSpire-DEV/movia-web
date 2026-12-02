@@ -12,6 +12,13 @@ import { useCatalogActions } from "../../../hooks/useCatalogQueries";
 import { useObjectUrl } from "../../../hooks/useObjectUrl";
 import { useLanguage } from "../../../i18n/language";
 import type { Challenge, StudioFrame, StudioMode } from "../../../types";
+import {
+  defaultFrameBox,
+  type FrameBox,
+  type Orientation,
+  placementFromFrameBox,
+  useOrientation,
+} from "../media/frameBox";
 import { downloadVideo, shareVideoFile } from "../media/videoFiles";
 import {
   captureReducer,
@@ -52,6 +59,15 @@ export function useCaptureFlow(
   );
   const [privacy, setPrivacy] = useState<VideoPrivacy>(draft?.privacy ?? "private");
   const [consentedVideo, setConsentedVideo] = useState<Blob | null>(null);
+  const deviceOrientation = useOrientation();
+  // A recording keeps the orientation it was shot in; the studio follows the device.
+  const [recordedOrientation, setRecordedOrientation] = useState<Orientation | null>(
+    draft?.orientation ?? null,
+  );
+  const orientation = recordedOrientation ?? deviceOrientation;
+  const [frameBox, setFrameBox] = useState<FrameBox>(
+    () => draft?.frameBox ?? defaultFrameBox(initialFrame.layout),
+  );
   const [compositionEdited, setCompositionEdited] = useState(false);
   const editComposition = useCallback(() => setCompositionEdited(true), []);
   const operation = useRef<object | null>(null);
@@ -92,8 +108,12 @@ export function useCaptureFlow(
       referenceAudio: reference.audio ?? undefined,
       referenceMuted: reference.muted,
       referenceVolume: reference.volume,
+      frameBox,
+      orientation,
     }),
     [
+      frameBox,
+      orientation,
       challenge.id,
       selectedFrame.id,
       mode,
@@ -115,7 +135,7 @@ export function useCaptureFlow(
     (message: string) => dispatch({ type: "cameraFailed", message }),
     [],
   );
-  const camera = useCameraStream(cameraFailed);
+  const camera = useCameraStream(cameraFailed, orientation);
   const {
     stop: stopCamera,
     start: startCamera,
@@ -138,6 +158,7 @@ export function useCaptureFlow(
     (message: string) => {
       pauseReference();
       stopCamera();
+      setRecordedOrientation(null);
       dispatch({ type: "cameraFailed", message });
     },
     [pauseReference, stopCamera],
@@ -164,9 +185,13 @@ export function useCaptureFlow(
             artist: challenge.artist,
             title: challenge.title,
             frameName: selectedFrame.name,
+            orientation,
+            frameBox,
           }
         : null,
     [
+      orientation,
+      frameBox,
       recording,
       stackedAlpha,
       selectedFrame.layout,
@@ -225,6 +250,26 @@ export function useCaptureFlow(
   useEffect(() => {
     if (state.step === "studio") attachCameraPreview();
   }, [state.step, attachCameraPreview]);
+  // Turning the device restarts the camera in the new orientation (never during a recording).
+  const lastOrientation = useRef(orientation);
+  useEffect(() => {
+    if (lastOrientation.current === orientation) return;
+    lastOrientation.current = orientation;
+    if (
+      state.step === "studio" &&
+      !recorder.recording &&
+      recorder.countdown === null &&
+      cameraStreamRef.current
+    )
+      void startCamera();
+  }, [
+    orientation,
+    state.step,
+    recorder.recording,
+    recorder.countdown,
+    cameraStreamRef,
+    startCamera,
+  ]);
   useEffect(() => {
     if (state.step !== "studio") return;
     const hidden = () => {
@@ -291,6 +336,7 @@ export function useCaptureFlow(
     editComposition();
     drafts.startNew();
     recorder.discard();
+    setRecordedOrientation(null);
     notify("");
     dispatch({ type: "retake" });
     void camera.start();
@@ -337,6 +383,11 @@ export function useCaptureFlow(
         // The server composes OVERLAY from the original camera recording.
         video: content.video,
         idempotencyKey: drafts.idempotencyKey(),
+        // Place the creator where the frame box was on the capture screen.
+        composite:
+          content.mode === "overlay"
+            ? { placement: placementFromFrameBox(frameBox, selectedFrame.layout?.mirror) }
+            : undefined,
       });
       if (operation.current !== current || result.status === "cancelled") return;
       if (result.status === "error") {
@@ -367,6 +418,8 @@ export function useCaptureFlow(
     recorder,
     preview,
     reference: { ...reference, overlayAvailable, stackedAlpha, layout: selectedFrame.layout },
+    orientation,
+    frameBox,
     rendered,
     savingDraft: drafts.saving,
     draftError: drafts.error,
@@ -376,7 +429,10 @@ export function useCaptureFlow(
       prepare: () => dispatch({ type: "prepare" }),
       selectFrame: (frame: StudioFrame) => {
         if (frame.id !== selectedFrame.id || frameMode(frame) !== mode) editComposition();
-        if (frame.id !== selectedFrame.id) reference.clearVideo();
+        if (frame.id !== selectedFrame.id) {
+          reference.clearVideo();
+          setFrameBox(defaultFrameBox(frame.layout));
+        }
         setSelectedFrame(frame);
         setMode(frameMode(frame));
       },
@@ -387,6 +443,15 @@ export function useCaptureFlow(
         }
       },
       changeTitle: setTitle,
+      changeFrameBox: (box: FrameBox) => {
+        if (
+          box.cx !== frameBox.cx ||
+          box.bottom !== frameBox.bottom ||
+          box.height !== frameBox.height
+        )
+          editComposition();
+        setFrameBox(box);
+      },
       changePrivacy: setPrivacy,
       changeUploadConsent: (checked: boolean) =>
         setConsentedVideo(checked ? (recording?.video ?? null) : null),
@@ -415,7 +480,10 @@ export function useCaptureFlow(
       },
       startRecording: async () => {
         if (state.step === "studio" && !camera.connecting && !reference.priming && frameReady) {
-          if (await reference.prime(includeReferenceVideo)) recorder.startCountdown();
+          if (await reference.prime(includeReferenceVideo)) {
+            setRecordedOrientation(deviceOrientation);
+            recorder.startCountdown();
+          }
         }
       },
       switchCamera: () => {
