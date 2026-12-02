@@ -98,7 +98,7 @@ for (const scenario of scenarios) {
     await expect(page.getByText(scenario.countryUnset, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: scenario.settings, exact: true }).click();
     await expect(page.getByRole("heading", { name: scenario.settings, exact: true })).toBeVisible();
-    const settings = page.getByRole("region", { name: scenario.settings, exact: true });
+    const settings = page.getByRole("dialog", { name: scenario.settings, exact: true });
     await expect(settings.getByRole("combobox")).toHaveCount(1);
     await expect(settings.getByRole("group", { name: scenario.languageLabel })).toHaveCount(0);
     const countrySelect = settings.getByRole("combobox", {
@@ -108,7 +108,8 @@ for (const scenario of scenarios) {
     await expect(countrySelect).toHaveValue("");
     await countrySelect.selectOption("일본");
     await page.getByRole("button", { name: scenario.save, exact: true }).click();
-    await expect(settings.getByRole("status")).toHaveText(scenario.saved);
+    await expect(settings).toHaveCount(0);
+    await expect(page.getByRole("status")).toHaveText(scenario.saved);
     await expect(page.locator("html")).toHaveAttribute("lang", scenario.locale);
     await page.reload();
     await expect(page.getByRole("heading", { name: scenario.home })).toBeVisible();
@@ -146,6 +147,7 @@ test("a guest can save a profile before choosing India", async ({ page }, testIn
     save.click(),
   ]);
   expect(profileUpdate.postDataJSON()).not.toHaveProperty("country");
+  await expect(page.getByRole("dialog", { name: "Settings", exact: true })).toHaveCount(0);
   await expect(page.getByRole("status")).toHaveText("Settings saved.");
   await page.reload();
   await page.getByRole("button", { name: "MY", exact: true }).click();
@@ -157,6 +159,7 @@ test("a guest can save a profile before choosing India", async ({ page }, testIn
     save.click(),
   ]);
   expect(countryUpdate.postDataJSON()).toHaveProperty("country", "IN");
+  await expect(page.getByRole("dialog", { name: "Settings", exact: true })).toHaveCount(0);
   await expect(page.getByRole("status")).toHaveText("Settings saved.");
   await page.reload();
   await page.getByRole("button", { name: "MY", exact: true }).click();

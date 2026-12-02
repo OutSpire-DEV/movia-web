@@ -80,6 +80,7 @@ test("오프라인으로 다시 열어도 테마와 보관한 촬영 초안을 �
   await enterApp(page);
   await openSettings(page);
   await page.getByRole("radio", { name: "다크 모드" }).check();
+  await page.getByRole("button", { name: "닫기", exact: true }).click();
   await page.getByRole("button", { name: "촬영", exact: true }).click();
   await page.getByRole("button", { name: /Studio frame/ }).click();
   await page.getByRole("button", { name: /선택하고 촬영 시작/ }).click();
@@ -134,7 +135,7 @@ test("새 버전은 설정에서 적용하며 앱 캐시만 교체하고 사용�
     });
     const update = page.getByRole("button", { name: "새로고침하여 업데이트" });
     await expect(update).toBeVisible();
-    await expect(page.getByRole("heading", { name: "MY", exact: true })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "설정", exact: true })).toBeVisible();
     await update.click();
     await expect(page.getByRole("button", { name: "MY", exact: true })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

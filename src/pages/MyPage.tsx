@@ -7,8 +7,9 @@ import {
   Sparkles,
   UserRound,
   Wallet,
+  X,
 } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Header } from "../components/Header";
 import { IconButton } from "../components/IconButton";
@@ -54,8 +55,13 @@ export function MyPage({
   const [settingsSaved, setSettingsSaved] = useState(false);
   const [photoLoading, setPhotoLoading] = useState(false);
   const [photoError, setPhotoError] = useState("");
+  const settingsDialog = useRef<HTMLDialogElement>(null);
+  const backdropPressed = useRef(false);
   const photoReader = useRef<FileReader | null>(null);
   const draftAvatar = useRef<Blob | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (settingsOpen) settingsDialog.current?.showModal();
+  }, [settingsOpen]);
   useEffect(
     () => () => {
       const reader = photoReader.current;
@@ -73,7 +79,6 @@ export function MyPage({
   const selectPhoto = (file?: File) => {
     if (!file) return;
     cancelPhoto();
-    setSettingsSaved(false);
     if (!file.size || file.size > maxProfilePhotoBytes || !profilePhotoTypes.includes(file.type)) {
       setPhotoError("프로필 사진은 5MB 이하의 JPEG·PNG·WebP 파일을 선택해 주세요.");
       return;
@@ -104,6 +109,7 @@ export function MyPage({
   const followers = viewer.followerCount?.toLocaleString(locale);
   const openSettings = () => {
     cancelPhoto();
+    backdropPressed.current = false;
     draftAvatar.current = undefined;
     setPhotoError("");
     setDraftCountry(viewer.preferences.country);
@@ -122,120 +128,146 @@ export function MyPage({
             label={t("설정")}
             expanded={settingsOpen}
             controls="my-settings"
-            onClick={() => {
-              if (settingsOpen) {
-                cancelPhoto();
-                setSettingsOpen(false);
-              } else openSettings();
-            }}
+            onClick={openSettings}
           >
             <Settings size={21} />
           </IconButton>
         }
       />
       {settingsOpen && (
-        <section id="my-settings" className="my-settings" aria-labelledby="preferences-heading">
-          <h2 id="preferences-heading" className="mb-4 text-base font-bold">
-            {t("설정")}
-          </h2>
-          <ThemePicker />
-          <PwaSettings />
-          {accountSettings}
-          <h3 className="settings-subtitle">{t("내 프로필")}</h3>
-          <label className="mb-3 grid gap-2 text-sm">
-            {t("프로필 사진")}
-            {draftProfile.avatarUrl && (
-              <span className="my-photo">
-                <img src={draftProfile.avatarUrl} alt={t("프로필 사진 미리보기")} />
-              </span>
+        <dialog
+          ref={settingsDialog}
+          id="my-settings"
+          className="my-settings"
+          aria-labelledby="preferences-heading"
+          onClose={() => {
+            cancelPhoto();
+            setSettingsOpen(false);
+          }}
+          onPointerDown={(event) => {
+            backdropPressed.current = event.target === event.currentTarget;
+          }}
+          onClick={(event) => {
+            if (backdropPressed.current && event.target === event.currentTarget)
+              event.currentTarget.close();
+          }}
+        >
+          <div className="my-settings-panel">
+            <header className="my-settings-header">
+              <h2 id="preferences-heading" className="text-base font-bold">
+                {t("설정")}
+              </h2>
+              <IconButton label={t("닫기")} onClick={() => settingsDialog.current?.close()}>
+                <X size={20} aria-hidden="true" />
+              </IconButton>
+            </header>
+            <div className="my-settings-content">
+              <ThemePicker />
+              <PwaSettings />
+              {accountSettings}
+              <h3 className="settings-subtitle">{t("내 프로필")}</h3>
+              <label className="mb-3 grid gap-2 text-sm">
+                {t("프로필 사진")}
+                {draftProfile.avatarUrl && (
+                  <span className="my-photo">
+                    <img src={draftProfile.avatarUrl} alt={t("프로필 사진 미리보기")} />
+                  </span>
+                )}
+                <input
+                  type="file"
+                  aria-label={t("프로필 사진")}
+                  aria-describedby="profile-photo-description"
+                  accept={profilePhotoTypes.join(",")}
+                  disabled={viewer.pending}
+                  onChange={(event) => {
+                    selectPhoto(event.target.files?.[0]);
+                    event.target.value = "";
+                  }}
+                />
+                <small id="profile-photo-description">{t("JPEG·PNG·WebP, 최대 5MB")}</small>
+              </label>
+              {photoError && (
+                <p className="mb-3 text-sm text-rose-600" role="alert">
+                  {t(photoError)}
+                </p>
+              )}
+              <label className="mb-3 grid gap-2 text-sm">
+                {t("닉네임")}
+                <input
+                  className="settings-select"
+                  maxLength={20}
+                  value={draftProfile.nickname}
+                  placeholder={t("MOVIA 댄서")}
+                  autoComplete="nickname"
+                  onChange={(event) =>
+                    setDraftProfile({ ...draftProfile, nickname: event.target.value })
+                  }
+                />
+              </label>
+              <label className="mb-3 grid gap-2 text-sm">
+                {t("소개")}
+                <textarea
+                  className="settings-select"
+                  rows={3}
+                  maxLength={150}
+                  value={draftProfile.bio}
+                  onChange={(event) =>
+                    setDraftProfile({ ...draftProfile, bio: event.target.value })
+                  }
+                />
+              </label>
+              <h3 className="settings-subtitle">{t("국가 설정")}</h3>
+              <label className="mb-3 grid gap-2 text-sm">
+                {t("국가")}
+                <select
+                  className="settings-select"
+                  value={draftCountry ?? ""}
+                  onChange={(event) => setDraftCountry(event.target.value || null)}
+                >
+                  <option value="" disabled={viewer.preferences.country !== null}>
+                    {t("국가 미설정")}
+                  </option>
+                  {countryOptions.map((name) => (
+                    <option key={name} value={name}>
+                      {t(name)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </div>
+          <div className="my-settings-actions">
+            {viewer.error && (
+              <p className="settings-error" role="alert">
+                {t(viewer.error)}
+              </p>
             )}
-            <input
-              type="file"
-              aria-label={t("프로필 사진")}
-              aria-describedby="profile-photo-description"
-              accept={profilePhotoTypes.join(",")}
-              disabled={viewer.pending}
-              onChange={(event) => {
-                selectPhoto(event.target.files?.[0]);
-                event.target.value = "";
-              }}
-            />
-            <small id="profile-photo-description">{t("JPEG·PNG·WebP, 최대 5MB")}</small>
-          </label>
-          {photoError && (
-            <p className="mb-3 text-sm text-rose-600" role="alert">
-              {t(photoError)}
-            </p>
-          )}
-          <label className="mb-3 grid gap-2 text-sm">
-            {t("닉네임")}
-            <input
-              className="settings-select"
-              maxLength={20}
-              value={draftProfile.nickname}
-              placeholder={t("MOVIA 댄서")}
-              autoComplete="nickname"
-              onChange={(event) => {
-                setDraftProfile({ ...draftProfile, nickname: event.target.value });
-                setSettingsSaved(false);
-              }}
-            />
-          </label>
-          <label className="mb-3 grid gap-2 text-sm">
-            {t("소개")}
-            <textarea
-              className="settings-select"
-              rows={3}
-              maxLength={150}
-              value={draftProfile.bio}
-              onChange={(event) => {
-                setDraftProfile({ ...draftProfile, bio: event.target.value });
-                setSettingsSaved(false);
-              }}
-            />
-          </label>
-          <h3 className="settings-subtitle">{t("국가 설정")}</h3>
-          <label className="mb-3 grid gap-2 text-sm">
-            {t("국가")}
-            <select
-              className="settings-select"
-              value={draftCountry ?? ""}
-              onChange={(event) => {
-                setDraftCountry(event.target.value || null);
-                setSettingsSaved(false);
+            <button
+              type="button"
+              className="my-settings-save"
+              disabled={
+                viewer.pending ||
+                photoLoading ||
+                !viewer.initialized ||
+                !draftProfile.nickname.trim()
+              }
+              onClick={async () => {
+                const dialog = settingsDialog.current;
+                const avatar = draftAvatar.current;
+                const saved = await viewer.updateProfile(draftProfile, draftCountry, avatar);
+                if (!saved || !dialog?.open || settingsDialog.current !== dialog) return;
+                if (draftAvatar.current === avatar) draftAvatar.current = undefined;
+                setSettingsSaved(true);
+                dialog.close();
               }}
             >
-              <option value="" disabled={viewer.preferences.country !== null}>
-                {t("국가 미설정")}
-              </option>
-              {countryOptions.map((name) => (
-                <option key={name} value={name}>
-                  {t(name)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
-            disabled={
-              viewer.pending || photoLoading || !viewer.initialized || !draftProfile.nickname.trim()
-            }
-            onClick={async () => {
-              const avatar = draftAvatar.current;
-              const saved = await viewer.updateProfile(draftProfile, draftCountry, avatar);
-              if (saved && draftAvatar.current === avatar) draftAvatar.current = undefined;
-              setSettingsSaved(saved);
-            }}
-          >
-            {t("설정 저장")}
-          </button>
-          {settingsSaved && !viewer.error && (
-            <output className="settings-success mt-2 block text-sm">
-              {t("설정을 저장했어요.")}
-            </output>
-          )}
-        </section>
+              {t("설정 저장")}
+            </button>
+          </div>
+        </dialog>
+      )}
+      {settingsSaved && !settingsOpen && !viewer.error && (
+        <output className="settings-success">{t("설정을 저장했어요.")}</output>
       )}
       <section className="my-profile-card">
         <div className="my-profile-main">

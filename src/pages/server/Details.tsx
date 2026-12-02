@@ -1,3 +1,15 @@
+import {
+  ArrowUp,
+  Bookmark,
+  Camera,
+  Check,
+  ChevronRight,
+  Download,
+  Heart,
+  Layers,
+  Star,
+  Trash2,
+} from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
 import { Header } from "../../components/Header";
@@ -73,9 +85,27 @@ export function FrameDetails({ id, links, back }: Props) {
   );
 }
 
+function PostAvatar({ nickname, avatarUrl }: { nickname: string; avatarUrl: string | null }) {
+  return (
+    <span className="post-avatar" aria-hidden="true">
+      {Array.from(nickname.trim())[0]?.toLocaleUpperCase()}
+      {avatarUrl && (
+        <img
+          key={avatarUrl}
+          src={avatarUrl}
+          alt=""
+          onError={(event) => {
+            event.currentTarget.hidden = true;
+          }}
+        />
+      )}
+    </span>
+  );
+}
+
 export function PostDetails({ id, links, back, myId }: Props & { myId: string }) {
   const api = useServer();
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const action = useAction();
   const resource = useApiResource(
     useCallback((signal: AbortSignal) => api.getPost(id, { signal }), [api, id]),
@@ -107,11 +137,12 @@ export function PostDetails({ id, links, back, myId }: Props & { myId: string })
   return (
     <main className="app-page">
       <Header title={t("영상")} back={back} />
-      <section className="home-section">
+      <section className="px-5 pt-2">
         <RequestState {...resource} onRetry={resource.reload} />
         {p && (
           <>
             <video
+              className="block max-h-[65dvh] w-full rounded-2xl bg-black object-contain"
               src={p.videoUrl}
               poster={p.thumbnailUrl ?? undefined}
               playsInline
@@ -119,153 +150,35 @@ export function PostDetails({ id, links, back, myId }: Props & { myId: string })
               onPlaying={registerView}
             />
             <RequestState error={viewError} onRetry={registerView} />
-            <h1>{p.title}</h1>
-            {p.pickedAt && (
-              <p className="creator-pick-badge">
-                ★ {t("{0}의 크리에이터 픽", p.frame.creator.displayName)}
-              </p>
-            )}
-            <MediaRow
-              title={p.user.nickname}
-              image={p.user.avatarUrl}
-              onClick={() => links.user(p.user.id)}
-            />
-            <p>{p.caption}</p>
-            <div className="board-actions">
-              <button
-                type="button"
-                disabled={action.busy}
-                aria-pressed={p.likedByMe}
-                onClick={() =>
-                  void action.run(async (o) => {
-                    await api.setPostLike(id, !p.likedByMe, o);
-                    await resource.reload();
-                  })
-                }
-              >
-                {t("좋아요")} {p.likeCount}
-              </button>
-              <button
-                type="button"
-                disabled={action.busy}
-                aria-pressed={p.savedByMe}
-                onClick={() =>
-                  void action.run(async (o) => {
-                    await api.setPostSave(id, !p.savedByMe, o);
-                    await resource.reload();
-                  })
-                }
-              >
-                {t(p.savedByMe ? "저장 해제" : "저장")}
-              </button>
-              {myId === p.frame.creator.userId && p.visibility === "PUBLIC" && (
+            <div className="mt-4 flex items-start justify-between gap-3">
+              <h2 className="min-w-0 self-center text-[23px] leading-tight font-bold tracking-tight">
+                {p.title}
+              </h2>
+              {!reported && (
                 <button
                   type="button"
-                  disabled={action.busy}
-                  aria-pressed={Boolean(p.pickedAt)}
-                  onClick={() =>
-                    void action.run(async (o) => {
-                      await api.setPostPick(id, !p.pickedAt, o);
-                      await resource.reload();
-                    })
-                  }
+                  className="min-h-11 min-w-11 shrink-0 rounded-xl px-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--card-2)]"
+                  aria-expanded={reporting}
+                  aria-controls="post-report"
+                  onClick={() => setReporting(!reporting)}
                 >
-                  {t(p.pickedAt ? "픽 취소" : "크리에이터 픽으로 선정")}
-                </button>
-              )}
-              {myId === p.user.id && (
-                <button
-                  type="button"
-                  disabled={action.busy}
-                  onClick={() =>
-                    void action.run(async (o) => {
-                      const { url } = await api.getPostDownload(id, o);
-                      const a = document.createElement("a");
-                      a.href = url;
-                      a.download = "";
-                      a.click();
-                    })
-                  }
-                >
-                  {t("영상 파일 저장")}
+                  {t("신고")}
                 </button>
               )}
             </div>
-            <button type="button" className="primary-cta" onClick={() => links.capture(p.frame.id)}>
-              {t("챌린지 하기")}
-            </button>
-            <MediaRow
-              title={p.frame.title}
-              subtitle={p.frame.creator.displayName}
-              onClick={() => links.frame(p.frame.id)}
-            />
-            <h2>
-              {t("댓글")} {p.commentCount}
-            </h2>
-            <form
-              className="my-settings"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void action.run(async (o) => {
-                  commentKey.current ||= crypto.randomUUID();
-                  await api.addComment(id, body.trim(), commentKey.current, o);
-                  commentKey.current = "";
-                  setBody("");
-                  setRevision((x) => x + 1);
-                  await resource.reload();
-                });
-              }}
-            >
-              <input
-                aria-label={t("댓글")}
-                className="settings-select"
-                value={body}
-                maxLength={500}
-                disabled={action.busy}
-                onChange={(e) => {
-                  setBody(e.target.value);
-                  commentKey.current = "";
-                }}
-              />
-              <button type="submit" disabled={!body.trim() || action.busy}>
-                {t("댓글 등록")}
-              </button>
-            </form>
-            <PageList key={revision} load={comments}>
-              {(c) => (
-                <article className="my-video-card">
-                  <b>{c.user.nickname}</b>
-                  <p>{c.body}</p>
-                  {(c.mine || p.user.id === myId) && (
-                    <button
-                      type="button"
-                      className="my-video-action"
-                      disabled={action.busy}
-                      onClick={() =>
-                        void action.run(async (o) => {
-                          await api.deleteComment(c.id, o);
-                          setRevision((x) => x + 1);
-                          await resource.reload();
-                        })
-                      }
-                    >
-                      {t("댓글 삭제")}
-                    </button>
-                  )}
-                </article>
-              )}
-            </PageList>
-            {reported ? (
-              <output>{t("신고가 접수됐어요.")}</output>
-            ) : (
-              <button type="button" onClick={() => setReporting(!reporting)}>
-                {t("신고")}
-              </button>
+            {reported && (
+              <output className="mt-2 flex items-center gap-2 text-sm text-[var(--success)]">
+                <Check size={16} aria-hidden="true" />
+                {t("신고가 접수됐어요.")}
+              </output>
             )}
             {reporting && (
               <form
+                id="post-report"
+                className="post-report-form"
                 onSubmit={(e) => {
                   e.preventDefault();
+                  if (!reason.trim()) return;
                   void action.run(async (o) => {
                     await api.report("POST", id, reason.trim(), o);
                     setReporting(false);
@@ -273,18 +186,228 @@ export function PostDetails({ id, links, back, myId }: Props & { myId: string })
                   });
                 }}
               >
-                <input
-                  className="settings-select"
-                  aria-label={t("신고 사유")}
+                <label htmlFor="post-report-reason" className="text-sm font-semibold">
+                  {t("신고 사유")}
+                </label>
+                <textarea
+                  id="post-report-reason"
+                  className="settings-select text-sm"
+                  rows={2}
                   value={reason}
+                  disabled={action.busy}
                   maxLength={300}
                   onChange={(e) => setReason(e.target.value)}
                 />
-                <button type="submit" disabled={!reason.trim() || action.busy}>
+                <button
+                  type="submit"
+                  className="post-report-submit"
+                  disabled={!reason.trim() || action.busy}
+                >
                   {t("신고 보내기")}
                 </button>
               </form>
             )}
+            {p.pickedAt && (
+              <p className="creator-pick-badge">
+                ★ {t("{0}의 크리에이터 픽", p.frame.creator.displayName)}
+              </p>
+            )}
+            {p.caption && (
+              <p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap text-[var(--text-secondary)]">
+                {p.caption}
+              </p>
+            )}
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <button type="button" className="post-author" onClick={() => links.user(p.user.id)}>
+                <PostAvatar {...p.user} />
+                <span>{p.user.nickname}</span>
+              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  className="post-icon-action post-like"
+                  aria-label={`${t("좋아요")} ${p.likeCount.toLocaleString(locale)}`}
+                  title={t("좋아요")}
+                  disabled={action.busy}
+                  aria-pressed={p.likedByMe}
+                  onClick={() =>
+                    void action.run(async (o) => {
+                      await api.setPostLike(id, !p.likedByMe, o);
+                      await resource.reload();
+                    })
+                  }
+                >
+                  <Heart size={19} aria-hidden="true" />
+                  <span>{p.likeCount.toLocaleString(locale)}</span>
+                </button>
+                <button
+                  type="button"
+                  className="post-icon-action"
+                  aria-label={t(p.savedByMe ? "저장 해제" : "저장")}
+                  title={t(p.savedByMe ? "저장 해제" : "저장")}
+                  disabled={action.busy}
+                  aria-pressed={p.savedByMe}
+                  onClick={() =>
+                    void action.run(async (o) => {
+                      await api.setPostSave(id, !p.savedByMe, o);
+                      await resource.reload();
+                    })
+                  }
+                >
+                  <Bookmark size={19} aria-hidden="true" />
+                </button>
+                {myId === p.frame.creator.userId && p.visibility === "PUBLIC" && (
+                  <button
+                    type="button"
+                    className="post-icon-action"
+                    aria-label={t(p.pickedAt ? "픽 취소" : "크리에이터 픽으로 선정")}
+                    title={t(p.pickedAt ? "픽 취소" : "크리에이터 픽으로 선정")}
+                    disabled={action.busy}
+                    aria-pressed={Boolean(p.pickedAt)}
+                    onClick={() =>
+                      void action.run(async (o) => {
+                        await api.setPostPick(id, !p.pickedAt, o);
+                        await resource.reload();
+                      })
+                    }
+                  >
+                    <Star size={18} aria-hidden="true" />
+                  </button>
+                )}
+                {myId === p.user.id && (
+                  <button
+                    type="button"
+                    className="post-icon-action"
+                    aria-label={t("영상 파일 저장")}
+                    title={t("영상 파일 저장")}
+                    disabled={action.busy}
+                    onClick={() =>
+                      void action.run(async (o) => {
+                        const { url } = await api.getPostDownload(id, o);
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = "";
+                        a.click();
+                      })
+                    }
+                  >
+                    <Download size={18} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="post-challenge">
+              <button
+                type="button"
+                className="flex min-h-11 min-w-0 items-center gap-2.5 text-left"
+                onClick={() => links.frame(p.frame.id)}
+              >
+                <span className="post-frame-icon">
+                  <Layers size={19} aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <strong className="flex items-center gap-1 text-sm">
+                    <span className="truncate">{p.frame.title}</span>
+                    <ChevronRight size={14} className="shrink-0" aria-hidden="true" />
+                  </strong>
+                  <span className="block truncate text-xs text-[var(--text-secondary)]">
+                    {p.frame.creator.displayName}
+                  </span>
+                </span>
+              </button>
+              <button
+                type="button"
+                className="post-challenge-cta"
+                onClick={() => links.capture(p.frame.id)}
+              >
+                <Camera size={17} aria-hidden="true" />
+                {t("챌린지 하기")}
+              </button>
+            </div>
+            <section
+              className="mt-6 border-t border-[var(--line)] pt-5"
+              aria-labelledby="post-comments-heading"
+            >
+              <h2
+                id="post-comments-heading"
+                className="flex items-baseline gap-2 text-lg font-bold"
+              >
+                {t("댓글")}{" "}
+                <span className="text-sm font-semibold text-[var(--muted)]">
+                  {p.commentCount.toLocaleString(locale)}
+                </span>
+              </h2>
+              <form
+                className="post-comment-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!body.trim()) return;
+                  void action.run(async (o) => {
+                    commentKey.current ||= crypto.randomUUID();
+                    await api.addComment(id, body.trim(), commentKey.current, o);
+                    commentKey.current = "";
+                    setBody("");
+                    setRevision((x) => x + 1);
+                    await resource.reload();
+                  });
+                }}
+              >
+                <input
+                  aria-label={t("댓글")}
+                  placeholder={t("댓글 남기기…")}
+                  className="min-w-0 flex-1 bg-transparent px-2 text-base"
+                  value={body}
+                  maxLength={500}
+                  disabled={action.busy}
+                  onChange={(e) => {
+                    setBody(e.target.value);
+                    commentKey.current = "";
+                  }}
+                />
+                <button
+                  type="submit"
+                  className="post-comment-send"
+                  aria-label={t("댓글 등록")}
+                  title={t("댓글 등록")}
+                  disabled={!body.trim() || action.busy}
+                >
+                  <ArrowUp size={19} aria-hidden="true" />
+                </button>
+              </form>
+              <div className="post-comments">
+                <PageList key={revision} load={comments} emptyMessage={t("아직 댓글이 없어요.")}>
+                  {(c) => (
+                    <article className="flex items-start gap-2.5 py-3">
+                      <PostAvatar {...c.user} />
+                      <div className="min-w-0 flex-1">
+                        <b className="block text-[13px] font-semibold">{c.user.nickname}</b>
+                        <p className="mt-0.5 text-sm leading-relaxed whitespace-pre-wrap">
+                          {c.body}
+                        </p>
+                      </div>
+                      {(c.mine || p.user.id === myId) && (
+                        <button
+                          type="button"
+                          className="post-icon-action shrink-0"
+                          aria-label={t("댓글 삭제")}
+                          title={t("댓글 삭제")}
+                          disabled={action.busy}
+                          onClick={() =>
+                            void action.run(async (o) => {
+                              await api.deleteComment(c.id, o);
+                              setRevision((x) => x + 1);
+                              await resource.reload();
+                            })
+                          }
+                        >
+                          <Trash2 size={15} aria-hidden="true" />
+                        </button>
+                      )}
+                    </article>
+                  )}
+                </PageList>
+              </div>
+            </section>
           </>
         )}
         <RequestState error={action.error} />

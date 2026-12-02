@@ -120,6 +120,7 @@
   text-align: center;
 }
 .social-stack {
+  --login-button-radius: 15px;
   --login-button-scale: 1.25;
   margin-top: 20px;
   display: grid;
@@ -127,16 +128,33 @@
   gap: 9px;
 }
 .login-google-button:not([hidden]) {
+  position: relative;
   display: grid;
   justify-items: center;
   /* Google renders its large button at 40px. Scale the entire control uniformly. */
   min-height: 40px;
   line-height: 0;
+  border-radius: calc(var(--login-button-radius) / var(--login-button-scale));
+  overflow: clip;
   zoom: var(--login-button-scale);
+}
+.login-google-button:not(:empty)::after {
+  /* Restore the Google outline along the clipped corners. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: calc(1px / var(--login-button-scale)) solid #747775;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.login-google-button:focus-within,
+.login-google-button[data-frame-focused] {
+  outline: calc(2px / var(--login-button-scale)) solid #b89cff;
+  outline-offset: calc(2px / var(--login-button-scale));
 }
 .social {
   height: calc(40px * var(--login-button-scale));
-  border-radius: 15px;
+  border-radius: var(--login-button-radius);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -55,10 +55,12 @@ export function PageList<T extends { id: string }>({
   load,
   children,
   initial,
+  emptyMessage,
 }: {
   load: (query: CursorQuery, options: RequestOptions) => Promise<CursorPage<T>>;
   children: (item: T, index: number) => ReactNode;
   initial?: CursorPage<T>;
+  emptyMessage?: string;
 }) {
   const { t } = useLanguage();
   const [page, setPage] = useState<{ before: T[]; cursor?: string }>({ before: [] });
@@ -83,7 +85,7 @@ export function PageList<T extends { id: string }>({
         <div key={item.id}>{children(item, index)}</div>
       ))}
       {!resource.loading && !resource.error && !items.length && (
-        <p className="collection-empty">{t("아직 항목이 없어요.")}</p>
+        <p className="collection-empty">{emptyMessage ?? t("아직 항목이 없어요.")}</p>
       )}
       {resource.data?.nextCursor && (
         <button

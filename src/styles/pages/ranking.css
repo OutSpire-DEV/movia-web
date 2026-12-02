@@ -213,6 +213,10 @@
   font-size: 12px;
   line-height: 1.45;
 }
+.leaderboard-periods button[aria-pressed="true"] {
+  color: var(--on-primary);
+  background: #6d28d9;
+}
 .leaderboard-row {
   display: grid;
   grid-template-columns: 30px 1fr;

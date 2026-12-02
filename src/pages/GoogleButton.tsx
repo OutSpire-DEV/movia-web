@@ -9,7 +9,7 @@ type GoogleIdentity = {
   }) => void;
   renderButton: (
     element: HTMLElement,
-    options: { theme: "outline"; size: "large"; shape?: "pill"; width?: string },
+    options: { theme: "outline"; size: "large"; width?: string },
   ) => void;
 };
 declare global {
@@ -55,6 +55,8 @@ export function GoogleButton({
     let alive = true;
     const element = host.current;
     let observer: ResizeObserver | undefined;
+    const focusEvents = new AbortController();
+    let focusUpdate = 0;
     const showRetry = () => {
       if (!alive) return;
       observer?.disconnect();
@@ -75,14 +77,31 @@ export function GoogleButton({
           return;
         }
 
+        // Focus inside Google's iframe does not match :focus-within on the host.
+        const updateFrameFocus = () => {
+          cancelAnimationFrame(focusUpdate);
+          focusUpdate = requestAnimationFrame(() => {
+            const active = document.activeElement;
+            element.toggleAttribute(
+              "data-frame-focused",
+              active instanceof HTMLIFrameElement &&
+                element.contains(active) &&
+                document.hasFocus(),
+            );
+          });
+        };
+        window.addEventListener("blur", updateFrameFocus, { signal: focusEvents.signal });
+        window.addEventListener("focus", updateFrameFocus, { signal: focusEvents.signal });
+
         let renderedWidth = 0;
         observer = new ResizeObserver(([entry]) => {
           const width = Math.min(400, Math.floor(entry.contentRect.width));
           if (!alive || width <= 0 || width === renderedWidth) return;
           renderedWidth = width;
+          element.removeAttribute("data-frame-focused");
           element.replaceChildren();
           try {
-            identity.renderButton(element, { ...options, shape: "pill", width: String(width) });
+            identity.renderButton(element, { ...options, width: String(width) });
           } catch {
             showRetry();
           }
@@ -93,6 +112,9 @@ export function GoogleButton({
     return () => {
       alive = false;
       observer?.disconnect();
+      focusEvents.abort();
+      cancelAnimationFrame(focusUpdate);
+      element?.removeAttribute("data-frame-focused");
       element?.replaceChildren();
     };
   }, [clientId, matchLoginButton, onCredential, retry]);

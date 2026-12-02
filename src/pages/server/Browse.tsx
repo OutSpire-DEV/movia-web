@@ -175,7 +175,7 @@ export function HotBoard({ links }: { links: BrowseLinks }) {
         <p className="leaderboard-note">
           {t("좋아요·댓글·조회수로 매긴 순위예요. 새 영상도 반응이 빠르면 바로 올라가요.")}
         </p>
-        <div className="library-tabs">
+        <div className="library-tabs leaderboard-periods">
           {(["24h", "7d", "30d"] as const).map((p) => (
             <button type="button" aria-pressed={period === p} key={p} onClick={() => setPeriod(p)}>
               {p}
