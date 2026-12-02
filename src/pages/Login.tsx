@@ -82,7 +82,7 @@ export function Login({ setLanguage }: { setLanguage: (language: Language) => vo
         </fieldset>
         <div className="social-stack">
           {googleId ? (
-            <GoogleButton clientId={googleId} onCredential={login} />
+            <GoogleButton clientId={googleId} matchLoginButton onCredential={login} />
           ) : (
             <>
               <button

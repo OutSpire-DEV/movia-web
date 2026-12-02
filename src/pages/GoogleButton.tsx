@@ -7,7 +7,10 @@ type GoogleIdentity = {
     client_id: string;
     callback: (response: { credential: string }) => void;
   }) => void;
-  renderButton: (element: HTMLElement, options: { theme: "outline"; size: "large" }) => void;
+  renderButton: (
+    element: HTMLElement,
+    options: { theme: "outline"; size: "large"; shape?: "pill"; width?: string },
+  ) => void;
 };
 declare global {
   interface Window {
@@ -37,9 +40,11 @@ function loadGoogle() {
 
 export function GoogleButton({
   clientId,
+  matchLoginButton = false,
   onCredential,
 }: {
   clientId: string;
+  matchLoginButton?: boolean;
   onCredential: (credential: string) => void;
 }) {
   const { t } = useLanguage();
@@ -49,6 +54,12 @@ export function GoogleButton({
   useEffect(() => {
     let alive = true;
     const element = host.current;
+    let observer: ResizeObserver | undefined;
+    const showRetry = () => {
+      if (!alive) return;
+      observer?.disconnect();
+      setFailed(true);
+    };
     void loadGoogle()
       .then((identity) => {
         if (!alive || !element) return;
@@ -58,22 +69,44 @@ export function GoogleButton({
             if (alive) onCredential(response.credential);
           },
         });
-        identity.renderButton(element, { theme: "outline", size: "large" });
+        const options = { theme: "outline", size: "large" } as const;
+        if (!matchLoginButton) {
+          identity.renderButton(element, options);
+          return;
+        }
+
+        let renderedWidth = 0;
+        observer = new ResizeObserver(([entry]) => {
+          const width = Math.min(400, Math.floor(entry.contentRect.width));
+          if (!alive || width <= 0 || width === renderedWidth) return;
+          renderedWidth = width;
+          element.replaceChildren();
+          try {
+            identity.renderButton(element, { ...options, shape: "pill", width: String(width) });
+          } catch {
+            showRetry();
+          }
+        });
+        observer.observe(element);
       })
-      .catch(() => {
-        if (alive) setFailed(true);
-      });
+      .catch(showRetry);
     return () => {
       alive = false;
+      observer?.disconnect();
       element?.replaceChildren();
     };
-  }, [clientId, onCredential, retry]);
+  }, [clientId, matchLoginButton, onCredential, retry]);
   return (
     <>
-      <div ref={host} />
+      <div
+        ref={host}
+        className={matchLoginButton ? "login-google-button" : undefined}
+        hidden={failed}
+      />
       {failed && (
         <button
           type="button"
+          className={matchLoginButton ? "social google" : undefined}
           onClick={() => {
             setFailed(false);
             setRetry((value) => value + 1);

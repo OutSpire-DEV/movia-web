@@ -13,11 +13,9 @@
     grid-template-rows: 31dvh 1fr;
   }
   .social-stack {
+    --login-button-scale: 1.125;
     margin-top: 13px;
     gap: 7px;
-  }
-  .social {
-    height: 45px;
   }
   .login-panel h1 {
     font-size: 25px;

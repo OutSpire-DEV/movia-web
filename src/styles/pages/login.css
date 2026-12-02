@@ -120,12 +120,22 @@
   text-align: center;
 }
 .social-stack {
+  --login-button-scale: 1.25;
   margin-top: 20px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 9px;
 }
+.login-google-button:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  /* Google renders its large button at 40px. Scale the entire control uniformly. */
+  min-height: 40px;
+  line-height: 0;
+  zoom: var(--login-button-scale);
+}
 .social {
-  height: 50px;
+  height: calc(40px * var(--login-button-scale));
   border-radius: 15px;
   display: flex;
   align-items: center;
