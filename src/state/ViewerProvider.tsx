@@ -12,6 +12,7 @@ import { languages, LocaleContext, useLanguage } from "../i18n/language";
 import {
   type ApiClient,
   defaultPreferences,
+  type Preferences,
   type ViewerData,
   type ViewerProfile,
   type ViewerState,
@@ -20,6 +21,7 @@ import {
 function normalizeViewer(value: unknown): ViewerState {
   const source = value && typeof value === "object" ? (value as Partial<ViewerState>) : {};
   const profile = source.profile;
+  const country = source.preferences?.country;
   return {
     profile: {
       nickname: typeof profile?.nickname === "string" ? profile.nickname.trim().slice(0, 20) : "",
@@ -29,10 +31,7 @@ function normalizeViewer(value: unknown): ViewerState {
     followerCount: source.followerCount,
     followingCount: source.followingCount,
     preferences: {
-      country:
-        typeof source.preferences?.country === "string"
-          ? source.preferences.country
-          : defaultPreferences.country,
+      country: typeof country === "string" && country.trim() ? country : defaultPreferences.country,
       language: defaultPreferences.language,
     },
   };
@@ -47,7 +46,11 @@ type ViewerContextValue = ViewerState & {
   initialized: boolean;
   pending: boolean;
   error: string | null;
-  updateProfile: (profile: ViewerProfile, country: string, avatar?: Blob) => Promise<boolean>;
+  updateProfile: (
+    profile: ViewerProfile,
+    country: Preferences["country"],
+    avatar?: Blob,
+  ) => Promise<boolean>;
 };
 
 const ViewerContext = createContext<ViewerContextValue | null>(null);
@@ -55,8 +58,9 @@ const ViewerContext = createContext<ViewerContextValue | null>(null);
 export function ViewerProvider({ children, api }: { children: ReactNode; api: ApiClient }) {
   const [state, setState] = useState(() => normalizeViewer(null));
   const { language, t } = useLanguage();
+  const { country } = state.preferences;
   const locale =
-    language === "English" && ["인도", "IN"].includes(state.preferences.country)
+    language === "English" && (country === "인도" || country === "IN")
       ? "en-IN"
       : languages[language];
   const [initialized, setInitialized] = useState(false);
@@ -200,7 +204,7 @@ export function ViewerProvider({ children, api }: { children: ReactNode; api: Ap
           updateProfile: (profile, country, avatar) => {
             const nickname = profile.nickname.trim();
             const bio = profile.bio.trim();
-            if (nickname.length > 20 || bio.length > 150 || !country.trim()) {
+            if (nickname.length > 20 || bio.length > 150 || country?.trim() === "") {
               setError("닉네임은 20자, 소개는 150자 이내로 입력해 주세요.");
               return Promise.resolve(false);
             }

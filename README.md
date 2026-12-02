@@ -17,7 +17,7 @@ React PWA for **MOVIA**. Fans pick a creator's dance **frame** (the creator cut 
 - **Social**: likes, saves, comments, follows, notifications, reports, and downloading your own videos.
 - **Creator studio**: apply as a creator, upload a source dance video, watch background-removal progress, then publish the frame.
 - **Installable PWA**: works from the home screen, opens offline, and updates in place.
-- Languages: English (default), Korean, Japanese. The default country is India.
+- **Languages**: English (default), Korean, Japanese. Viewers can optionally choose a country in their MY profile.
 
 ## Run it locally
 

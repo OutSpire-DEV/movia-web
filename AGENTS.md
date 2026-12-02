@@ -65,7 +65,7 @@ Run `pnpm test` for unit/integration coverage, `pnpm test:e2e` for user/media br
 
 ## Current Implementation Boundaries
 
-New viewers default to India and English; keep existing saved country/language choices. MY edits only nickname/bio/country/photo, matching the server profile contract, in the current local viewer model. Profile photos allow JPEG/PNG/WebP up to 5 MiB. Server profile country uses ISO alpha-2 (`IN`) while legacy viewer preferences use country labels. English/India number formatting uses en-IN and dates use the device timezone.
+New viewers start with no country and default to English. Viewers can choose a country in MY, and existing saved country/language choices are retained. MY edits only nickname/bio/country/photo, matching the server profile contract, in the current local viewer model. Profile photos allow JPEG/PNG/WebP up to 5 MiB. Server profile country uses ISO alpha-2 (`IN`) while legacy viewer preferences use country labels. English/India number formatting uses en-IN and dates use the device timezone.
 
 Language is device-only under `movia.language.v1`; never put it in ViewerData, activity/profile save requests, or the activity cache. Migrate legacy cache language without overriding an existing dedicated language value. The backend client's updateMyProfile uploads AVATAR bytes before PATCHing only nickname/bio/country/avatarKey in the authenticated MY screen.
 

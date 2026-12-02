@@ -45,8 +45,7 @@ function viewer(profile: MyProfile): ViewerData {
     preferences: {
       country:
         Object.keys(countryCodes).find((key) => countryCodes[key] === profile.country) ??
-        profile.country ??
-        "인도",
+        profile.country,
     },
     followerCount: profile.followerCount,
     followingCount: profile.followingCount,
@@ -105,12 +104,13 @@ export function createServerRuntime(server: BackendClient, scope: string): ApiCl
       return viewer(await server.getMe(options));
     },
     async updateViewer(data, options) {
+      const { country } = data.preferences;
       return viewer(
         await server.updateMyProfile(
           {
             nickname: data.profile?.nickname,
             bio: data.profile?.bio,
-            country: countryCodes[data.preferences.country] ?? data.preferences.country,
+            country: country === null ? undefined : (countryCodes[country] ?? country),
           },
           options?.avatar,
           options,

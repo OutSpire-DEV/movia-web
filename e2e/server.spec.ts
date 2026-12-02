@@ -128,6 +128,15 @@ test("게스트 세션으로 게시물, 프레임, 크리에이터와 MY를 실�
   await page.reload();
   await page.getByRole("button", { name: "MY", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Server guest" })).toBeVisible();
+  const library = page.getByRole("button", { name: "영상·프레임 보관함" });
+  const studio = page.getByRole("button", { name: /크리에이터 스튜디오로 전환/ });
+  const collectionTabs = page.getByRole("group", { name: "내 활동" }).getByRole("button");
+  await expect(library.or(studio).or(collectionTabs)).toHaveText([
+    "영상·프레임 보관함",
+    /크리에이터 스튜디오로 전환/,
+    "내 챌린지",
+    "저장",
+  ]);
   await page.getByRole("button", { name: "저장", exact: true }).click();
   await expect(page.getByRole("button", { name: /Nina frame/ })).toBeVisible();
   expire = true;

@@ -7,7 +7,7 @@ export async function serveAccount(page: Page, overlay = false) {
     role: "FAN",
     provider: "GUEST",
     nickname: "Fan",
-    country: "IN",
+    country: null as string | null,
     bio: "",
     avatarUrl: "",
     followerCount: 0,
@@ -47,7 +47,8 @@ export async function serveAccount(page: Page, overlay = false) {
           const { nickname, bio, country, avatarKey } = request.postDataJSON();
           Object.assign(
             profile,
-            { nickname, bio, country },
+            { nickname, bio },
+            country === undefined ? {} : { country },
             avatarKey ? { avatarUrl: "/test-media" } : {},
           );
         }

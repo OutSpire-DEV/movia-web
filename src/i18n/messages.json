@@ -1115,6 +1115,10 @@
     "en": "Country settings",
     "ja": "国の設定"
   },
+  "국가 미설정": {
+    "en": "Country not set",
+    "ja": "国は未設定"
+  },
   "설정 저장": {
     "en": "Save settings",
     "ja": "設定を保存"

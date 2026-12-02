@@ -111,9 +111,8 @@ export function MyPage({
     setSettingsSaved(false);
     setSettingsOpen(true);
   };
-  const countryOptions = countries.includes(draftCountry)
-    ? countries
-    : [draftCountry, ...countries];
+  const countryOptions =
+    draftCountry && !countries.includes(draftCountry) ? [draftCountry, ...countries] : countries;
   return (
     <main className="app-page">
       <Header
@@ -200,12 +199,15 @@ export function MyPage({
             {t("국가")}
             <select
               className="settings-select"
-              value={draftCountry}
+              value={draftCountry ?? ""}
               onChange={(event) => {
-                setDraftCountry(event.target.value);
+                setDraftCountry(event.target.value || null);
                 setSettingsSaved(false);
               }}
             >
+              <option value="" disabled={viewer.preferences.country !== null}>
+                {t("국가 미설정")}
+              </option>
               {countryOptions.map((name) => (
                 <option key={name} value={name}>
                   {t(name)}
@@ -247,7 +249,7 @@ export function MyPage({
           <div>
             <p className="eyebrow">MY MOVIA</p>
             <h1>{viewer.profile?.nickname || t("MOVIA 댄서")}</h1>
-            <span>{t(viewer.preferences.country)}</span>
+            {viewer.initialized && <span>{t(viewer.preferences.country ?? "국가 미설정")}</span>}
             {viewer.profile?.bio && <p className="my-bio">{viewer.profile.bio}</p>}
           </div>
           <button
@@ -280,6 +282,20 @@ export function MyPage({
         </div>
       </section>
       <PremiumTeaser />
+      <button type="button" className="my-library-link" onClick={onLibrary}>
+        <Layers3 size={18} />
+        {t("영상·프레임 보관함")} <ChevronRight size={16} />
+      </button>
+      <button type="button" className="creator-entry" onClick={onCreator}>
+        <div>
+          <Sparkles size={21} />
+          <span>
+            <small>{t("CREATOR MODE")}</small>
+            <b>{t("크리에이터 스튜디오로 전환")}</b>
+          </span>
+        </div>
+        <ChevronRight size={19} />
+      </button>
       <fieldset className="my-collections min-w-0" aria-label={t("내 활동")}>
         <button
           type="button"
@@ -311,20 +327,6 @@ export function MyPage({
           <ArrowUpRight size={15} />
         </button>
       </section>
-      <button type="button" className="my-library-link" onClick={onLibrary}>
-        <Layers3 size={18} />
-        {t("영상·프레임 보관함")} <ChevronRight size={16} />
-      </button>
-      <button type="button" className="creator-entry" onClick={onCreator}>
-        <div>
-          <Sparkles size={21} />
-          <span>
-            <small>{t("CREATOR MODE")}</small>
-            <b>{t("크리에이터 스튜디오로 전환")}</b>
-          </span>
-        </div>
-        <ChevronRight size={19} />
-      </button>
     </main>
   );
 }

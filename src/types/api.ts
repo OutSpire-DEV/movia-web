@@ -13,8 +13,8 @@ export type ApiErrorCode =
   | "ABORTED";
 export type RequestOptions = { signal?: AbortSignal };
 /** Local display preferences; language is persisted only under movia.language.v1. */
-export type Preferences = { country: string; language: string };
-export const defaultPreferences: Preferences = { country: "인도", language: "English" };
+export type Preferences = { country: string | null; language: string };
+export const defaultPreferences: Preferences = { country: null, language: "English" };
 export type ViewerProfile = { nickname: string; bio: string; avatarUrl?: string | null };
 export type ViewerState = {
   profile?: ViewerProfile;
@@ -23,7 +23,9 @@ export type ViewerState = {
   preferences: Preferences;
 };
 /** API activity/profile data never contains the device's language preference. */
-export type ViewerData = Omit<ViewerState, "preferences"> & { preferences: { country: string } };
+export type ViewerData = Omit<ViewerState, "preferences"> & {
+  preferences: Pick<Preferences, "country">;
+};
 export type ViewerSaveOptions = RequestOptions & { avatar?: Blob };
 type SubmissionStatus = "published";
 export type Submission = {

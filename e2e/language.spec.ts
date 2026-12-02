@@ -11,6 +11,8 @@ const scenarios = [
     locale: "en",
     languageLabel: "Preferred language",
     countryLabel: "Country",
+    countryUnset: "Country not set",
+    savedCountry: "Japan",
     guest: "Continue as guest",
     home: "Recommended challenges",
     settings: "Settings",
@@ -22,6 +24,8 @@ const scenarios = [
     locale: "ko",
     languageLabel: "선호 언어",
     countryLabel: "국가",
+    countryUnset: "국가 미설정",
+    savedCountry: "일본",
     guest: "게스트로 시작",
     home: "추천 챌린지",
     settings: "설정",
@@ -33,6 +37,8 @@ const scenarios = [
     locale: "ja",
     languageLabel: "言語",
     countryLabel: "国",
+    countryUnset: "国は未設定",
+    savedCountry: "日本",
     guest: "ゲストとして始める",
     home: "おすすめチャレンジ",
     settings: "設定",
@@ -76,6 +82,7 @@ for (const scenario of scenarios) {
     await expect(page.getByRole("combobox")).toHaveCount(0);
     await expect(page.getByRole("group", { name: scenario.languageLabel })).toHaveCount(0);
     await page.getByRole("button", { name: "MY", exact: true }).click();
+    await expect(page.getByText(scenario.countryUnset, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: scenario.settings, exact: true }).click();
     await expect(page.getByRole("heading", { name: scenario.settings, exact: true })).toBeVisible();
     const settings = page.getByRole("region", { name: scenario.settings, exact: true });
@@ -85,7 +92,7 @@ for (const scenario of scenarios) {
       name: scenario.countryLabel,
       exact: true,
     });
-    await expect(countrySelect).toHaveValue("인도");
+    await expect(countrySelect).toHaveValue("");
     await countrySelect.selectOption("일본");
     await page.getByRole("button", { name: scenario.save, exact: true }).click();
     await expect(settings.getByRole("status")).toHaveText(scenario.saved);
@@ -93,19 +100,19 @@ for (const scenario of scenarios) {
     await page.reload();
     await expect(page.getByRole("heading", { name: scenario.home })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", scenario.locale);
+    await page.getByRole("button", { name: "MY", exact: true }).click();
+    await expect(page.getByText(scenario.savedCountry, { exact: true })).toBeVisible();
   });
 }
 
-test("India profile changes persist without changing the login language", async ({
-  page,
-}, testInfo) => {
+test("a guest can save a profile before choosing India", async ({ page }, testInfo) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.getByRole("button", { name: "Device preview" })).toHaveCount(0);
   await page.getByRole("button", { name: "Continue as guest" }).click();
   await page.getByRole("button", { name: "MY", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Fan" })).toBeVisible();
-  await expect(page.getByText("India", { exact: true })).toBeVisible();
+  await expect(page.getByText("Country not set", { exact: true })).toBeVisible();
   await expect(page.getByText(/Seoul, Korea|Hana Kim|hana.moves/)).toHaveCount(0);
   await page.getByRole("button", { name: "Edit profile", exact: true }).click();
   await page.getByRole("textbox", { name: "Nickname", exact: true }).fill("Ananya Rao");
@@ -118,8 +125,25 @@ test("India profile changes persist without changing the login language", async 
   await expect(
     page.getByRole("img", { name: "Profile photo preview", exact: true }),
   ).toHaveJSProperty("naturalWidth", 192);
-  await expect(page.getByRole("combobox", { name: "Country", exact: true })).toHaveValue("인도");
-  await page.getByRole("button", { name: "Save settings", exact: true }).click();
+  const countrySelect = page.getByRole("combobox", { name: "Country", exact: true });
+  const save = page.getByRole("button", { name: "Save settings", exact: true });
+  await expect(countrySelect).toHaveValue("");
+  const [profileUpdate] = await Promise.all([
+    page.waitForRequest((request) => request.url().endsWith("/me") && request.method() === "PATCH"),
+    save.click(),
+  ]);
+  expect(profileUpdate.postDataJSON()).not.toHaveProperty("country");
+  await expect(page.getByRole("status")).toHaveText("Settings saved.");
+  await page.reload();
+  await page.getByRole("button", { name: "MY", exact: true }).click();
+  await expect(page.getByText("Country not set", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Edit profile", exact: true }).click();
+  await countrySelect.selectOption("인도");
+  const [countryUpdate] = await Promise.all([
+    page.waitForRequest((request) => request.url().endsWith("/me") && request.method() === "PATCH"),
+    save.click(),
+  ]);
+  expect(countryUpdate.postDataJSON()).toHaveProperty("country", "IN");
   await expect(page.getByRole("status")).toHaveText("Settings saved.");
   await page.reload();
   await page.getByRole("button", { name: "MY", exact: true }).click();
