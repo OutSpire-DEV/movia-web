@@ -4,6 +4,7 @@ import { Header } from "../../../components/Header";
 import { IconButton } from "../../../components/IconButton";
 import { useLanguage } from "../../../i18n/language";
 import type { CompleteStepProps } from "../model";
+import { FanSurvey } from "./FanSurvey";
 
 export function CompleteStep({
   selectedFrame,
@@ -69,6 +70,7 @@ export function CompleteStep({
           </span>
         </div>
       </div>
+      <FanSurvey />
       <section className="complete-video">
         {submission.videoUrl || recordedUrl ? (
           <video

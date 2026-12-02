@@ -1,4 +1,4 @@
-import type { RequestOptions } from "../../types/api";
+import type { FeedbackInput, RequestOptions } from "../../types/api";
 import type {
   CreateFrameInput,
   CreatePostInput,
@@ -174,6 +174,13 @@ export function createEndpointsApi(http: HttpClient) {
         authenticated: true,
       }),
 
+    sendFeedback: async (input: FeedbackInput, options?: RequestOptions) =>
+      http.request<{ saved: boolean }>("feedback", {
+        ...options,
+        method: "POST",
+        body: input,
+        authenticated: true,
+      }),
     getPost: async (id: string, options?: RequestOptions) =>
       http.request<Post>(`posts/${encodeURIComponent(id)}`, options),
     getPostDownload: async (id: string, options?: RequestOptions) =>

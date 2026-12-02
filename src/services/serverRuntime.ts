@@ -117,6 +117,9 @@ export function createServerRuntime(server: BackendClient, scope: string): ApiCl
         ),
       );
     },
+    async sendFeedback(input, options) {
+      return server.sendFeedback(input, options);
+    },
     async listSubmissions(options) {
       return (await collectPages(server.listMyPosts, options)).map(submission);
     },

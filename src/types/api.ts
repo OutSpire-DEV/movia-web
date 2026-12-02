@@ -52,6 +52,13 @@ export type SubmitVideoInput = {
   /** Server composition options, such as the frame box placed on the capture screen. */
   composite?: CameraSubmissionInput["composite"];
 };
+export const feedbackUseAnswers = ["weekly", "monthly", "try_once", "not_sure"] as const;
+export const feedbackPriceAnswers = ["free_only", "inr_49", "inr_99", "inr_149"] as const;
+export interface FeedbackInput {
+  wouldUse: (typeof feedbackUseAnswers)[number];
+  priceAnswer: (typeof feedbackPriceAnswers)[number];
+}
+
 export interface ApiClient {
   readonly draftScope?: string;
   listChallenges(options?: RequestOptions): Promise<Challenge[]>;
@@ -64,4 +71,6 @@ export interface ApiClient {
     options?: RequestOptions & { onProgress?: (value: CameraSubmissionProgress) => void },
   ): Promise<Submission>;
   listSubmissions(options?: RequestOptions): Promise<Submission[]>;
+  /** Optional one-tap fan survey; clients without a server simply omit it. */
+  sendFeedback?(input: FeedbackInput, options?: RequestOptions): Promise<unknown>;
 }
