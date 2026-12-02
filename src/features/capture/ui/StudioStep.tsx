@@ -166,7 +166,14 @@ export function StudioStep({
           {reference.muted ? <VolumeX size={21} /> : <Volume2 size={21} />}
         </button>
       </div>
-      <div className="studio-media-panel" hidden={busy}>
+      <div
+        className={`studio-media-panel${
+          reference.videoSource === "frame" && !reference.videoError && !reference.videoLoading
+            ? " compact"
+            : ""
+        }`}
+        hidden={busy}
+      >
         <ReferencePicker
           reference={reference}
           videoRef={referenceVideoRef}
