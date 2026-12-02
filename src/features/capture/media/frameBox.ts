@@ -68,7 +68,8 @@ export function placementFromFrameBox(box: FrameBox, mirror?: boolean): Composit
   };
 }
 
-const landscapeQuery = "(orientation: landscape)";
+// Phones and tablets follow how they are held. Desktop webcams keep the portrait capture.
+const landscapeQuery = "(orientation: landscape) and (pointer: coarse)";
 
 export function currentOrientation(): Orientation {
   return typeof window !== "undefined" && window.matchMedia?.(landscapeQuery).matches
