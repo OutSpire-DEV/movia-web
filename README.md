@@ -2,6 +2,11 @@
 
 React PWA for **MOVIA**. Fans pick a creator's dance **frame** (the creator cut out of their video), see the creator over their own camera while they record, and post a video where the server has composited the creator into the fan's room. Built for **Hack the Audience 2026**, for creator partner **Tushar Shetty**.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/OutSpire-DEV/movia-server/main/docs/media/hero.gif" width="640" alt="The same creator composited into four fans' videos: a sunlit studio, a city rooftop, a hazy old hall and a roadside on a cloudy day.">
+  <br><sub>Real production output: one creator frame placed into four fans' own videos, relit to each scene. Stand-in dancers: Mixkit stock footage (free license).</sub>
+</p>
+
 |                                        |                                                                                                            |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | **Live app**                           | https://movia-web.onrender.com — open it on a phone and tap _Continue as guest_                            |
