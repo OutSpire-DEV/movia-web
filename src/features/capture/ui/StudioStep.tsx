@@ -1,12 +1,25 @@
-import { Move, Music2, Pause, Play, RefreshCw, UserRound, Volume2, VolumeX, X } from "lucide-react";
+import {
+  Move,
+  Music2,
+  Pause,
+  Play,
+  RefreshCw,
+  SunMedium,
+  UserRound,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { type PointerEvent as ReactPointerEvent, useRef } from "react";
 
 import { IconButton } from "../../../components/IconButton";
 import { useLanguage } from "../../../i18n/language";
 import type { StudioMode } from "../../../types";
+import { useLightCheck } from "../hooks/useLightCheck";
 import { compositionLayout, previewRegion, videoFit } from "../media/compositionLayout";
 import { formatTime } from "../media/formatTime";
 import { canvasSize, clampFrameBox, type FrameBox, frameBoxRegion } from "../media/frameBox";
+import { lightHintMessages } from "../media/lightCheck";
 import { MAX_RECORDING_SECONDS } from "../media/recording";
 import type { StudioStepProps } from "../model";
 import { AlphaVideo } from "./AlphaVideo";
@@ -39,6 +52,7 @@ export function StudioStep({
   const size = canvasSize(orientation);
   const camera = { x: 0, y: 0, ...size };
   const dancer = layout.dancer ? frameBoxRegion(frameBox, size) : null;
+  const lightHint = useLightCheck(videoRef, !recording && countdown === null && !cameraConnecting);
   const composition = useRef<HTMLDivElement | null>(null);
   const gesture = useRef<{
     id: number;
@@ -251,6 +265,12 @@ export function StudioStep({
         <p className="studio-hint">
           {t("최대 60초 · 종료 후 자동 보관 · 저장 영상은 좌우 반전되지 않아요")}
         </p>
+      )}
+      {lightHint && !feedback && countdown === null && (
+        <output className="studio-light-hint">
+          <SunMedium size={14} aria-hidden="true" />
+          {t(lightHintMessages[lightHint])}
+        </output>
       )}
       {feedback && <output className="studio-feedback">{t(feedback)}</output>}
       {countdown !== null && (

@@ -272,6 +272,25 @@
   background: var(--floating-bg);
   backdrop-filter: blur(12px);
 }
+.studio-light-hint {
+  position: absolute;
+  z-index: 6;
+  top: calc(66px + env(safe-area-inset-top));
+  left: 50%;
+  max-width: calc(100% - 36px);
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateX(-50%);
+  color: #ffe9a8;
+  background: rgba(11, 11, 17, 0.66);
+  border: 1px solid rgba(255, 214, 102, 0.35);
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.35;
+  pointer-events: none;
+}
 .studio-feedback {
   position: absolute;
   z-index: 22;
