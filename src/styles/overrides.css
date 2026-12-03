@@ -19,11 +19,8 @@
   height: auto;
   aspect-ratio: 9 / 16;
 }
-.app-shell,
-.capture-flow,
-.sub-page,
-.creator-page,
-.creator-wizard {
+/* Only real inner scrollers contain overscroll; page wrappers must let touch scrolling reach the document. */
+.capture-flow {
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
 }
