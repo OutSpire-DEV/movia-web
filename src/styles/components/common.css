@@ -5,7 +5,8 @@
   min-height: 100dvh;
   margin: 0 auto;
   background: var(--bg);
-  overflow-x: hidden;
+  /* clip, not hidden: hidden turns the shell into a scroll box that swallows touch scrolling on phones */
+  overflow-x: clip;
   box-shadow: var(--shell-shadow);
 }
 .app-page {
