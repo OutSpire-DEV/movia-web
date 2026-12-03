@@ -25,6 +25,7 @@ export async function serveAccount(page: Page, overlay = false) {
     alphaVideoUrl: overlay ? "/test-frame.webm" : null,
   };
   const posts: Record<string, unknown>[] = [];
+  let creatorApplication: { handle: string; status: string } | null = null;
   let uploaded: Buffer | null = null;
   let mediaType = "video/webm";
   await page.route("https://storage.example.test/upload", async (route) => {
@@ -52,7 +53,10 @@ export async function serveAccount(page: Page, overlay = false) {
             avatarKey ? { avatarUrl: "/test-media" } : {},
           );
         }
-        return send(profile);
+        return send({ ...profile, creatorApplication });
+      case "creators/apply":
+        creatorApplication = { handle: request.postDataJSON().handle, status: "PENDING" };
+        return send({ id: "application-1", ...creatorApplication, note: "" });
       case "feeds/home":
         return send({
           recommended: [],

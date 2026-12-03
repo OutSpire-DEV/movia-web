@@ -1,16 +1,16 @@
-import { Languages } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { LanguagePicker } from "../components/LanguagePicker";
 import { Logo } from "../components/Logo";
 import { photos } from "../data/assets";
-import { isLanguage, type Language, languages, useLanguage } from "../i18n/language";
+import { useLanguage } from "../i18n/language";
 import { backendApi } from "../services/api";
 import { toApiError } from "../services/error";
 import { setSession } from "../services/session";
 import { GoogleButton } from "./GoogleButton";
 
-export function Login({ setLanguage }: { setLanguage: (language: Language) => void }) {
-  const { language, t } = useLanguage();
+export function Login() {
+  const { t } = useLanguage();
   const active = useRef<AbortController | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -58,28 +58,7 @@ export function Login({ setLanguage }: { setLanguage: (language: Language) => vo
           {t("새로운 세계")}
         </h1>
         <p className="muted">{t("간편하게 시작하고 나만의 무대를 만들어보세요.")}</p>
-        <fieldset className="login-language" aria-describedby="login-language-description">
-          <legend>
-            <Languages size={16} aria-hidden="true" />
-            {t("선호 언어")}
-          </legend>
-          <div className="login-language-options">
-            {Object.keys(languages)
-              .filter(isLanguage)
-              .map((name) => (
-                <button
-                  type="button"
-                  key={name}
-                  lang={languages[name]}
-                  aria-pressed={language === name}
-                  onClick={() => setLanguage(name)}
-                >
-                  {name}
-                </button>
-              ))}
-          </div>
-          <p id="login-language-description">{t("선택한 언어는 이 기기에 저장돼요.")}</p>
-        </fieldset>
+        <LanguagePicker />
         <div className="social-stack">
           {googleId ? (
             <GoogleButton clientId={googleId} matchLoginButton onCredential={login} />

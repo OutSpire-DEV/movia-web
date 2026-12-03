@@ -1,4 +1,4 @@
-import { type ComponentProps, useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { PwaStatus } from "./components/PwaStatus";
 import { initialLanguage, LanguageContext, languageKey, languages } from "./i18n/language";
@@ -22,21 +22,17 @@ export default function App() {
   }, [language]);
 
   return (
-    <LanguageContext.Provider value={language}>
+    <LanguageContext.Provider value={{ language, setLanguage }}>
       <ThemeProvider>
         <PwaProvider>
-          {session ? (
-            <ServerApp key={session.user.id} session={session} />
-          ) : (
-            <Welcome setLanguage={setLanguage} />
-          )}
+          {session ? <ServerApp key={session.user.id} session={session} /> : <Welcome />}
         </PwaProvider>
       </ThemeProvider>
     </LanguageContext.Provider>
   );
 }
 
-function Welcome({ setLanguage }: ComponentProps<typeof Login>) {
+function Welcome() {
   const [introduced, setIntroduced] = useState(() => {
     try {
       return localStorage.getItem("movia.onboarding.v1") === "done";
@@ -55,7 +51,7 @@ function Welcome({ setLanguage }: ComponentProps<typeof Login>) {
   return (
     <div className="app-shell">
       <PwaStatus />
-      {introduced ? <Login setLanguage={setLanguage} /> : <Onboarding onDone={finishOnboarding} />}
+      {introduced ? <Login /> : <Onboarding onDone={finishOnboarding} />}
     </div>
   );
 }

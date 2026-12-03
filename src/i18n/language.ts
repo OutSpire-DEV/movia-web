@@ -8,7 +8,10 @@ const formatLocales: Partial<Record<Language, string>> = { हिन्दी: "
 /** Locale used for number and date formatting (may be more specific than the `lang` code). */
 export const formatLocale = (language: Language) => formatLocales[language] ?? languages[language];
 export const languageKey = "movia.language.v1";
-export const LanguageContext = createContext<Language | null>(null);
+export const LanguageContext = createContext<{
+  language: Language;
+  setLanguage: (value: Language) => void;
+} | null>(null);
 export const LocaleContext = createContext<string | null>(null);
 export const isLanguage = (value: unknown): value is Language =>
   typeof value === "string" && Object.prototype.hasOwnProperty.call(languages, value);
@@ -60,7 +63,8 @@ const translators: Record<Language, ReturnType<typeof makeTranslator>> = {
 export const translator = (language: Language) => translators[language];
 
 export function useLanguage() {
-  const language = useContext(LanguageContext) ?? storedLanguage() ?? "English";
+  const preference = useContext(LanguageContext);
+  const language = preference?.language ?? storedLanguage() ?? "English";
   const locale = useContext(LocaleContext) ?? formatLocale(language);
-  return { language, t: translator(language), locale };
+  return { language, setLanguage: preference?.setLanguage, t: translator(language), locale };
 }

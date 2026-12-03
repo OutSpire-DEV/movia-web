@@ -1,5 +1,35 @@
 import { expect, test } from "@playwright/test";
 
+import { serveAccount } from "./accountFixture";
+
+test("크리에이터 신청 양식에서 핸들을 검증하고 접수 상태를 표시한다", async ({ page }) => {
+  await serveAccount(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await page.getByRole("button", { name: "MY", exact: true }).click();
+  await page.getByRole("button", { name: /creator studio/i }).click();
+  const handle = page.getByRole("textbox", { name: "Channel handle" });
+  const submit = page.getByRole("button", { name: "Submit application" });
+  await expect(submit).toBeDisabled();
+  await page.getByRole("textbox", { name: "Channel name" }).fill("  Groove Studio  ");
+  await handle.fill("Bad handle");
+  await submit.click();
+  await expect(handle).toBeFocused();
+  expect(await handle.evaluate((input: HTMLInputElement) => input.validity.patternMismatch)).toBe(
+    true,
+  );
+  await handle.fill("groove.studio");
+  const [request] = await Promise.all([
+    page.waitForRequest((request) => request.url().endsWith("/creators/apply")),
+    submit.click(),
+  ]);
+  expect(request.postDataJSON()).toEqual({ handle: "groove.studio", displayName: "Groove Studio" });
+  await expect(page.getByRole("heading", { name: "Application status" })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("Your application is under review.");
+  await expect(page.getByText("@groove.studio", { exact: true })).toBeVisible();
+});
+
 test("게스트 세션으로 게시물, 프레임, 크리에이터와 MY를 실제 API 경로로 연결한다", async ({
   page,
 }) => {

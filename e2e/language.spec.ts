@@ -60,8 +60,9 @@ const scenarios = [
   },
 ];
 
-for (const scenario of scenarios) {
-  test(`opens home directly and keeps the login language through settings and reload: ${scenario.language}`, async ({
+for (const [index, scenario] of scenarios.entries()) {
+  const next = scenarios[(index + 1) % scenarios.length];
+  test(`changes the login language from ${scenario.language} to ${next.language} in settings`, async ({
     page,
   }) => {
     await page.goto("/");
@@ -98,24 +99,44 @@ for (const scenario of scenarios) {
     await expect(page.getByText(scenario.countryUnset, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: scenario.settings, exact: true }).click();
     await expect(page.getByRole("heading", { name: scenario.settings, exact: true })).toBeVisible();
-    const settings = page.getByRole("dialog", { name: scenario.settings, exact: true });
+    const settings = page.getByRole("dialog");
     await expect(settings.getByRole("combobox")).toHaveCount(1);
-    await expect(settings.getByRole("group", { name: scenario.languageLabel })).toHaveCount(0);
+    const picker = settings.getByRole("group", { name: scenario.languageLabel });
+    await expect(
+      picker.getByRole("button", { name: scenario.language, exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
     const countrySelect = settings.getByRole("combobox", {
       name: scenario.countryLabel,
       exact: true,
     });
     await expect(countrySelect).toHaveValue("");
     await countrySelect.selectOption("일본");
-    await page.getByRole("button", { name: scenario.save, exact: true }).click();
+    await picker.getByRole("button", { name: next.language, exact: true }).click();
+    await expect(settings).toHaveAccessibleName(next.settings);
+    await expect(
+      settings.getByRole("button", { name: next.language, exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      settings.getByRole("combobox", { name: next.countryLabel, exact: true }),
+    ).toHaveValue("일본");
+    await expect(page.locator("html")).toHaveAttribute("lang", next.locale);
+    expect(await page.evaluate(() => localStorage.getItem("movia.language.v1"))).toBe(
+      next.language,
+    );
+    const [profileUpdate] = await Promise.all([
+      page.waitForRequest(
+        (request) => request.url().endsWith("/me") && request.method() === "PATCH",
+      ),
+      settings.getByRole("button", { name: next.save, exact: true }).click(),
+    ]);
+    expect(profileUpdate.postDataJSON()).not.toHaveProperty("language");
     await expect(settings).toHaveCount(0);
-    await expect(page.getByRole("status")).toHaveText(scenario.saved);
-    await expect(page.locator("html")).toHaveAttribute("lang", scenario.locale);
+    await expect(page.getByRole("status")).toHaveText(next.saved);
     await page.reload();
-    await expect(page.getByRole("heading", { name: scenario.home })).toBeVisible();
-    await expect(page.locator("html")).toHaveAttribute("lang", scenario.locale);
+    await expect(page.getByRole("heading", { name: next.home })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", next.locale);
     await page.getByRole("button", { name: "MY", exact: true }).click();
-    await expect(page.getByText(scenario.savedCountry, { exact: true })).toBeVisible();
+    await expect(page.getByText(next.savedCountry, { exact: true })).toBeVisible();
   });
 }
 

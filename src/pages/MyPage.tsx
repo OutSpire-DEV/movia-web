@@ -13,6 +13,7 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "re
 
 import { Header } from "../components/Header";
 import { IconButton } from "../components/IconButton";
+import { LanguagePicker } from "../components/LanguagePicker";
 import { PersonalVideos } from "../components/my/PersonalVideos";
 import { PremiumTeaser } from "../components/my/PremiumTeaser";
 import { PwaSettings, ThemePicker } from "../components/my/Settings";
@@ -163,6 +164,7 @@ export function MyPage({
             </header>
             <div className="my-settings-content">
               <ThemePicker />
+              <LanguagePicker />
               <PwaSettings />
               {accountSettings}
               <h3 className="settings-subtitle">{t("내 프로필")}</h3>

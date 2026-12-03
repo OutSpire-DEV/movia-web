@@ -5,15 +5,13 @@ import { RequestState } from "../../components/RequestState";
 import { useApiResource } from "../../hooks/useApiResource";
 import { useLanguage } from "../../i18n/language";
 import type { Song, StudioFrame } from "../../types/catalog";
+import { CreatorApplication } from "./CreatorApplication";
 import { useAction, useServer } from "./shared";
 
 export function ServerStudio({ back }: { back: () => void }) {
   const api = useServer();
   const { t } = useLanguage();
-  const action = useAction();
   const me = useApiResource(useCallback((signal: AbortSignal) => api.getMe({ signal }), [api]));
-  const [handle, setHandle] = useState("");
-  const [name, setName] = useState("");
   return (
     <main className="app-page">
       <Header back={back} title={t("크리에이터 스튜디오")} />
@@ -22,48 +20,9 @@ export function ServerStudio({ back }: { back: () => void }) {
         {me.data &&
           (me.data.creator ? (
             <FrameManager />
-          ) : me.data.creatorApplication ? (
-            <p>
-              {t("신청 상태")} · {me.data.creatorApplication.status}
-            </p>
           ) : (
-            <form
-              className="my-settings"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void action.run(async (o) => {
-                  await api.applyCreator({ handle, displayName: name.trim() }, o);
-                  await me.reload();
-                });
-              }}
-            >
-              <label>
-                {t("채널 핸들")}
-                <input
-                  className="settings-select"
-                  value={handle}
-                  onChange={(e) => setHandle(e.target.value)}
-                  required
-                  pattern="[a-z0-9_.]{3,30}"
-                  maxLength={30}
-                />
-              </label>
-              <label>
-                {t("이름")}
-                <input
-                  className="settings-select"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  maxLength={40}
-                />
-              </label>
-              <button type="submit" className="primary-cta" disabled={action.busy || !name.trim()}>
-                {t("크리에이터 신청")}
-              </button>
-            </form>
+            <CreatorApplication application={me.data.creatorApplication} onApplied={me.reload} />
           ))}
-        <RequestState error={action.error} />
       </section>
     </main>
   );

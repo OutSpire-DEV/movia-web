@@ -1,0 +1,75 @@
+.creator-application {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+.creator-application-header {
+  padding: 20px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(125deg, var(--feature-start), var(--feature-end));
+}
+.creator-application-header svg {
+  color: var(--primary-text);
+}
+.creator-application-header h2 {
+  margin-top: 12px;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.3;
+}
+.creator-application-header p {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.creator-application-field {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.creator-application-input {
+  min-height: 46px;
+  width: 100%;
+  padding-inline: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 16px;
+  font-weight: 400;
+}
+.creator-application-input:focus-within {
+  border-color: var(--primary);
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.creator-application-input input {
+  align-self: stretch;
+}
+.creator-application-input input:focus-visible {
+  outline: none;
+}
+.creator-application-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border-radius: 12px;
+  background: #6d28d9;
+  color: var(--on-primary);
+  font-size: 15px;
+  font-weight: 700;
+}
+.creator-application-submit:disabled {
+  background: var(--card-2);
+  color: var(--muted);
+  cursor: default;
+}
+.creator-application .request-state {
+  justify-items: start;
+  padding: 0;
+  text-align: start;
+}

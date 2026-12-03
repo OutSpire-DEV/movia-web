@@ -30,4 +30,5 @@
 @import "./styles/pages/benefits.css";
 @import "./styles/creator/dashboard.css";
 @import "./styles/creator/wizard.css";
+@import "./styles/creator/application.css";
 @import "./styles/overrides.css";
