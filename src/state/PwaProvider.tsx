@@ -1,5 +1,8 @@
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 
+/** A new build found this soon after the page loads is applied without asking. */
+const STARTUP_UPDATE_MS = 8000;
+
 type InstallPrompt = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
@@ -75,6 +78,13 @@ export function PwaProvider({ children }: { children: ReactNode }) {
     const serviceWorker = navigator.serviceWorker;
     const checkUpdate = () => {
       if (!cancelled && registration?.waiting && serviceWorker.controller) {
+        // Right after launch nothing can be recording yet, so apply a new build at once
+        // instead of keeping a returning visitor on the old cached app.
+        if (performance.now() < STARTUP_UPDATE_MS) {
+          refreshRequested.current = true;
+          registration.waiting.postMessage({ type: "SKIP_WAITING" });
+          return;
+        }
         setWaitingWorker(registration.waiting);
       }
     };

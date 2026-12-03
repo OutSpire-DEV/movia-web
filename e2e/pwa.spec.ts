@@ -128,6 +128,8 @@ test("새 버전은 설정에서 적용하며 앱 캐시만 교체하고 사용�
   // Serve an actual changed worker: browser worker-update requests bypass page routing.
   // The PWA configuration runs serially, and the build output is always restored.
   try {
+    // Past the startup window a new build waits for the user instead of applying itself.
+    await page.waitForFunction(() => performance.now() > 8500, null, { timeout: 20_000 });
     writeFileSync("dist/sw.js", nextWorker);
     await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
@@ -143,6 +145,41 @@ test("새 버전은 설정에서 적용하며 앱 캐시만 교체하고 사용�
     expect(keys).toContain("unrelated-cache");
     expect(keys.some((key) => key.endsWith(":stale"))).toBe(false);
     expect(keys.some((key) => key.endsWith(":e2e-updated"))).toBe(true);
+  } finally {
+    writeFileSync("dist/sw.js", originalWorker);
+  }
+});
+
+test("앱을 다시 열 때 기다리던 새 버전은 바로 적용한다", async ({ page }) => {
+  await page.goto("/");
+  await waitForServiceWorker(page);
+  const originalWorker = readFileSync("dist/sw.js", "utf8");
+  const nextWorker = originalWorker.replace(
+    /const BUILD_VERSION = "[^"]+";/,
+    'const BUILD_VERSION = "e2e-launch";',
+  );
+  try {
+    writeFileSync("dist/sw.js", nextWorker);
+    await page.reload();
+    await expect
+      .poll(
+        () =>
+          page
+            .evaluate(async () => (await caches.keys()).some((k) => k.endsWith(":e2e-launch")))
+            .catch(() => false),
+        { timeout: 20_000 },
+      )
+      .toBe(true);
+    await expect
+      .poll(() =>
+        page
+          .evaluate(async () => {
+            const registration = await navigator.serviceWorker.getRegistration();
+            return Boolean(registration?.waiting);
+          })
+          .catch(() => true),
+      )
+      .toBe(false);
   } finally {
     writeFileSync("dist/sw.js", originalWorker);
   }
