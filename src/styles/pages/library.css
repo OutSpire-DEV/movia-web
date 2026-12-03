@@ -11,7 +11,7 @@
 .library-tabs button {
   color: var(--muted);
   border-radius: 10px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
 }
 .library-tabs button.active {
@@ -34,7 +34,7 @@
   gap: 5px;
 }
 .saved-frames b {
-  font-size: 10px;
+  font-size: 12px;
 }
 .saved-frames small {
   color: var(--muted);
@@ -61,7 +61,7 @@
 }
 .library-empty p {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.6;
 }
 .library-empty button {
@@ -71,5 +71,5 @@
   border: 1px solid rgba(139, 92, 246, 0.25);
   border-radius: 12px;
   background: rgba(139, 92, 246, 0.1);
-  font-size: 9px;
+  font-size: 11px;
 }

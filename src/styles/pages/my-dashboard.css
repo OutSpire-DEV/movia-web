@@ -27,7 +27,7 @@
 .my-bio {
   margin-top: 8px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   white-space: pre-wrap;
 }
@@ -54,7 +54,7 @@
 }
 .my-profile-main :where(div) > span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .my-profile-main > button {
   width: 32px;
@@ -88,7 +88,7 @@
 }
 .my-stats small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .premium-strip {
   width: calc(100% - 40px);
@@ -128,7 +128,7 @@
   border-radius: 999px;
   color: var(--primary-text);
   background: var(--card);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
 }
 .my-collections {
@@ -164,7 +164,7 @@
   border: 1px dashed var(--line-strong);
   border-radius: 14px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .collection-empty h3 {
   color: var(--text);
@@ -208,7 +208,7 @@
 }
 .my-video-info small,
 .my-video-note {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 .my-video-note {
@@ -225,7 +225,7 @@
   column-gap: 10px;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .my-video-action {
   min-height: 36px;
@@ -233,7 +233,7 @@
   color: var(--primary-text);
   background: var(--card-2);
   border-radius: 9px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 .my-video-action:disabled {
@@ -329,7 +329,7 @@
 }
 .creator-entry b {
   color: var(--text);
-  font-size: 9px;
+  font-size: 11px;
 }
 .creator-entry > svg {
   color: var(--muted);
@@ -411,7 +411,7 @@ html:has(.my-settings[open]) {
   border-radius: 12px;
   background: var(--card);
   color: var(--accent-text);
-  font-size: 12px;
+  font-size: 14px;
   text-align: center;
   pointer-events: auto;
 }
@@ -427,7 +427,7 @@ html:has(.my-settings[open]) {
 }
 .settings-description {
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
 }
 .theme-options {
@@ -505,7 +505,7 @@ html:has(.my-settings[open]) {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 .theme-option-label > svg {
@@ -553,7 +553,7 @@ html:has(.my-settings[open]) {
   margin: 0;
   padding-left: 18px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   list-style: disc;
 }
@@ -564,6 +564,6 @@ html:has(.my-settings[open]) {
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--card);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }

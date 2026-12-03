@@ -31,4 +31,5 @@
 @import "./styles/creator/dashboard.css";
 @import "./styles/creator/wizard.css";
 @import "./styles/creator/application.css";
+@import "./styles/pages/feed.css";
 @import "./styles/overrides.css";

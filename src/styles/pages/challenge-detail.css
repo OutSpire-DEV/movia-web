@@ -75,7 +75,7 @@
   border-radius: 12px;
   background: rgba(20, 19, 29, 0.62);
   backdrop-filter: blur(10px);
-  font-size: 9px;
+  font-size: 11px;
 }
 .music-pill span {
   flex: 1;
@@ -142,7 +142,7 @@
   gap: 3px;
 }
 .profile-inline b {
-  font-size: 11px;
+  font-size: 13px;
 }
 .profile-inline small {
   color: var(--muted);
@@ -182,7 +182,7 @@
 .detail-section p {
   margin: 9px 0 13px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.7;
 }
 .step-chips {
@@ -229,7 +229,7 @@
   font-size: 8px;
 }
 .reward-card b {
-  font-size: 9px;
+  font-size: 11px;
 }
 .reward-card > svg {
   color: var(--muted);
@@ -307,6 +307,6 @@
   border-radius: 16px;
   background: linear-gradient(100deg, var(--primary), #7a4be0 55%, #a749c9);
   box-shadow: 0 9px 25px rgba(139, 92, 246, 0.22);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 750;
 }

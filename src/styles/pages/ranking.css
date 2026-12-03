@@ -102,7 +102,7 @@
   background: #ffd671;
 }
 .podium b {
-  font-size: 9px;
+  font-size: 11px;
 }
 .podium small {
   color: var(--text-secondary);
@@ -141,7 +141,7 @@
   gap: 4px;
 }
 .my-rank > div b {
-  font-size: 9px;
+  font-size: 11px;
 }
 .my-rank > div small {
   color: var(--muted);
@@ -181,7 +181,7 @@
 }
 .rank-row > b {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 .rank-row img {
   width: 42px;
@@ -194,7 +194,7 @@
   gap: 4px;
 }
 .rank-row strong {
-  font-size: 9px;
+  font-size: 11px;
 }
 .rank-row small {
   color: var(--muted);
@@ -210,7 +210,7 @@
 .leaderboard-note {
   margin: -4px 0 10px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.45;
 }
 .leaderboard-periods button[aria-pressed="true"] {
@@ -247,6 +247,6 @@
   color: var(--warning-text);
   border-radius: 999px;
   background: rgba(255, 209, 109, 0.16);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }

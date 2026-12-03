@@ -142,7 +142,7 @@ export function PostDetails({ id, links, back, myId }: Props & { myId: string })
         {p && (
           <>
             <video
-              className="block max-h-[65dvh] w-full rounded-2xl bg-black object-contain"
+              className="-mx-5 block max-h-[75dvh] w-[calc(100%+40px)] max-w-none bg-black object-contain"
               src={p.videoUrl}
               poster={p.thumbnailUrl ?? undefined}
               playsInline
