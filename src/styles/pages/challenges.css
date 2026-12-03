@@ -16,7 +16,7 @@
 }
 .board-heading > span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .board-cards {
   display: grid;
@@ -44,7 +44,7 @@
 }
 .board-card-summary p {
   color: var(--primary-text);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 .board-card-summary h3 {
@@ -63,7 +63,7 @@
   flex-wrap: wrap;
   column-gap: 12px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .board-stats button {
   min-height: 28px;
@@ -86,7 +86,7 @@
   border-radius: 10px;
   background: var(--card-2);
   font-weight: 700;
-  font-size: 12px;
+  font-size: 14px;
 }
 .board-actions .board-join {
   color: var(--on-primary);
@@ -101,7 +101,7 @@
 .board-preview figcaption {
   margin-bottom: 6px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 14px;
 }
 .board-preview video {
   display: block;
@@ -111,7 +111,7 @@
   background: #171326;
 }
 .board-preview p {
-  font-size: 12px;
+  font-size: 14px;
 }
 .board-preview p button {
   color: var(--primary-text);

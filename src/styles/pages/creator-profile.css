@@ -54,13 +54,13 @@
 .profile-hero > p {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 .profile-hero .profile-bio {
   margin-top: 12px;
   color: var(--text-secondary);
   line-height: 1.6;
-  font-size: 10px;
+  font-size: 12px;
 }
 .profile-stats {
   width: 100%;
@@ -98,7 +98,7 @@
   color: var(--on-primary);
   border-radius: 14px;
   background: var(--primary);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
 }
 .profile-actions > button.following {
@@ -126,7 +126,7 @@
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .profile-tabs button.active {
   color: var(--primary-text);
@@ -185,7 +185,7 @@
 .official-feature p {
   margin: 5px 0 10px;
   color: #aba7b4;
-  font-size: 9px;
+  font-size: 11px;
 }
 .official-action {
   position: absolute;
@@ -207,7 +207,7 @@
   color: white;
   border-radius: 10px;
   background: var(--primary);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
 }
 .mini-grid {

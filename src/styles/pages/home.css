@@ -73,7 +73,7 @@
   display: block;
   margin-top: 11px;
   color: var(--primary-text);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 .home-challenge-card h3 {
@@ -90,7 +90,7 @@
   gap: 6px;
   margin-top: 9px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .home-card-stats > span,
 .home-card-stats > button {
@@ -105,7 +105,7 @@
   display: block;
   margin-top: 6px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .hero-card {
   position: relative;
@@ -155,7 +155,7 @@
   margin: 0;
   padding: 2px 20px 10px;
   color: var(--on-media);
-  font-size: 12px;
+  font-size: 14px;
 }
 .hero-card .home-card-stats button {
   min-height: 36px;
@@ -175,7 +175,7 @@
 }
 .home-empty p {
   margin-top: 8px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .home-empty button,
@@ -186,7 +186,7 @@
   border-radius: 12px;
   color: var(--primary-text);
   background: var(--card);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 .home-load-more {

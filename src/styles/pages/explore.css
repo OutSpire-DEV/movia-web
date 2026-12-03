@@ -21,7 +21,7 @@
   outline: 0;
   color: var(--text);
   background: transparent;
-  font-size: 12px;
+  font-size: 14px;
 }
 .search-box input::placeholder {
   color: var(--muted);
@@ -80,19 +80,19 @@
   border-radius: 8px;
   color: var(--text);
   background: var(--card-2);
-  font-size: 12px;
+  font-size: 14px;
 }
 .filter-panel span {
   width: 47px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 .filter-panel button {
   padding: 7px 9px;
   color: var(--muted);
   border-radius: 8px;
   background: var(--card-2);
-  font-size: 9px;
+  font-size: 11px;
 }
 .filter-panel button.active {
   color: var(--primary-text);
@@ -111,7 +111,7 @@
 }
 .result-heading h2 span {
   color: var(--primary);
-  font-size: 11px;
+  font-size: 13px;
   vertical-align: 3px;
 }
 .result-heading > button {
@@ -119,7 +119,7 @@
   align-items: center;
   gap: 4px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .explore-grid {
   padding: 0 20px;
@@ -175,7 +175,7 @@
   display: block;
   margin-top: 3px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .trend-actions {
   display: grid;
@@ -187,7 +187,7 @@
   border-radius: 12px;
   background: var(--primary);
   color: var(--on-primary);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 .trend-like {
@@ -196,7 +196,7 @@
   align-items: center;
   gap: 4px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .trend-like[aria-pressed="true"] {
   color: var(--accent-text);
@@ -214,5 +214,5 @@
   font-size: 15px;
 }
 .empty-state p {
-  font-size: 10px;
+  font-size: 12px;
 }

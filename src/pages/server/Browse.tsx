@@ -1,13 +1,14 @@
-import { Bell } from "lucide-react";
+import { Bell, Eye, Heart, MessageCircle } from "lucide-react";
 import { useCallback, useState } from "react";
 
+import { Avatar, FeedPost } from "../../components/FeedPost";
 import { Header } from "../../components/Header";
 import { IconButton } from "../../components/IconButton";
 import { RequestState } from "../../components/RequestState";
 import { useApiResource } from "../../hooks/useApiResource";
 import { useLanguage } from "../../i18n/language";
 import type { RequestOptions } from "../../types/api";
-import type { CreatorSummary, Frame, Post, TrendPeriod } from "../../types/catalog";
+import type { CreatorSummary, Frame, HotPost, Post, TrendPeriod } from "../../types/catalog";
 import type { CursorQuery } from "../../types/http";
 import { PageList, useAction, useServer } from "./shared";
 
@@ -90,6 +91,31 @@ function CreatorItem({
   );
 }
 
+/** Instagram-style row of creator circles. */
+function CreatorStories({ links }: { links: BrowseLinks }) {
+  const api = useServer();
+  const creators = useApiResource(
+    useCallback((signal: AbortSignal) => api.listHotCreators({ signal }), [api]),
+  );
+  if (!creators.data?.length) return null;
+  return (
+    <div className="stories" role="list">
+      {creators.data.map((c) => (
+        <button
+          key={c.id}
+          type="button"
+          role="listitem"
+          className="story"
+          onClick={() => links.creator(c.handle)}
+        >
+          <Avatar name={c.displayName} src={c.avatarUrl} size={68} ring />
+          <span>{c.displayName}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function ServerHome({
   links,
   onNotifications,
@@ -103,7 +129,7 @@ export function ServerHome({
   const [allFollowing, setAllFollowing] = useState(false);
   const data = home.data;
   return (
-    <main className="app-page home-page">
+    <main className="app-page home-page feed-page">
       <Header
         right={
           <IconButton label={t("알림")} onClick={onNotifications}>
@@ -112,28 +138,29 @@ export function ServerHome({
           </IconButton>
         }
       />
+      <CreatorStories links={links} />
       <RequestState {...home} onRetry={home.reload} />
       {data && (
         <>
-          <section className="home-section">
-            <h1>{t("추천 챌린지")}</h1>
+          <section className="feed-section">
+            <h1 className="feed-label">{t("추천 챌린지")}</h1>
             <PageList
               load={api.listRecommended}
               initial={{ items: data.recommended, nextCursor: data.recommendedNextCursor }}
             >
-              {(post) => <PostRow post={post} links={links} />}
+              {(post) => <FeedPost post={post} links={links} />}
             </PageList>
           </section>
-          <section className="home-section">
-            <h2>{t("구독한 크리에이터의 최신 영상")}</h2>
+          <section className="feed-section">
+            <h2 className="feed-label">{t("구독한 크리에이터의 최신 영상")}</h2>
             {allFollowing ? (
               <PageList load={api.listFollowing}>
-                {(post) => <PostRow post={post} links={links} />}
+                {(post) => <FeedPost post={post} links={links} />}
               </PageList>
             ) : (
               <>
                 {data.following.map((post) => (
-                  <PostRow key={post.id} post={post} links={links} />
+                  <FeedPost key={post.id} post={post} links={links} />
                 ))}
                 {!data.following.length && (
                   <p className="collection-empty">{t("아직 올라온 영상이 없어요")}</p>
@@ -156,6 +183,42 @@ export function ServerHome({
   );
 }
 
+function RankTile({ post, rank, links }: { post: HotPost; rank: number; links: BrowseLinks }) {
+  const { t, locale } = useLanguage();
+  return (
+    <button
+      type="button"
+      className={`rank-tile${rank === 1 ? " first" : ""}`}
+      onClick={() => links.post(post.id)}
+    >
+      <span className="rank-media">
+        {post.thumbnailUrl ? (
+          <img src={post.thumbnailUrl} alt="" loading="lazy" />
+        ) : (
+          <video src={`${post.videoUrl}#t=0.8`} muted playsInline preload="metadata" />
+        )}
+        <span className={`rank-badge r${Math.min(rank, 4)}`} aria-hidden="true">
+          {rank}
+        </span>
+        <span className="rank-stats" aria-hidden="true">
+          <Heart size={14} /> {post.likeCount.toLocaleString(locale)}
+          <MessageCircle size={14} /> {post.commentCount.toLocaleString(locale)}
+          <Eye size={14} /> {post.viewCount.toLocaleString(locale)}
+        </span>
+      </span>
+      <span className="rank-text">
+        <span className="sr-only">{t("{0}위", rank)}</span>
+        {post.pickedAt && <span className="rank-pick">★ {t("크리에이터 픽")}</span>}
+        <strong>{post.title}</strong>
+        <small>
+          <Avatar name={post.user.nickname} src={post.user.avatarUrl} size={20} />
+          {post.user.nickname}
+        </small>
+      </span>
+    </button>
+  );
+}
+
 export function HotBoard({ links }: { links: BrowseLinks }) {
   const api = useServer();
   const { t } = useLanguage();
@@ -164,47 +227,44 @@ export function HotBoard({ links }: { links: BrowseLinks }) {
     (q: CursorQuery, o: RequestOptions) => api.listHot({ ...q, period }, o),
     [api, period],
   );
-  const creators = useApiResource(
-    useCallback((signal: AbortSignal) => api.listHotCreators({ signal }), [api]),
-  );
   return (
-    <main className="app-page">
+    <main className="app-page board-page">
       <Header title={t("챌린지")} />
-      <section className="home-section">
+      <section className="board-hero">
         <h2>{t("챌린지 리더보드")}</h2>
-        <p className="leaderboard-note">
-          {t("좋아요·댓글·조회수로 매긴 순위예요. 새 영상도 반응이 빠르면 바로 올라가요.")}
-        </p>
-        <div className="library-tabs leaderboard-periods">
+        <p>{t("좋아요·댓글·조회수로 매긴 순위예요. 새 영상도 반응이 빠르면 바로 올라가요.")}</p>
+        <div className="board-periods" role="group" aria-label={t("기간")}>
           {(["24h", "7d", "30d"] as const).map((p) => (
             <button type="button" aria-pressed={period === p} key={p} onClick={() => setPeriod(p)}>
               {p}
             </button>
           ))}
         </div>
+      </section>
+      <section className="feed-section">
+        <h2 className="feed-label">{t("주목받는 크리에이터")}</h2>
+        <CreatorStories links={links} />
+      </section>
+      <section className="rank-grid">
         <PageList key={period} load={load}>
-          {(post, index) => (
-            <div className="leaderboard-row">
-              <span
-                className={index < 3 ? "leaderboard-rank top" : "leaderboard-rank"}
-                aria-hidden="true"
-              >
-                {index + 1}
-              </span>
-              <span className="sr-only">{t("{0}위", index + 1)}</span>
-              <PostRow post={post} links={links} />
-            </div>
-          )}
+          {(post, index) => <RankTile post={post} rank={index + 1} links={links} />}
         </PageList>
       </section>
-      <section className="home-section">
-        <h2>{t("주목받는 크리에이터")}</h2>
-        <RequestState {...creators} onRetry={creators.reload} />
-        {creators.data?.map((creator) => (
-          <CreatorItem key={creator.id} creator={creator} links={links} />
-        ))}
-      </section>
     </main>
+  );
+}
+
+function FrameTile({ frame, onClick }: { frame: Frame; onClick: () => void }) {
+  return (
+    <button type="button" className="frame-tile" onClick={onClick}>
+      <span className="frame-tile-media">
+        {frame.thumbnailUrl && <img src={frame.thumbnailUrl} alt="" loading="lazy" />}
+      </span>
+      <span className="frame-tile-text">
+        <strong>{frame.title}</strong>
+        <small>{frame.creator.displayName}</small>
+      </span>
+    </button>
   );
 }
 
@@ -243,7 +303,7 @@ export function Discover({
       <FrameRow frame={f} links={links} />
     );
   return (
-    <main className="app-page">
+    <main className="app-page explore-page">
       <Header title={t(picker ? "프레임 선택" : "탐색")} back={back} />
       <div className="search-box">
         <input
@@ -283,9 +343,16 @@ export function Discover({
             {(c) => <CreatorItem creator={c} links={links} />}
           </PageList>
         ) : (
-          <PageList key="frames" load={picker ? api.listFrames : api.listTrendingFrames}>
-            {frame}
-          </PageList>
+          <div className="frame-grid">
+            <PageList key="frames" load={picker ? api.listFrames : api.listTrendingFrames}>
+              {(f) => (
+                <FrameTile
+                  frame={f}
+                  onClick={() => (picker ? links.capture(f.id) : links.frame(f.id))}
+                />
+              )}
+            </PageList>
+          </div>
         )}
       </section>
     </main>

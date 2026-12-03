@@ -75,7 +75,7 @@
   border: 0;
 }
 .mileage-info b {
-  font-size: 9px;
+  font-size: 11px;
 }
 .mileage-info small {
   color: var(--muted);
@@ -136,14 +136,14 @@
   gap: 5px;
 }
 .transaction-list b {
-  font-size: 9px;
+  font-size: 11px;
 }
 .transaction-list small {
   color: var(--muted);
   font-size: 7px;
 }
 .transaction-list strong {
-  font-size: 9px;
+  font-size: 11px;
 }
 .transaction-list strong.plus {
   color: var(--primary-text);
