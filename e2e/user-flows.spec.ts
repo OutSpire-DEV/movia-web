@@ -38,13 +38,13 @@ test("설정에서 화면 테마를 즉시 바꾸고 화면 이동 및 새로고
   await page.getByRole("button", { name: "MY", exact: true }).click();
   await page.getByRole("button", { name: "설정", exact: true }).click();
   await expect(page.getByRole("radio", { name: "라이트 모드" })).toBeChecked();
-  await expect(page.locator(".my-profile-card")).toHaveCSS("color", "rgb(33, 27, 48)");
+  await expect(page.locator(".my-profile-card")).toHaveCSS("color", "rgb(15, 20, 25)");
 
   await page.getByRole("radio", { name: "다크 모드" }).check();
-  await expect(page.locator(".my-profile-card")).toHaveCSS("color", "rgb(247, 246, 251)");
+  await expect(page.locator(".my-profile-card")).toHaveCSS("color", "rgb(231, 233, 234)");
   await page.getByRole("button", { name: "닫기", exact: true }).click();
   await page.getByRole("button", { name: "탐색", exact: true }).click();
-  await expect(page.getByRole("textbox")).toHaveCSS("color", "rgb(247, 246, 251)");
+  await expect(page.getByRole("textbox")).toHaveCSS("color", "rgb(231, 233, 234)");
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -54,7 +54,7 @@ test("설정에서 화면 테마를 즉시 바꾸고 화면 이동 및 새로고
   await page.getByRole("radio", { name: "다크 모드" }).focus();
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("radio", { name: "라이트 모드" })).toBeChecked();
-  await expect(page.locator(".my-profile-card")).toHaveCSS("color", "rgb(33, 27, 48)");
+  await expect(page.locator(".my-profile-card")).toHaveCSS("color", "rgb(15, 20, 25)");
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
