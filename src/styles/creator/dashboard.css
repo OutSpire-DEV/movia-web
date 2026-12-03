@@ -2,7 +2,7 @@
 .creator-page {
   padding-bottom: calc(90px + env(safe-area-inset-bottom));
   background:
-    radial-gradient(circle at 90% 1%, rgba(255, 77, 166, 0.09), transparent 18%), var(--bg);
+    radial-gradient(circle at 90% 1%, rgba(81, 155, 251, 0.09), transparent 18%), var(--bg);
 }
 .creator-header {
   padding: calc(20px + env(safe-area-inset-top)) 20px 15px;
@@ -67,7 +67,7 @@
   align-items: center;
   justify-content: space-between;
   border-radius: 22px;
-  background: linear-gradient(125deg, #49236a, #75305e 70%, #a63a70);
+  background: linear-gradient(125deg, #254268, #324e73 70%, #3d69a3);
 }
 .creator-welcome h2 {
   margin-top: 9px;
@@ -76,10 +76,10 @@
   letter-spacing: -0.04em;
 }
 .creator-welcome :where(h2) b {
-  color: #ffb8d9;
+  color: #bad7fd;
 }
 .creator-welcome > svg {
-  color: #ffc3df;
+  color: #c4ddfe;
   filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.25));
 }
 .creator-kpis {
@@ -106,7 +106,7 @@
   place-items: center;
   color: var(--accent-text);
   border-radius: 9px;
-  background: rgba(255, 77, 166, 0.1);
+  background: rgba(81, 155, 251, 0.1);
 }
 .creator-kpis b {
   font-size: 14px;
@@ -152,10 +152,10 @@
   width: 100%;
   min-height: 12px;
   border-radius: 5px 5px 0 0;
-  background: linear-gradient(180deg, #f36fae, rgba(139, 92, 246, 0.34));
+  background: linear-gradient(180deg, #72a9f0, rgba(96, 159, 242, 0.34));
 }
 .simple-chart i:last-child {
-  box-shadow: 0 0 15px rgba(255, 77, 166, 0.25);
+  box-shadow: 0 0 15px rgba(81, 155, 251, 0.25);
 }
 .simple-chart i span {
   position: absolute;
@@ -233,7 +233,7 @@
   gap: 5px;
   color: var(--on-primary);
   border-radius: 10px;
-  background: #9d3f79;
+  background: #41689b;
   font-size: 8px;
   font-weight: 700;
 }
@@ -256,7 +256,7 @@
 }
 .manage-filters button.active {
   color: var(--accent-text);
-  background: rgba(255, 77, 166, 0.1);
+  background: rgba(81, 155, 251, 0.1);
 }
 .creator-filter-state {
   min-height: 230px;
@@ -281,7 +281,7 @@
   padding: 9px 12px;
   color: var(--accent-text);
   border-radius: 10px;
-  background: rgba(255, 77, 166, 0.09);
+  background: rgba(81, 155, 251, 0.09);
   font-size: 8px;
 }
 .creator-manage > article {
@@ -312,9 +312,9 @@
   top: 7px;
   left: 7px;
   padding: 5px 6px;
-  color: #ff9ac8;
+  color: #9dc6fc;
   border-radius: 6px;
-  background: rgba(75, 13, 44, 0.72);
+  background: rgba(39, 44, 49, 0.72);
   font-size: 6px;
   font-weight: 800;
 }
@@ -402,7 +402,7 @@
   gap: 5px;
   color: var(--primary-text);
   border-radius: 9px;
-  background: rgba(139, 92, 246, 0.1);
+  background: rgba(96, 159, 242, 0.1);
   font-size: 7px;
 }
 .reward-budget {
@@ -445,7 +445,7 @@
   height: 100%;
   display: block;
   border-radius: 4px;
-  background: linear-gradient(90deg, #b18bff, #ff7cb9);
+  background: linear-gradient(90deg, #8ebefc, #7fb5fc);
 }
 .reward-budget p {
   margin-top: 6px;
@@ -468,7 +468,7 @@
   place-items: center;
   color: var(--accent-text);
   border-radius: 11px;
-  background: rgba(255, 77, 166, 0.1);
+  background: rgba(81, 155, 251, 0.1);
 }
 .reward-rule > div {
   display: grid;
@@ -502,8 +502,8 @@
   color: var(--on-primary);
   border: 4px solid var(--bg);
   border-radius: 19px;
-  background: linear-gradient(135deg, #9f4a86, #7441bb);
-  box-shadow: 0 12px 30px rgba(145, 58, 120, 0.35);
+  background: linear-gradient(135deg, #4c6f9d, #4476b8);
+  box-shadow: 0 12px 30px rgba(60, 96, 143, 0.35);
 }
 .creator-fab .plus-icon {
   font-size: 27px;

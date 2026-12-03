@@ -18,7 +18,7 @@
   inset: 0;
   background:
     linear-gradient(180deg, rgba(11, 11, 18, 0.2), rgba(11, 11, 18, 0.04) 48%, var(--bg) 100%),
-    linear-gradient(90deg, rgba(139, 92, 246, 0.2), transparent 40%);
+    linear-gradient(90deg, rgba(96, 159, 242, 0.2), transparent 40%);
 }
 .onboarding-top {
   color: var(--on-media);
@@ -139,8 +139,8 @@
   display: grid;
   place-items: center;
   color: var(--on-primary);
-  background: linear-gradient(135deg, var(--primary), #7041df);
-  box-shadow: 0 12px 30px rgba(139, 92, 246, 0.35);
+  background: linear-gradient(135deg, var(--primary), #4586db);
+  box-shadow: 0 12px 30px rgba(96, 159, 242, 0.35);
   transition: var(--reduced-motion-duration, 0.2s);
 }
 .round-next:active {

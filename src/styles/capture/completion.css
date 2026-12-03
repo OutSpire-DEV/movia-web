@@ -6,7 +6,7 @@
   padding: 28px;
   text-align: center;
   background:
-    radial-gradient(circle at 50% 46%, rgba(139, 92, 246, 0.2), transparent 29%), var(--bg);
+    radial-gradient(circle at 50% 46%, rgba(96, 159, 242, 0.2), transparent 29%), var(--bg);
 }
 .upload-orbit {
   position: relative;
@@ -15,7 +15,7 @@
   margin-bottom: 31px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(139, 92, 246, 0.22);
+  border: 1px solid rgba(96, 159, 242, 0.22);
   border-radius: 50%;
   animation: slowSpin var(--reduced-motion-duration, 5s) linear
     var(--reduced-motion-iterations, infinite);
@@ -24,7 +24,7 @@
   content: "";
   position: absolute;
   inset: 18px;
-  border: 1px dashed rgba(255, 77, 166, 0.22);
+  border: 1px dashed rgba(81, 155, 251, 0.22);
   border-radius: 50%;
 }
 .upload-orbit > div {
@@ -34,8 +34,8 @@
   place-items: center;
   color: var(--on-primary);
   border-radius: 24px;
-  background: linear-gradient(145deg, #875be8, #5c30ac);
-  box-shadow: 0 15px 45px rgba(139, 92, 246, 0.38);
+  background: linear-gradient(145deg, #5f99e4, #3366a9);
+  box-shadow: 0 15px 45px rgba(96, 159, 242, 0.38);
   animation: slowSpin var(--reduced-motion-duration, 5s) linear
     var(--reduced-motion-iterations, infinite) reverse;
 }
@@ -54,8 +54,8 @@
 .upload-orbit span {
   right: 13px;
   bottom: 27px;
-  background: #b798ff;
-  box-shadow: 0 0 12px #b798ff;
+  background: #9bc5fc;
+  box-shadow: 0 0 12px #9bc5fc;
 }
 .submitting-screen h1 {
   margin: 10px 0;
@@ -90,7 +90,7 @@
 .complete-screen {
   padding-bottom: calc(128px + env(safe-area-inset-bottom));
   background:
-    radial-gradient(circle at 50% 17%, rgba(139, 92, 246, 0.23), transparent 23%), var(--bg);
+    radial-gradient(circle at 50% 17%, rgba(96, 159, 242, 0.23), transparent 23%), var(--bg);
 }
 .confetti {
   position: fixed;
@@ -112,7 +112,7 @@
     var(--reduced-motion-iterations, infinite);
 }
 .confetti i:nth-child(3n) {
-  background: #a987ff;
+  background: #8abbfc;
 }
 .confetti i:nth-child(3n + 1) {
   background: #ffd16d;
@@ -185,7 +185,7 @@
   content: "";
   position: absolute;
   inset: 11px;
-  border: 1px solid rgba(139, 92, 246, 0.24);
+  border: 1px solid rgba(96, 159, 242, 0.24);
   border-radius: 50%;
   animation: badgePulse var(--reduced-motion-duration, 1.8s) ease-in-out
     var(--reduced-motion-iterations, infinite);
@@ -199,8 +199,8 @@
   place-items: center;
   color: #ffe29a;
   border-radius: 28px;
-  background: linear-gradient(145deg, #8154d8, #b046a1);
-  box-shadow: 0 15px 45px rgba(139, 92, 246, 0.45);
+  background: linear-gradient(145deg, #578ed5, #4974ad);
+  box-shadow: 0 15px 45px rgba(96, 159, 242, 0.45);
   transform: rotate(5deg);
 }
 .badge-burst > div svg {
@@ -215,9 +215,9 @@
   height: 31px;
   display: grid;
   place-items: center;
-  color: #38162a;
+  color: #22272c;
   border-radius: 50%;
-  background: #ff9dcb;
+  background: #9fc8fd;
 }
 .complete-hero h1 {
   margin: 9px 0 8px;
@@ -235,9 +235,9 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 7px;
-  border: 1px solid rgba(139, 92, 246, 0.18);
+  border: 1px solid rgba(96, 159, 242, 0.18);
   border-radius: 18px;
-  background: rgba(139, 92, 246, 0.07);
+  background: rgba(96, 159, 242, 0.07);
 }
 .reward-result > div {
   min-height: 61px;

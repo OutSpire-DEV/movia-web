@@ -33,7 +33,7 @@ input {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid #b89cff;
+  outline: 2px solid #9ec7fd;
   outline-offset: 2px;
 }
 .app-shell > main,

@@ -69,9 +69,9 @@
   transition: var(--reduced-motion-duration, 0.25s) ease;
 }
 .frame-option.selected .frame-vertical {
-  border-color: #a77dff;
+  border-color: #80b6fc;
   box-shadow:
-    0 0 0 4px rgba(139, 92, 246, 0.12),
+    0 0 0 4px rgba(96, 159, 242, 0.12),
     0 18px 40px rgba(0, 0, 0, 0.38);
   transform: translateY(-3px);
 }
@@ -85,7 +85,7 @@
   inset: 0;
   background:
     linear-gradient(180deg, rgba(7, 7, 11, 0.32), transparent 38%, rgba(7, 7, 11, 0.85)),
-    linear-gradient(125deg, rgba(139, 92, 246, 0.19), transparent 55%, rgba(255, 77, 166, 0.17));
+    linear-gradient(125deg, rgba(96, 159, 242, 0.19), transparent 55%, rgba(81, 155, 251, 0.17));
 }
 .frame-mode,
 .premium-label {
@@ -127,7 +127,7 @@
   color: rgba(255, 255, 255, 0.75);
   border: 1px dashed rgba(255, 255, 255, 0.54);
   border-radius: 48px 48px 16px 16px;
-  background: rgba(139, 92, 246, 0.11);
+  background: rgba(96, 159, 242, 0.11);
 }
 .frame-user-slot small {
   font-size: 7px;

@@ -25,7 +25,7 @@
 .login-visual .logo {
   z-index: 3;
   font-size: 38px;
-  text-shadow: 0 5px 30px rgba(139, 92, 246, 0.2);
+  text-shadow: 0 5px 30px rgba(96, 159, 242, 0.2);
 }
 .login-glow {
   position: absolute;
@@ -34,8 +34,8 @@
   border: 1px solid var(--line);
   border-radius: 50%;
   box-shadow:
-    0 0 70px rgba(255, 77, 166, 0.18),
-    inset 0 0 35px rgba(139, 92, 246, 0.2);
+    0 0 70px rgba(81, 155, 251, 0.18),
+    inset 0 0 35px rgba(96, 159, 242, 0.2);
 }
 .mini-frame {
   position: absolute;
@@ -107,7 +107,7 @@
 }
 .login-google-button:focus-within,
 .login-google-button[data-frame-focused] {
-  outline: calc(2px / var(--login-button-scale)) solid #b89cff;
+  outline: calc(2px / var(--login-button-scale)) solid #9ec7fd;
   outline-offset: calc(2px / var(--login-button-scale));
 }
 .social {
