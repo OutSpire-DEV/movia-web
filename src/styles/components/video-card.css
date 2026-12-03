@@ -80,7 +80,7 @@
   bottom: 12px;
 }
 .video-meta > span {
-  color: #c4adff;
+  color: #afd1fd;
   font-size: 7px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -94,6 +94,6 @@
   text-overflow: ellipsis;
 }
 .video-meta p {
-  color: #a5a1ae;
+  color: #a1a8ae;
   font-size: 8px;
 }

@@ -185,7 +185,7 @@ export function EditStep({
         </div>
         <button
           type="button"
-          className="mt-4 w-full rounded-xl border border-violet-400/40 px-4 py-3 text-sm"
+          className="mt-4 w-full rounded-xl border border-blue-400/40 px-4 py-3 text-sm"
           onClick={saveCurrentDraft}
           disabled={savingDraft || exportBusy}
         >
@@ -204,7 +204,7 @@ export function EditStep({
               type="button"
               onClick={submit}
               disabled={savingDraft}
-              className="rounded-lg bg-violet-600 px-3 py-2 text-white"
+              className="rounded-lg bg-blue-600 px-3 py-2 text-white"
             >
               {t("다시 제출")}
             </button>

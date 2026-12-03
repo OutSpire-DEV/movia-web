@@ -35,7 +35,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border: 2px solid #9872ef;
+  border: 2px solid #75a9ec;
   border-radius: 20px;
 }
 .my-photo i {
@@ -105,9 +105,9 @@
   border-radius: 17px;
   background: linear-gradient(
     110deg,
-    rgba(119, 73, 197, 0.25),
-    rgba(83, 45, 122, 0.15),
-    rgba(255, 77, 166, 0.1)
+    rgba(76, 127, 194, 0.25),
+    rgba(47, 79, 120, 0.15),
+    rgba(81, 155, 251, 0.1)
   );
 }
 .premium-icon {
@@ -282,7 +282,7 @@
   place-items: center;
   color: var(--primary-text);
   border-radius: 10px;
-  background: rgba(139, 92, 246, 0.14);
+  background: rgba(96, 159, 242, 0.14);
 }
 .my-dashboard small {
   color: var(--muted);
@@ -307,9 +307,9 @@
   justify-content: space-between;
   color: var(--text);
   text-align: left;
-  border: 1px solid rgba(255, 77, 166, 0.16);
+  border: 1px solid rgba(81, 155, 251, 0.16);
   border-radius: 16px;
-  background: rgba(255, 77, 166, 0.06);
+  background: rgba(81, 155, 251, 0.06);
 }
 .creator-entry > div {
   display: flex;
@@ -369,7 +369,7 @@ html:has(.my-settings[open]) {
   border: 1px solid var(--line);
   border-radius: 22px;
   background: var(--card);
-  box-shadow: 0 16px 44px rgba(17, 11, 32, 0.18);
+  box-shadow: 0 16px 44px rgba(19, 21, 24, 0.18);
 }
 .my-settings-header {
   display: flex;
@@ -394,12 +394,12 @@ html:has(.my-settings[open]) {
   max-width: 100%;
   padding: 10px 26px;
   border-radius: 999px;
-  background: #6d28d9;
+  background: #2c75d5;
   color: var(--on-primary);
   font-size: 14px;
   font-weight: 700;
   text-align: center;
-  box-shadow: 0 6px 18px rgba(72, 32, 144, 0.34);
+  box-shadow: 0 6px 18px rgba(35, 81, 141, 0.34);
   pointer-events: auto;
 }
 .my-settings-save:disabled {
@@ -466,9 +466,9 @@ html:has(.my-settings[open]) {
   outline-offset: 4px;
 }
 .theme-preview {
-  --preview-bg: #f8f7fc;
+  --preview-bg: #f9fafa;
   --preview-card: #ffffff;
-  --preview-line: #dfd8ec;
+  --preview-line: #dfe2e5;
   height: 65px;
   padding: 9px;
   display: grid;
@@ -479,14 +479,14 @@ html:has(.my-settings[open]) {
 }
 .theme-preview--dark {
   --preview-bg: #0b0b12;
-  --preview-card: #24212f;
-  --preview-line: #383145;
+  --preview-card: #23282d;
+  --preview-line: #343b42;
 }
 .theme-preview-bar {
   width: 45%;
   height: 5px;
   border-radius: 4px;
-  background: #9b6cf8;
+  background: #6fa9f5;
 }
 .theme-preview-content {
   display: grid;
@@ -499,7 +499,7 @@ html:has(.my-settings[open]) {
   background: var(--preview-card);
 }
 .theme-preview-content > span:first-child {
-  background: linear-gradient(125deg, #a787f1, #ef9bc9);
+  background: linear-gradient(125deg, #8ab5ee, #9dc0ed);
 }
 .theme-option-label {
   display: flex;

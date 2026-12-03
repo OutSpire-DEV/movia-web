@@ -146,7 +146,7 @@ function LibraryVideos({
           <div className="flex flex-wrap gap-2 text-sm">
             <button
               type="button"
-              className="rounded-lg bg-violet-600 px-3 py-2 text-white"
+              className="rounded-lg bg-blue-600 px-3 py-2 text-white"
               onClick={() => showPreview(draft, draft.video)}
             >
               {t("원본 재생")}

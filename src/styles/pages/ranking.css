@@ -73,7 +73,7 @@
   width: 59px;
   height: 59px;
   object-fit: cover;
-  border: 2px solid #9f7ded;
+  border: 2px solid #80aeea;
   border-radius: 20px;
 }
 .podium.rank-1 img {
@@ -91,9 +91,9 @@
   display: grid;
   place-items: center;
   color: #2a1e14;
-  border: 2px solid #362953;
+  border: 2px solid #2a3b52;
   border-radius: 50%;
-  background: #e7d5ff;
+  background: #d6e7fe;
   font-size: 8px;
   font-style: normal;
   font-weight: 900;
@@ -115,9 +115,9 @@
   grid-template-columns: 38px 38px 1fr auto;
   align-items: center;
   gap: 9px;
-  border: 1px solid rgba(139, 92, 246, 0.23);
+  border: 1px solid rgba(96, 159, 242, 0.23);
   border-radius: 15px;
-  background: rgba(139, 92, 246, 0.1);
+  background: rgba(96, 159, 242, 0.1);
 }
 .my-rank > span:first-child {
   display: grid;
@@ -215,7 +215,7 @@
 }
 .leaderboard-periods button[aria-pressed="true"] {
   color: var(--on-primary);
-  background: #6d28d9;
+  background: #2c75d5;
 }
 .leaderboard-row {
   display: grid;

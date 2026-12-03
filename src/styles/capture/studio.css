@@ -14,7 +14,7 @@
 }
 .camera-feed {
   position: absolute;
-  background: linear-gradient(145deg, #221830, #0d0d14 60%, #291222);
+  background: linear-gradient(145deg, #202428, #0d0d14 60%, #1a1d21);
 }
 .studio-vignette {
   position: absolute;
@@ -49,7 +49,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #bab6c4;
+  color: #b6bdc4;
   border: 1px solid rgba(255, 255, 255, 0.17);
   border-radius: 10px;
   background: rgba(10, 10, 15, 0.4);
@@ -62,12 +62,12 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #7c7888;
+  background: #788088;
 }
 .record-status.active {
-  color: #ff9acb;
-  border-color: rgba(255, 77, 166, 0.38);
-  background: rgba(92, 14, 54, 0.45);
+  color: #9dc6fc;
+  border-color: rgba(81, 155, 251, 0.38);
+  background: rgba(16, 48, 90, 0.45);
 }
 .record-status.active i {
   background: var(--accent);
@@ -114,7 +114,7 @@
   backdrop-filter: blur(12px);
 }
 .studio-guide > svg {
-  color: #b99cff;
+  color: #9ec7fd;
 }
 .studio-guide > div {
   display: grid;
@@ -122,7 +122,7 @@
 }
 .studio-guide span,
 .studio-guide small {
-  color: #d7d3dd;
+  color: #d3d8dd;
   font-size: 7px;
 }
 .mode-switcher {
@@ -144,15 +144,15 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  color: #7f7b8a;
+  color: #7b828a;
   border-radius: 10px;
   font-size: 7px;
   font-weight: 800;
 }
 .mode-switcher button.active {
   color: white;
-  background: rgba(139, 92, 246, 0.75);
-  box-shadow: 0 5px 15px rgba(70, 36, 130, 0.35);
+  background: rgba(96, 159, 242, 0.75);
+  box-shadow: 0 5px 15px rgba(38, 77, 128, 0.35);
 }
 .studio-controls {
   position: absolute;
@@ -181,7 +181,7 @@
   backdrop-filter: blur(8px);
 }
 .studio-side small {
-  color: #b4b0be;
+  color: #b0b7be;
   font-size: 7px;
 }
 .studio-side:disabled {
@@ -200,7 +200,7 @@
   width: 59px;
   height: 59px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #ff5fad, #e92878);
+  background: linear-gradient(145deg, #63a5fb, #2d7ce4);
   transition: var(--reduced-motion-duration, 0.2s) ease;
 }
 .record-button.recording span {
@@ -239,8 +239,8 @@
   color: white;
   border: 2px solid rgba(255, 255, 255, 0.7);
   border-radius: 50%;
-  background: rgba(139, 92, 246, 0.35);
-  box-shadow: 0 0 60px rgba(139, 92, 246, 0.45);
+  background: rgba(96, 159, 242, 0.35);
+  box-shadow: 0 0 60px rgba(96, 159, 242, 0.45);
   font-size: 52px;
   font-weight: 800;
   animation: countPop var(--reduced-motion-duration, 0.8s) ease;

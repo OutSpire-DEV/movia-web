@@ -142,8 +142,8 @@
 }
 .privacy-options button.active {
   color: var(--primary-text);
-  border-color: rgba(139, 92, 246, 0.53);
-  background: rgba(139, 92, 246, 0.12);
+  border-color: rgba(96, 159, 242, 0.53);
+  background: rgba(96, 159, 242, 0.12);
 }
 .privacy-options b {
   color: var(--text-secondary);

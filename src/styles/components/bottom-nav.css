@@ -46,16 +46,16 @@
   place-items: center;
   border-radius: 21px;
   color: var(--on-primary);
-  background: linear-gradient(135deg, #9b6cf8, #7745e3 55%, #ff4da6 140%);
+  background: linear-gradient(135deg, #6fa9f5, #498adf 55%, #519bfb 140%);
   border: 5px solid var(--bg);
-  box-shadow: 0 8px 22px rgba(139, 92, 246, 0.4);
+  box-shadow: 0 8px 22px rgba(96, 159, 242, 0.4);
   transform: rotate(5deg);
 }
 .capture-tab span svg {
   transform: rotate(-5deg);
 }
 .bottom-nav button.active svg {
-  filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.5));
+  filter: drop-shadow(0 0 8px rgba(96, 159, 242, 0.5));
 }
 .capture-tab small {
   margin-top: 32px;

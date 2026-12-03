@@ -38,7 +38,7 @@ export function SubmittingStep({
       <button
         type="button"
         onClick={onCancel}
-        className="mt-5 rounded-xl border border-violet-400/50 px-5 py-3 text-sm"
+        className="mt-5 rounded-xl border border-blue-400/50 px-5 py-3 text-sm"
       >
         {t("제출 취소하고 편집으로")}
       </button>

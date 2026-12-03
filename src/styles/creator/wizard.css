@@ -66,9 +66,9 @@
   justify-content: center;
   gap: 7px;
   color: var(--primary-text);
-  border: 1px dashed rgba(139, 92, 246, 0.4);
+  border: 1px dashed rgba(96, 159, 242, 0.4);
   border-radius: 17px;
-  background: rgba(139, 92, 246, 0.06);
+  background: rgba(96, 159, 242, 0.06);
 }
 .upload-field b {
   color: var(--text-secondary);
@@ -236,7 +236,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  background: radial-gradient(circle at 50% 24%, rgba(255, 77, 166, 0.16), transparent 24%);
+  background: radial-gradient(circle at 50% 24%, rgba(81, 155, 251, 0.16), transparent 24%);
 }
 .wizard-success > div {
   width: 79px;
@@ -246,8 +246,8 @@
   place-items: center;
   color: var(--on-primary);
   border-radius: 28px;
-  background: linear-gradient(145deg, #a2427c, #7542ba);
-  box-shadow: 0 16px 45px rgba(139, 61, 138, 0.32);
+  background: linear-gradient(145deg, #446ca0, #4576b7);
+  box-shadow: 0 16px 45px rgba(63, 95, 137, 0.32);
 }
 .wizard-success h1 {
   margin: 10px 0;
@@ -280,7 +280,7 @@
   padding: 7px 8px;
   color: var(--accent-text);
   border-radius: 8px;
-  background: rgba(255, 77, 166, 0.12);
+  background: rgba(81, 155, 251, 0.12);
   font-size: 7px;
 }
 .participant-grid {
@@ -336,6 +336,6 @@
   font-size: 8px;
 }
 .participant-grid small {
-  color: #aaa6b4;
+  color: #a6adb4;
   font-size: 6px;
 }
