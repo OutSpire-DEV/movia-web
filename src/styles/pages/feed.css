@@ -1,7 +1,6 @@
 /* Instagram-style feed, leaderboard and explore grid. */
 /* Facebook/X-like: one solid brand blue, quiet neutrals, no rainbow gradients. */
 :root {
-  --ig-grad: var(--primary);
   --brand-grad: var(--primary);
 }
 
@@ -9,41 +8,6 @@
 .board-page,
 .explore-page {
   background: var(--page-bg);
-}
-
-/* Avatars with a story ring */
-.feed-avatar {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  border-radius: 50%;
-}
-.feed-avatar > span {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 50%;
-  background: var(--brand-grad);
-  color: #fff;
-  font-weight: 800;
-}
-.feed-avatar > span img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.feed-avatar.ring {
-  padding: 2.5px;
-  background: var(--ig-grad);
-}
-.feed-avatar.ring > span {
-  box-sizing: border-box;
-  border: 2.5px solid var(--bg);
 }
 
 /* Stories */
@@ -478,7 +442,7 @@
   min-height: 78px;
   grid-template-columns: 56px minmax(0, 1fr) auto;
 }
-.creator-row img,
+.creator-row > img,
 .creator-row .row-thumb {
   width: 56px;
   height: 56px;

@@ -78,6 +78,8 @@
   font-size: 14px;
 }
 .social-stack {
+  --login-button-bg: #fff;
+  --login-button-border-color: #ddd;
   --login-button-radius: 15px;
   --login-button-scale: 1.25;
   margin-top: 20px;
@@ -97,12 +99,13 @@
   zoom: var(--login-button-scale);
 }
 .login-google-button:not(:empty)::after {
-  /* Restore the Google outline along the clipped corners. */
+  /* Cover the scaled iframe border and draw the same outline as the guest button. */
   content: "";
   position: absolute;
   inset: 0;
-  border: calc(1px / var(--login-button-scale)) solid #747775;
+  border: calc(1px / var(--login-button-scale)) solid var(--login-button-border-color);
   border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--login-button-bg);
   pointer-events: none;
 }
 .login-google-button:focus-within,
@@ -126,8 +129,8 @@
 }
 .social.google {
   color: #252525;
-  background: #fff;
-  border: 1px solid #ddd;
+  background: var(--login-button-bg);
+  border: 1px solid var(--login-button-border-color);
 }
 .social.google span {
   font-weight: 900;

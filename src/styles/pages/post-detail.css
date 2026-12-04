@@ -15,27 +15,6 @@
   font-size: 14px;
   font-weight: 650;
 }
-.post-avatar {
-  position: relative;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: var(--feature-start);
-  color: var(--primary-text);
-  font-size: 13px;
-  font-weight: 700;
-}
-.post-avatar img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .post-icon-action {
   min-width: 44px;
   min-height: 44px;

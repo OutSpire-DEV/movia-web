@@ -69,6 +69,7 @@ export function ServerApp({ session }: { session: AuthSession }) {
 function Screens({ myId }: { myId: string }) {
   const [routes, setRoutes] = useState<Route[]>([{ page: "home" }]);
   const [collection, setCollection] = useState<MyCollection>("mine");
+  const rootPage = routes[0].page;
   const route = routes[routes.length - 1];
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -195,16 +196,20 @@ function Screens({ myId }: { myId: string }) {
     <div className="app-shell">
       <PwaStatus />
       {content}
-      {(route.page === "home" ||
-        route.page === "my" ||
-        route.page === "challenges" ||
-        route.page === "explore") && (
-        <BottomNav
-          active={route.page}
-          onNav={(page) => setRoutes([{ page }])}
-          onCapture={() => open({ page: "picker" })}
-        />
-      )}
+      {(rootPage === "home" ||
+        rootPage === "my" ||
+        rootPage === "challenges" ||
+        rootPage === "explore") &&
+        (route.page === rootPage ||
+          route.page === "creator" ||
+          route.page === "user" ||
+          route.page === "frame") && (
+          <BottomNav
+            active={rootPage}
+            onNav={(page) => setRoutes([{ page }])}
+            onCapture={() => open({ page: "picker" })}
+          />
+        )}
     </div>
   );
 }

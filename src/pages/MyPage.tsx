@@ -5,12 +5,12 @@ import {
   Layers3,
   Settings,
   Sparkles,
-  UserRound,
   Wallet,
   X,
 } from "lucide-react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { Avatar } from "../components/Avatar";
 import { Header } from "../components/Header";
 import { IconButton } from "../components/IconButton";
 import { LanguagePicker } from "../components/LanguagePicker";
@@ -170,11 +170,12 @@ export function MyPage({
               <h3 className="settings-subtitle">{t("내 프로필")}</h3>
               <label className="mb-3 grid gap-2 text-sm">
                 {t("프로필 사진")}
-                {draftProfile.avatarUrl && (
-                  <span className="my-photo">
-                    <img src={draftProfile.avatarUrl} alt={t("프로필 사진 미리보기")} />
-                  </span>
-                )}
+                <Avatar
+                  className="my-photo"
+                  src={draftProfile.avatarUrl}
+                  size={60}
+                  label={t("프로필 사진 미리보기")}
+                />
                 <input
                   type="file"
                   aria-label={t("프로필 사진")}
@@ -273,13 +274,12 @@ export function MyPage({
       )}
       <section className="my-profile-card">
         <div className="my-profile-main">
-          <div className="my-photo my-avatar">
-            {viewer.profile?.avatarUrl ? (
-              <img src={viewer.profile.avatarUrl} alt={t("내 프로필")} />
-            ) : (
-              <UserRound size={28} aria-hidden="true" />
-            )}
-          </div>
+          <Avatar
+            className="my-photo"
+            src={viewer.profile?.avatarUrl}
+            size={60}
+            label={t("내 프로필")}
+          />
           <div>
             <p className="eyebrow">MY MOVIA</p>
             <h1>{viewer.profile?.nickname || t("MOVIA 댄서")}</h1>

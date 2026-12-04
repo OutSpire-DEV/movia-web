@@ -1,9 +1,17 @@
-import { Bookmark, Heart, MessageCircle, Send, Volume2, VolumeX } from "lucide-react";
+import {
+  Bookmark,
+  Heart,
+  MessageCircle,
+  SquareArrowUpRightExit,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useLanguage } from "../i18n/language";
 import { useServer } from "../pages/server/shared";
 import type { Post } from "../types/catalog";
+import { Avatar } from "./Avatar";
 
 type Links = {
   post: (id: string) => void;
@@ -26,40 +34,6 @@ function useAutoplay(video: React.RefObject<HTMLVideoElement | null>) {
     observer.observe(el);
     return () => observer.disconnect();
   }, [video]);
-}
-
-export function Avatar({
-  name,
-  src,
-  size = 36,
-  ring = false,
-}: {
-  name: string;
-  src: string | null;
-  size?: number;
-  ring?: boolean;
-}) {
-  return (
-    <span
-      className={ring ? "feed-avatar ring" : "feed-avatar"}
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}
-      aria-hidden="true"
-    >
-      <span>
-        {Array.from(name.trim())[0]?.toLocaleUpperCase()}
-        {src && (
-          <img
-            src={src}
-            alt=""
-            loading="lazy"
-            onError={(e) => {
-              e.currentTarget.hidden = true;
-            }}
-          />
-        )}
-      </span>
-    </span>
-  );
 }
 
 function ago(iso: string, locale: string) {
@@ -150,7 +124,7 @@ export function FeedPost({ post, links, rank }: { post: Post; links: Links; rank
     <article className="feed-post">
       <header className="feed-post-head">
         <button type="button" className="feed-post-user" onClick={() => links.user(post.user.id)}>
-          <Avatar name={post.user.nickname} src={post.user.avatarUrl} size={40} ring />
+          <Avatar src={post.user.avatarUrl} size={40} ring />
           <span>
             <strong>{post.user.nickname}</strong>
             <small>
@@ -207,7 +181,7 @@ export function FeedPost({ post, links, rank }: { post: Post; links: Links; rank
           <MessageCircle size={26} />
         </button>
         <button type="button" className="feed-action" aria-label={t("공유")} onClick={share}>
-          <Send size={25} />
+          <SquareArrowUpRightExit size={25} />
         </button>
         <button
           type="button"
@@ -235,7 +209,7 @@ export function FeedPost({ post, links, rank }: { post: Post; links: Links; rank
         <div className="feed-foot">
           <time dateTime={post.createdAt}>{ago(post.createdAt, locale)}</time>
           <button type="button" className="feed-join" onClick={() => links.frame(post.frame.id)}>
-            {t("나도 같이 추기")}
+            {t("같이 추기")}
           </button>
         </div>
       </div>

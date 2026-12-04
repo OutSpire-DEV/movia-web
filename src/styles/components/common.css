@@ -49,6 +49,45 @@
 .logo-small {
   font-size: 22px;
 }
+.avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.avatar > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--feature-start);
+  color: var(--primary-text);
+}
+.avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.avatar svg {
+  width: 50%;
+  height: 50%;
+}
+.avatar img:not([hidden]) + svg {
+  display: none;
+}
+.avatar-ring {
+  padding: 2.5px;
+  background: var(--primary);
+}
+.avatar-ring > span {
+  border: 2.5px solid var(--bg);
+}
 .icon-button {
   position: relative;
   width: 42px;
@@ -72,6 +111,18 @@
 }
 .icon-button.liked {
   color: var(--accent);
+}
+.icon-button-plain {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+}
+@media (hover: hover) {
+  .icon-button-plain:hover {
+    background: var(--card-2);
+  }
 }
 .notif-dot {
   position: absolute;

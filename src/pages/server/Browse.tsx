@@ -1,7 +1,8 @@
-import { Bell, Eye, Heart, MessageCircle } from "lucide-react";
+import { Bell, ChevronRight, Eye, Heart, MessageCircle } from "lucide-react";
 import { useCallback, useState } from "react";
 
-import { Avatar, FeedPost } from "../../components/FeedPost";
+import { Avatar } from "../../components/Avatar";
+import { FeedPost } from "../../components/FeedPost";
 import { Header } from "../../components/Header";
 import { IconButton } from "../../components/IconButton";
 import { RequestState } from "../../components/RequestState";
@@ -23,40 +24,57 @@ export type BrowseLinks = {
 export function MediaRow({
   title,
   subtitle,
+  avatar,
   image,
   video,
+  chevron = false,
   onClick,
 }: {
   title: string;
   subtitle?: string;
+  avatar?: string | null;
   image?: string | null;
   /** Shown as a still when there is no thumbnail image (server composites have none yet). */
   video?: string | null;
+  chevron?: boolean;
   onClick: () => void;
 }) {
   return (
     <button type="button" className="creator-row" onClick={onClick}>
-      {image ? (
+      {avatar !== undefined ? (
+        <Avatar src={avatar} size={56} />
+      ) : image ? (
         <img src={image} alt="" loading="lazy" />
       ) : video ? (
         <video className="row-thumb" src={`${video}#t=0.8`} muted playsInline preload="metadata" />
       ) : (
         <span className="row-thumb" aria-hidden="true" />
       )}
-      <span>
+      <span className="creator-row-text">
         <strong>{title}</strong>
         {subtitle && <small>{subtitle}</small>}
       </span>
+      {chevron && <ChevronRight size={18} aria-hidden="true" />}
     </button>
   );
 }
-export function PostRow({ post, links }: { post: Post; links: BrowseLinks }) {
+export function PostRow({
+  post,
+  links,
+  showPickLabel = true,
+}: {
+  post: Post;
+  links: BrowseLinks;
+  showPickLabel?: boolean;
+}) {
   const { t } = useLanguage();
   return (
     <MediaRow
       title={post.title}
       subtitle={
-        post.pickedAt ? `★ ${t("크리에이터 픽")} · ${post.user.nickname}` : post.user.nickname
+        showPickLabel && post.pickedAt
+          ? `★ ${t("크리에이터 픽")} · ${post.user.nickname}`
+          : post.user.nickname
       }
       image={post.thumbnailUrl}
       video={post.videoUrl}
@@ -85,7 +103,7 @@ function CreatorItem({
     <MediaRow
       title={creator.displayName}
       subtitle={`@${creator.handle}`}
-      image={creator.avatarUrl}
+      avatar={creator.avatarUrl ?? null}
       onClick={() => links.creator(creator.handle)}
     />
   );
@@ -108,7 +126,7 @@ function CreatorStories({ links }: { links: BrowseLinks }) {
           className="story"
           onClick={() => links.creator(c.handle)}
         >
-          <Avatar name={c.displayName} src={c.avatarUrl} size={68} ring />
+          <Avatar src={c.avatarUrl} size={68} ring />
           <span>{c.displayName}</span>
         </button>
       ))}
@@ -132,7 +150,7 @@ export function ServerHome({
     <main className="app-page home-page feed-page">
       <Header
         right={
-          <IconButton label={t("알림")} onClick={onNotifications}>
+          <IconButton className="icon-button-plain" label={t("알림")} onClick={onNotifications}>
             <Bell />
             {Boolean(data?.unreadNotifications) && <i className="notif-dot" />}
           </IconButton>
@@ -211,7 +229,7 @@ function RankTile({ post, rank, links }: { post: HotPost; rank: number; links: B
         {post.pickedAt && <span className="rank-pick">★ {t("크리에이터 픽")}</span>}
         <strong>{post.title}</strong>
         <small>
-          <Avatar name={post.user.nickname} src={post.user.avatarUrl} size={20} />
+          <Avatar src={post.user.avatarUrl} size={20} />
           {post.user.nickname}
         </small>
       </span>

@@ -19,7 +19,7 @@ export function Header({
     <header className="app-header">
       <div>
         {back ? (
-          <IconButton label={t("뒤로")} onClick={back}>
+          <IconButton className="icon-button-plain" label={t("뒤로")} onClick={back}>
             <ArrowLeft size={22} />
           </IconButton>
         ) : (
